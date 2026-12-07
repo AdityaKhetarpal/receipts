@@ -116,12 +116,28 @@ export async function verifyPayment(signature: string): Promise<PaymentCheck> {
   }
   if (!token) return { ok: false, reason: "No Receipts memo in this transaction." };
 
-  // How much USDC reached the recipient: compare token balances before and after.
-  const owner = cfg.recipient.toBase58();
+  // How much USDC was sent to the Receipts wallet: sum the SPL token transfer
+  // instructions (top-level and inner) whose destination is the recipient's USDC
+  // account. Reading instructions, not balance changes, also counts a payment
+  // that the recipient wallet makes to itself while testing.
+  const recipientAta = getAssociatedTokenAddressSync(cfg.mint, cfg.recipient).toBase58();
   const mint = cfg.mint.toBase58();
-  const bal = (list: import("@solana/web3.js").TokenBalance[] | null | undefined) =>
-    (list ?? []).filter((b) => b.owner === owner && b.mint === mint).reduce((s, b) => s + Number(b.uiTokenAmount.uiAmountString ?? 0), 0);
-  const received = bal(tx.meta?.postTokenBalances) - bal(tx.meta?.preTokenBalances);
+  const all = [
+    ...tx.transaction.message.instructions,
+    ...(tx.meta?.innerInstructions ?? []).flatMap((i) => i.instructions),
+  ];
+  let received = 0;
+  for (const ix of all) {
+    if (!("parsed" in ix) || (ix.program !== "spl-token" && ix.program !== "spl-token-2022")) continue;
+    const { type, info } = ix.parsed as { type: string; info: Record<string, unknown> };
+    if (info.destination !== recipientAta) continue;
+    if (type === "transferChecked" && info.mint === mint) {
+      received += Number((info.tokenAmount as { uiAmountString?: string })?.uiAmountString ?? 0);
+    } else if (type === "transfer") {
+      // Plain transfer has no mint field; the destination is the recipient's USDC account, which fixes the mint.
+      received += Number(info.amount ?? 0) / 10 ** USDC_DECIMALS;
+    }
+  }
   if (received + 1e-9 < cfg.priceUsdc) {
     return { ok: false, reason: `Expected ${cfg.priceUsdc} USDC to the Receipts wallet, saw ${received}.`, token };
   }

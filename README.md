@@ -2,7 +2,7 @@
 
 **Token due diligence where every number has a receipt.**
 
-Paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
+Paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent gathers live CoinGecko data and writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
 
 Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (Superteam Earn).
 
@@ -14,7 +14,7 @@ Most AI research tools ask you to trust the model. Receipts doesn't.
 
 1. **Every API response is logged** to a ledger with its endpoint, parameters, timestamp and raw JSON.
 2. **All arithmetic happens in code.** Top-10 holder share, liquidity-to-market-cap, 7-day and 30-day change, and percentiles against same-category tokens are computed in TypeScript, and each metric records its formula and inputs.
-3. **The LLM sees only the ledger** and must return structured JSON. Every figure is a *claim* with a source: a ledger id plus a JSON path, or a derived-metric id. The prose itself may contain no digits: figures appear only as `{{c3}}` placeholders that the UI fills from verified claims.
+3. **The writer sees only the ledger** and must return structured JSON. By default a deterministic template writer turns the ledger into the memo, with no LLM and no extra key. An optional LLM writer (Gemini or Claude) gets the same ledger, the same schema and the same verifier. Every figure is a *claim* with a source: a ledger id plus a JSON path, or a derived-metric id. The prose itself may contain no digits: figures appear only as `{{c3}}` placeholders that the UI fills from verified claims.
 4. **A deterministic verifier** resolves every claim against the ledger with rounding-aware tolerance, and scans the prose for any figure that isn't a claim. On failure, the memo is regenerated with the failures listed (up to 2 retries). If it still fails, the memo is shown in red as **NOT VERIFIED**, with the failing claims named.
 5. **Anyone can re-check a memo.** Click "Tamper with a figure" in the UI and watch the verifier reject it, or download the receipt bundle and re-verify it offline with no keys and no network: `npx tsx scripts/verify-bundle.mts receipt.json`.
 
@@ -32,7 +32,7 @@ cp .env.example .env      # then add your COINGECKO_API_KEY (and set COINGECKO_A
 npm run dev               # open http://localhost:3000
 ```
 
-With only a CoinGecko key, the app runs end to end using the **template writer**: deterministic rules write the memo, and it goes through the same verifier. To have an LLM write it, add a free Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) as `GEMINI_API_KEY`. Claude is also supported (`ANTHROPIC_API_KEY`).
+With only a CoinGecko key, the app runs end to end using the **template writer**: deterministic rules write the memo, and it goes through the same verifier. Optionally, set `MEMO_WRITER=gemini` with a `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey), or `MEMO_WRITER=claude` with an `ANTHROPIC_API_KEY`, to have an LLM write the prose.
 
 `PAYMENT_MODE=off` (the default in `.env.example`) skips payment for local judging. Set `PAYMENT_MODE=devnet` and `RECEIPTS_RECIPIENT=<your devnet wallet>` to require a devnet USDC payment per memo.
 
@@ -79,7 +79,7 @@ token address ─► [Solana Pay / Blink payment] ─► on-chain payment check
             ▼
   collect.ts   8 CoinGecko calls ──► Ledger (A1..A8: endpoint, params, timestamp, raw JSON)
   metrics.ts   arithmetic in code ──► Ledger (D:...: formula, inputs, value, unit)
-  memo.ts      LLM reads ledger digest ──► structured memo: claims + {{placeholder}} prose
+  template-writer.ts / memo.ts   rules (default) or an LLM read the ledger ──► structured memo: claims + {{placeholder}} prose
   verifier.ts  resolve every claim, compare with tolerance, scan prose for stray figures
                  ├─ pass ──► VERIFIED memo with footnotes
                  └─ fail ──► regenerate with failures listed (max 2 retries) ──► else NOT VERIFIED
