@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import { payConfig } from "@/lib/solana";
@@ -25,6 +26,13 @@ export default function Home() {
       <Suspense fallback={<div className="h-32 bg-white border border-rule" />}>
         <App />
       </Suspense>
+
+      <p className="text-sm">
+        No wallet handy? See saved example receipts:{" "}
+        {["bonk", "wif", "popcat"].map((n, i) => (
+          <span key={n}>{i > 0 && " · "}<Link className="underline" href={`/e/${n}`}>{n.toUpperCase()}</Link></span>
+        ))}
+      </p>
 
       <section className="grid sm:grid-cols-3 gap-4 text-sm">
         <div className="border-t-2 border-ink pt-2">
