@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (e: RunEvent | { type: "payment"; ok: boolean; token?: string; reason?: string }) =>
+      const send = (e: RunEvent | { type: "payment"; ok: boolean; token?: string; reason?: string; amount?: number; payer?: string; signature?: string; blockTime?: number }) =>
         controller.enqueue(new TextEncoder().encode(JSON.stringify(e) + "\n"));
       const fail = (message: string) => {
         send({ type: "error", message });
@@ -35,13 +35,14 @@ export async function POST(req: Request) {
           const cached = cache.get(sig);
           if (cached) {
             send({ type: "step", message: "Loaded the receipt for this payment" });
+            send({ type: "payment", ok: true, token: cached.address, signature: sig });
             send({ type: "done", bundle: cached });
             return controller.close();
           }
           if (inFlight.has(sig)) return fail("This payment is already being processed. Refresh in a minute.");
           send({ type: "step", message: "Checking the USDC payment on Solana devnet" });
           const check = await verifyPayment(sig);
-          send({ type: "payment", ok: check.ok, token: check.token, reason: check.reason });
+          send({ type: "payment", ok: check.ok, token: check.token, reason: check.reason, amount: check.amount, payer: check.payer, signature: sig, blockTime: check.blockTime });
           if (!check.ok) return fail(check.reason ?? "Payment could not be verified.");
           if (address && address !== check.token) return fail("This payment was for a different token.");
           address = check.token!;

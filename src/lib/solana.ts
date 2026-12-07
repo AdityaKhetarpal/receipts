@@ -90,6 +90,19 @@ export async function buildPaymentTx(
   return { tx, reference };
 }
 
+/** USDC balance of the Receipts wallet, so the UI can show it go up when a payment lands. */
+export async function recipientBalance(): Promise<number> {
+  const cfg = requireRecipient();
+  const conn = new Connection(cfg.rpcUrl, "confirmed");
+  const ata = getAssociatedTokenAddressSync(cfg.mint, cfg.recipient);
+  try {
+    const b = await conn.getTokenAccountBalance(ata, "confirmed");
+    return Number(b.value.uiAmountString ?? 0);
+  } catch {
+    return 0; // account not created yet
+  }
+}
+
 export interface PaymentCheck {
   ok: boolean;
   reason?: string;

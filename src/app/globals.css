@@ -43,3 +43,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pulse-dot { animation: none; }
 }
+
+/* Small loading spinner for buttons and the payment window. */
+.spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  vertical-align: -0.1em;
+  animation: spin 0.8s linear infinite;
+}
+.spinner-ink { color: var(--ink); }
+@keyframes spin { to { transform: rotate(360deg); } }

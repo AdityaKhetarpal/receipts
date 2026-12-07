@@ -26,6 +26,11 @@ function injectedWallet(): InjectedWallet | null {
   return w.phantom?.solana ?? w.solana ?? null;
 }
 type Phase = "idle" | "paying" | "running" | "done" | "error";
+// Where the payment is, shown in the status window and the confirmation card.
+type PayStage = "none" | "opening" | "approve" | "sent" | "confirmed";
+type Receipt = { signature: string; amount?: number; payer?: string; before?: number; after?: number };
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+const fetchBalance = () => fetch("/api/pay/balance").then((r) => r.json()).then((j) => (typeof j.usdc === "number" ? j.usdc : undefined)).catch(() => undefined);
 
 export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; initialSignature?: string; initialAddress?: string }) {
   const [address, setAddress] = useState(props.initialAddress ?? "");
@@ -36,6 +41,11 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const [pay, setPay] = useState<{ url: string; reference: string; qr: string; address: string } | null>(null);
   const [walletNote, setWalletNote] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [stage, setStage] = useState<PayStage>("none");
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const balanceBefore = useRef<number | undefined>(undefined);
+  const walletBusy = useRef(false);
 
   const run = useCallback(async (body: { address?: string; signature?: string }) => {
     setPhase("running");
@@ -57,7 +67,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         if (!line.trim()) continue;
         const e = JSON.parse(line);
         if (e.type === "step") setSteps((s) => [...s, { message: e.message, kind: "step" }]);
-        if (e.type === "payment") setSteps((s) => [...s, { message: e.ok ? `Payment confirmed for ${e.token}` : `Payment rejected: ${e.reason}`, kind: e.ok ? "ok" : "bad" }]);
+        if (e.type === "payment") {
+          setSteps((s) => [...s, { message: e.ok ? `Payment confirmed for ${e.token}` : `Payment rejected: ${e.reason}`, kind: e.ok ? "ok" : "bad" }]);
+          if (e.ok && e.signature) setReceipt((r) => ({ ...r, signature: e.signature, amount: e.amount ?? r?.amount, payer: e.payer ?? r?.payer }));
+        }
         if (e.type === "attempt") setSteps((s) => [...s, e.passed
           ? { message: `Draft ${e.attempt}: verifier passed every check`, kind: "ok" }
           : { message: `Draft ${e.attempt}: verifier rejected ${e.failures.length} check(s)`, kind: "bad" }]);
@@ -77,16 +90,21 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
 
   const start = async () => {
+    if (stage !== "none" || phase === "paying" || phase === "running") return; // ignore double clicks
     setError(null);
     if (!BASE58.test(address.trim())) { setError("Paste a Solana token mint address (base58, 32 to 44 characters)."); return; }
     if (props.paymentMode === "off") return run({ address: address.trim() });
     // A phone browser has no wallet inside it, and wallets treat a solana: link as a plain send
     // (no memo, no reference). So reopen this page inside Phantom, where the wallet is injected.
     if (isPhone() && !injectedWallet()) { window.location.href = phantomBrowseUrl(address.trim()); return; }
+    setStage("opening");
+    setModalOpen(!!injectedWallet()); // with no wallet in the page, keep the QR code in view
+    setReceipt(null);
+    fetchBalance().then((b) => { balanceBefore.current = b; });
 
     const res = await fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: address.trim() }) });
     const j = await res.json();
-    if (!res.ok) { setError(j.error ?? "Could not create a payment request."); return; }
+    if (!res.ok) { setError(j.error ?? "Could not create a payment request."); setStage("none"); setModalOpen(false); return; }
     const qr = await QRCode.toDataURL(j.url, { margin: 1, width: 220 });
     const request = { url: j.url, reference: j.reference, qr, address: address.trim() };
     setPay(request);
@@ -97,20 +115,39 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       const s = await fetch(`/api/pay?reference=${j.reference}`).then((r) => r.json()).catch(() => null);
       if (s?.signature) {
         clearInterval(pollRef.current!);
+        setStage("confirmed");
+        setReceipt((r) => ({ ...r, signature: s.signature, before: balanceBefore.current }));
+        // Show the Receipts wallet balance going up by the fee.
+        // The RPC can lag a moment behind; retry before showing it, and never show a balance that did not move.
+        (async () => {
+          for (let i = 0; i < 4; i++) {
+            const after = await fetchBalance();
+            if (after !== undefined && balanceBefore.current !== undefined && after > balanceBefore.current) {
+              setReceipt((r) => (r ? { ...r, after } : r));
+              return;
+            }
+            await new Promise((r) => setTimeout(r, 1500));
+          }
+        })();
+        setTimeout(() => setModalOpen(false), 1800);
         window.history.replaceState(null, "", `/r/${s.signature}`);
         run({ signature: s.signature });
       }
     }, 2500);
     // With a wallet in the page (extension, or Phantom's in-app browser), ask it to pay straight away.
     if (injectedWallet()) payWithWallet(request);
+    else setStage("approve");
   };
 
   // Browser wallet: the server builds the transfer (with memo and reference), the wallet signs and sends it.
   // The polling above then finds it by reference, exactly as for a QR payment.
   const payWithWallet = async (p: { reference: string; address: string } | null = pay) => {
-    if (!p) return;
+    if (!p || walletBusy.current) return; // one wallet pop-up at a time
     const wallet = injectedWallet();
     if (!wallet) { setWalletNote("No browser wallet found. Install Phantom, or scan the QR code with a phone wallet."); return; }
+    walletBusy.current = true;
+    setStage("approve");
+    setModalOpen(true);
     try {
       setWalletNote("Approve the payment in your wallet (it must be set to devnet)…");
       const { publicKey } = await wallet.connect();
@@ -125,11 +162,15 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       const tx = Transaction.from(Uint8Array.from(atob(j.transaction), (c) => c.charCodeAt(0)));
       const { signature } = await wallet.signAndSendTransaction(tx);
       setWalletNote(`Sent (${signature.slice(0, 8)}…). Waiting for confirmation…`);
+      setStage((st) => (st === "confirmed" ? st : "sent"));
+      setReceipt((r) => r ?? { signature });
     } catch (err) {
+      walletBusy.current = false;
+      setStage("approve");
       const msg = err instanceof Error ? err.message : String(err);
       setWalletNote(/blockhash/i.test(msg)
         ? "Your wallet seems to be on mainnet. Turn on Testnet Mode (Solana Devnet) in Phantom's Developer Settings, then try again."
-        : `Wallet payment did not go through: ${msg}`);
+        : /reject|cancel|denied/i.test(msg) ? "You closed the wallet without paying. Press the button to try again." : `Wallet payment did not go through: ${msg}`);
     }
   };
 
@@ -139,7 +180,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   // On a phone, Phantom's in-app browser injects the wallet, so the button above works there.
   const phantomUrl = origin && address ? phantomBrowseUrl(address.trim()) : "";
   const phone = origin ? isPhone() : false;
-  const busy = phase === "running" || phase === "paying";
+  const busy = phase === "running" || phase === "paying" || stage === "opening";
 
   return (
     <div className="space-y-8">
@@ -156,7 +197,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
               disabled={busy}
             />
             <button onClick={start} disabled={busy} className="bg-ink text-paper px-5 py-2 font-semibold disabled:opacity-50">
-              {props.paymentMode === "off" ? "Run due diligence" : `Pay ${props.priceUsdc} USDC & run`}
+              {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</>
+                : props.paymentMode === "off" ? "Run due diligence" : `Pay ${props.priceUsdc} USDC & run`}
             </button>
           </div>
           <div className="flex flex-wrap gap-2 text-xs items-center">
@@ -176,7 +218,9 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pay.qr} alt="Solana Pay QR code" width={220} height={220} />
           <div className="space-y-2 text-sm">
-            <button onClick={() => payWithWallet()} className="bg-ink text-paper px-4 py-2 font-semibold">Pay with browser wallet</button>
+            <button onClick={() => payWithWallet()} disabled={stage === "sent" || stage === "confirmed" || walletBusy.current} className="bg-ink text-paper px-4 py-2 font-semibold disabled:opacity-50">
+              {stage === "approve" && walletBusy.current ? <><span className="spinner" /> Waiting for your wallet…</> : stage === "sent" ? "Payment sent" : "Pay with browser wallet"}
+            </button>
             {walletNote && <p className="text-xs">{walletNote}</p>}
             <p className="font-semibold">Or scan the Solana Pay QR with a wallet set to devnet.</p>
             {!phone && <p><a className="underline" href={pay.url}>Open the Solana Pay link</a></p>}
@@ -189,6 +233,45 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
             <p className="text-muted text-xs">Need devnet USDC? <a className="underline" href="https://faucet.circle.com" target="_blank" rel="noreferrer">faucet.circle.com</a> (choose Solana devnet).</p>
           </div>
         </section>
+      )}
+
+      {receipt && (stage === "confirmed" || phase === "running" || phase === "done") && (
+        <section className="bg-white border-2 border-ok p-4 text-sm space-y-1" aria-live="polite">
+          <p className="font-semibold text-ok">✓ Payment received{receipt.amount ? `: ${receipt.amount} USDC` : ""}</p>
+          {receipt.payer && <p className="text-muted">From your wallet {short(receipt.payer)} to the Receipts wallet.</p>}
+          {receipt.before !== undefined && receipt.after !== undefined && (
+            <p>Receipts wallet balance: <span className="font-mono">{receipt.before} USDC</span> → <span className="font-mono font-semibold text-ok">{receipt.after} USDC</span></p>
+          )}
+          <p>
+            <a className="underline" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${receipt.signature}?cluster=devnet`}>View the transaction on Solana Explorer</a>
+          </p>
+        </section>
+      )}
+
+      {modalOpen && stage !== "none" && (
+        <div className="fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Payment status">
+          <div className="bg-white border border-rule max-w-sm w-full p-5 space-y-4 shadow-lg">
+            <h2 className="font-semibold text-lg">{stage === "confirmed" ? "Payment confirmed" : "Complete the payment in your wallet"}</h2>
+            <ol className="space-y-2 text-sm">
+              {([
+                ["Approve the 0.5 USDC payment in your wallet", stage === "opening" || stage === "approve"],
+                ["Confirming on Solana devnet", stage === "sent"],
+                ["Payment received. Starting your memo", stage === "confirmed"],
+              ] as const).map(([label, active], i) => {
+                const order = { none: -1, opening: 0, approve: 0, sent: 1, confirmed: 2 }[stage];
+                const done = i < order || (i === 2 && stage === "confirmed");
+                return (
+                  <li key={i} className={`flex items-center gap-2 ${done ? "text-ok" : active ? "" : "text-muted"}`}>
+                    {done ? <span>✓</span> : active ? <span className="spinner spinner-ink" /> : <span>○</span>}
+                    {label.replace("0.5", String(props.priceUsdc))}
+                  </li>
+                );
+              })}
+            </ol>
+            {walletNote && stage !== "confirmed" && <p className="text-xs text-muted">{walletNote}</p>}
+            <button onClick={() => setModalOpen(false)} className="text-xs underline text-muted">Hide this window</button>
+          </div>
+        </div>
       )}
 
       {(phase === "running" || steps.length > 0) && phase !== "done" && (
