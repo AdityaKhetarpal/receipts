@@ -13,6 +13,15 @@ const EXAMPLES = [
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 type Step = { message: string; kind: "step" | "ok" | "bad" };
+// Injected wallet (Phantom, Solflare, Backpack all expose this shape).
+type InjectedWallet = {
+  connect: () => Promise<{ publicKey: { toBase58: () => string } }>;
+  signAndSendTransaction: (tx: unknown) => Promise<{ signature: string }>;
+};
+function injectedWallet(): InjectedWallet | null {
+  const w = window as unknown as { phantom?: { solana?: InjectedWallet }; solana?: InjectedWallet };
+  return w.phantom?.solana ?? w.solana ?? null;
+}
 type Phase = "idle" | "paying" | "running" | "done" | "error";
 
 export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; initialSignature?: string }) {
@@ -21,7 +30,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const [steps, setSteps] = useState<Step[]>([]);
   const [bundle, setBundle] = useState<ReceiptBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pay, setPay] = useState<{ url: string; reference: string; qr: string } | null>(null);
+  const [pay, setPay] = useState<{ url: string; reference: string; qr: string; address: string } | null>(null);
+  const [walletNote, setWalletNote] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const run = useCallback(async (body: { address?: string; signature?: string }) => {
@@ -72,7 +82,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
     const j = await res.json();
     if (!res.ok) { setError(j.error ?? "Could not create a payment request."); return; }
     const qr = await QRCode.toDataURL(j.url, { margin: 1, width: 220 });
-    setPay({ url: j.url, reference: j.reference, qr });
+    setPay({ url: j.url, reference: j.reference, qr, address: address.trim() });
+    setWalletNote(null);
     setPhase("paying");
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -83,6 +94,31 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         run({ signature: s.signature });
       }
     }, 2500);
+  };
+
+  // Browser wallet: the server builds the transfer (with memo and reference), the wallet signs and sends it.
+  // The polling above then finds it by reference, exactly as for a QR payment.
+  const payWithWallet = async () => {
+    if (!pay) return;
+    const wallet = injectedWallet();
+    if (!wallet) { setWalletNote("No browser wallet found. Install Phantom, or scan the QR code with a phone wallet."); return; }
+    try {
+      setWalletNote("Approve the payment in your wallet (it must be set to devnet)…");
+      const { publicKey } = await wallet.connect();
+      const res = await fetch("/api/pay/tx", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address: pay.address, account: publicKey.toBase58(), reference: pay.reference }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "Could not build the payment.");
+      const { Transaction } = await import("@solana/web3.js");
+      const tx = Transaction.from(Uint8Array.from(atob(j.transaction), (c) => c.charCodeAt(0)));
+      const { signature } = await wallet.signAndSendTransaction(tx);
+      setWalletNote(`Sent (${signature.slice(0, 8)}…). Waiting for confirmation…`);
+    } catch (err) {
+      setWalletNote(`Wallet payment did not go through: ${err instanceof Error ? err.message : String(err)}`);
+    }
   };
 
   // Only rendered after a click, so reading window here is safe.
@@ -125,7 +161,9 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pay.qr} alt="Solana Pay QR code" width={220} height={220} />
           <div className="space-y-2 text-sm">
-            <p className="font-semibold">Scan with a Solana wallet set to devnet, or:</p>
+            <button onClick={payWithWallet} className="bg-ink text-paper px-4 py-2 font-semibold">Pay with browser wallet</button>
+            {walletNote && <p className="text-xs">{walletNote}</p>}
+            <p className="font-semibold">Or scan with a Solana wallet set to devnet:</p>
             <p><a className="underline" href={pay.url}>Open in your wallet</a> (Solana Pay link)</p>
             {blinkUrl && <p><a className="underline" href={blinkUrl} target="_blank" rel="noreferrer">Pay with the Blink</a> on dial.to</p>}
             <p className="text-muted">

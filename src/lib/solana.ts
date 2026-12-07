@@ -63,13 +63,16 @@ export async function findSignatureByReference(reference: PublicKey): Promise<st
   return sigs[0] && !sigs[0].err ? sigs[0].signature : null;
 }
 
-/** Build the unsigned USDC transfer for a Blink. The wallet signs it. */
-export async function buildPaymentTx(payer: PublicKey, token: string): Promise<{ tx: Transaction; reference: PublicKey }> {
+/** Build the unsigned USDC transfer (Blink, or the in-app wallet button). The wallet signs it. */
+export async function buildPaymentTx(
+  payer: PublicKey,
+  token: string,
+  reference: PublicKey = newReference(),
+): Promise<{ tx: Transaction; reference: PublicKey }> {
   const cfg = requireRecipient();
   const conn = new Connection(cfg.rpcUrl, "confirmed");
   const payerAta = getAssociatedTokenAddressSync(cfg.mint, payer);
   const recipientAta = getAssociatedTokenAddressSync(cfg.mint, cfg.recipient);
-  const reference = newReference();
 
   const transfer = createTransferCheckedInstruction(
     payerAta, cfg.mint, recipientAta, payer,
