@@ -24,8 +24,8 @@ function injectedWallet(): InjectedWallet | null {
 }
 type Phase = "idle" | "paying" | "running" | "done" | "error";
 
-export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; initialSignature?: string }) {
-  const [address, setAddress] = useState("");
+export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; initialSignature?: string; initialAddress?: string }) {
+  const [address, setAddress] = useState(props.initialAddress ?? "");
   const [phase, setPhase] = useState<Phase>("idle");
   const [steps, setSteps] = useState<Step[]>([]);
   const [bundle, setBundle] = useState<ReceiptBundle | null>(null);
@@ -124,6 +124,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   // Only rendered after a click, so reading window here is safe.
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const blinkUrl = origin && address ? `https://dial.to/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/receipts?token=${address.trim()}`)}&cluster=devnet` : "";
+  // On a phone, Phantom's in-app browser injects the wallet, so the button above works there.
+  const phantomUrl = origin && address
+    ? `https://phantom.app/ul/browse/${encodeURIComponent(`${origin}/?token=${address.trim()}`)}?ref=${encodeURIComponent(origin)}`
+    : "";
   const busy = phase === "running" || phase === "paying";
 
   return (
@@ -165,6 +169,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
             {walletNote && <p className="text-xs">{walletNote}</p>}
             <p className="font-semibold">Or scan with a Solana wallet set to devnet:</p>
             <p><a className="underline" href={pay.url}>Open in your wallet</a> (Solana Pay link)</p>
+            {phantomUrl && <p>On a phone? <a className="underline" href={phantomUrl}>Open this page in the Phantom app</a>, then tap the button above.</p>}
             {blinkUrl && <p><a className="underline" href={blinkUrl} target="_blank" rel="noreferrer">Pay with the Blink</a> on dial.to</p>}
             <p className="text-muted">
               Fee: {props.priceUsdc} devnet USDC. The memo starts automatically once the payment confirms.{" "}

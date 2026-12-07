@@ -5,13 +5,15 @@ import ReceiptsApp from "@/components/ReceiptsApp";
 import { payConfig } from "@/lib/solana";
 
 // Payment settings come from env at request time.
-async function App() {
+// ?token=<mint> pre-fills the address (used by the "open in Phantom app" link on phones).
+async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   await connection();
   const { mode, priceUsdc } = payConfig();
-  return <ReceiptsApp paymentMode={mode} priceUsdc={priceUsdc} />;
+  const token = (await searchParams).token;
+  return <ReceiptsApp paymentMode={mode} priceUsdc={priceUsdc} initialAddress={typeof token === "string" ? token : ""} />;
 }
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 space-y-8">
       <header className="space-y-3">
@@ -24,7 +26,7 @@ export default function Home() {
       </header>
 
       <Suspense fallback={<div className="h-32 bg-white border border-rule" />}>
-        <App />
+        <App searchParams={searchParams} />
       </Suspense>
 
       <p className="text-sm">
