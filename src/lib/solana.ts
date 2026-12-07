@@ -1,0 +1,131 @@
+// Payments on Solana: a small USDC fee unlocks one memo.
+// Two ways to pay, one way to check:
+//   - Solana Pay transfer request (QR code / wallet link)
+//   - Blink (Solana Action) that builds the same transfer
+// Both put "receipts:<token mint>" in an SPL Memo, so the payment itself says
+// which token was paid for. The server reads the confirmed transaction from
+// the chain and checks recipient, mint, amount, memo and age before running.
+
+import {
+  createAssociatedTokenAccountIdempotentInstruction,
+  createTransferCheckedInstruction,
+  getAssociatedTokenAddressSync,
+} from "@solana/spl-token";
+import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+
+export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+// Circle's devnet USDC mint (faucet: https://faucet.circle.com).
+export const DEVNET_USDC = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
+const USDC_DECIMALS = 6;
+const MAX_PAYMENT_AGE_SECONDS = 24 * 60 * 60;
+
+export function payConfig() {
+  const mode = (process.env.PAYMENT_MODE ?? "devnet") as "devnet" | "off";
+  const recipient = process.env.RECEIPTS_RECIPIENT;
+  return {
+    mode,
+    cluster: "devnet" as const,
+    rpcUrl: process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com",
+    mint: new PublicKey(process.env.USDC_MINT ?? DEVNET_USDC),
+    recipient: recipient ? new PublicKey(recipient) : null,
+    priceUsdc: Number(process.env.RECEIPTS_PRICE_USDC ?? "0.5"),
+  };
+}
+
+function requireRecipient() {
+  const cfg = payConfig();
+  if (!cfg.recipient) throw new Error("RECEIPTS_RECIPIENT is not set. Add the wallet address that receives fees to .env.");
+  return { ...cfg, recipient: cfg.recipient };
+}
+
+export const memoFor = (token: string) => `receipts:${token}`;
+
+/** Solana Pay transfer request URL (solana:...) for the QR code. */
+export function transferRequestURL(token: string, reference: PublicKey): string {
+  const cfg = requireRecipient();
+  const q = new URLSearchParams({
+    amount: String(cfg.priceUsdc),
+    "spl-token": cfg.mint.toBase58(),
+    reference: reference.toBase58(),
+    label: "Receipts",
+    message: "Due-diligence memo for one Solana token",
+    memo: memoFor(token),
+  });
+  return `solana:${cfg.recipient.toBase58()}?${q.toString()}`;
+}
+
+export const newReference = () => Keypair.generate().publicKey;
+
+/** Find the first confirmed transaction that includes the reference key (Solana Pay pattern). */
+export async function findSignatureByReference(reference: PublicKey): Promise<string | null> {
+  const conn = new Connection(payConfig().rpcUrl, "confirmed");
+  const sigs = await conn.getSignaturesForAddress(reference, { limit: 1 }, "confirmed");
+  return sigs[0] && !sigs[0].err ? sigs[0].signature : null;
+}
+
+/** Build the unsigned USDC transfer for a Blink. The wallet signs it. */
+export async function buildPaymentTx(payer: PublicKey, token: string): Promise<{ tx: Transaction; reference: PublicKey }> {
+  const cfg = requireRecipient();
+  const conn = new Connection(cfg.rpcUrl, "confirmed");
+  const payerAta = getAssociatedTokenAddressSync(cfg.mint, payer);
+  const recipientAta = getAssociatedTokenAddressSync(cfg.mint, cfg.recipient);
+  const reference = newReference();
+
+  const transfer = createTransferCheckedInstruction(
+    payerAta, cfg.mint, recipientAta, payer,
+    BigInt(Math.round(cfg.priceUsdc * 10 ** USDC_DECIMALS)), USDC_DECIMALS,
+  );
+  transfer.keys.push({ pubkey: reference, isSigner: false, isWritable: false });
+
+  const tx = new Transaction().add(
+    createAssociatedTokenAccountIdempotentInstruction(payer, recipientAta, cfg.recipient, cfg.mint),
+    new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: Buffer.from(memoFor(token), "utf8") }),
+    transfer,
+  );
+  tx.feePayer = payer;
+  tx.recentBlockhash = (await conn.getLatestBlockhash("confirmed")).blockhash;
+  return { tx, reference };
+}
+
+export interface PaymentCheck {
+  ok: boolean;
+  reason?: string;
+  token?: string;
+  payer?: string;
+  amount?: number;
+  blockTime?: number;
+}
+
+/** Read a confirmed transaction and decide if it paid for a memo. */
+export async function verifyPayment(signature: string): Promise<PaymentCheck> {
+  const cfg = requireRecipient();
+  const conn = new Connection(cfg.rpcUrl, "confirmed");
+  const tx = await conn.getParsedTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  if (!tx) return { ok: false, reason: "Transaction not found or not confirmed yet." };
+  if (tx.meta?.err) return { ok: false, reason: "Transaction failed on-chain." };
+  if (!tx.blockTime || Date.now() / 1000 - tx.blockTime > MAX_PAYMENT_AGE_SECONDS) {
+    return { ok: false, reason: "Payment is older than 24 hours." };
+  }
+
+  // Which token was paid for: read our memo.
+  let token: string | undefined;
+  for (const ix of tx.transaction.message.instructions) {
+    if (ix.programId.equals(MEMO_PROGRAM_ID) && "parsed" in ix && typeof ix.parsed === "string" && ix.parsed.startsWith("receipts:")) {
+      token = ix.parsed.slice("receipts:".length).trim();
+    }
+  }
+  if (!token) return { ok: false, reason: "No Receipts memo in this transaction." };
+
+  // How much USDC reached the recipient: compare token balances before and after.
+  const owner = cfg.recipient.toBase58();
+  const mint = cfg.mint.toBase58();
+  const bal = (list: import("@solana/web3.js").TokenBalance[] | null | undefined) =>
+    (list ?? []).filter((b) => b.owner === owner && b.mint === mint).reduce((s, b) => s + Number(b.uiTokenAmount.uiAmountString ?? 0), 0);
+  const received = bal(tx.meta?.postTokenBalances) - bal(tx.meta?.preTokenBalances);
+  if (received + 1e-9 < cfg.priceUsdc) {
+    return { ok: false, reason: `Expected ${cfg.priceUsdc} USDC to the Receipts wallet, saw ${received}.`, token };
+  }
+
+  const payer = tx.transaction.message.accountKeys.find((k) => k.signer)?.pubkey.toBase58();
+  return { ok: true, token, payer, amount: received, blockTime: tx.blockTime };
+}

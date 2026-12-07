@@ -15,7 +15,7 @@ export async function collect(ledger: Ledger, address: string, progress: Progres
 
   progress("Fetching token market data and security info");
   // Independent calls run in parallel.
-  const [token, info] = await Promise.all([
+  const [token] = await Promise.all([
     cgGet(ledger, "token", T, v),
     cgGet(ledger, "info", `${T}/info`, v),
   ]);
