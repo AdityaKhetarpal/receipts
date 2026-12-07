@@ -18,6 +18,9 @@ type InjectedWallet = {
   connect: () => Promise<{ publicKey: { toBase58: () => string } }>;
   signAndSendTransaction: (tx: unknown) => Promise<{ signature: string }>;
 };
+const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const phantomBrowseUrl = (token: string) =>
+  `https://phantom.app/ul/browse/${encodeURIComponent(`${window.location.origin}/?token=${token}`)}?ref=${encodeURIComponent(window.location.origin)}`;
 function injectedWallet(): InjectedWallet | null {
   const w = window as unknown as { phantom?: { solana?: InjectedWallet }; solana?: InjectedWallet };
   return w.phantom?.solana ?? w.solana ?? null;
@@ -77,12 +80,16 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
     setError(null);
     if (!BASE58.test(address.trim())) { setError("Paste a Solana token mint address (base58, 32 to 44 characters)."); return; }
     if (props.paymentMode === "off") return run({ address: address.trim() });
+    // A phone browser has no wallet inside it, and wallets treat a solana: link as a plain send
+    // (no memo, no reference). So reopen this page inside Phantom, where the wallet is injected.
+    if (isPhone() && !injectedWallet()) { window.location.href = phantomBrowseUrl(address.trim()); return; }
 
     const res = await fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: address.trim() }) });
     const j = await res.json();
     if (!res.ok) { setError(j.error ?? "Could not create a payment request."); return; }
     const qr = await QRCode.toDataURL(j.url, { margin: 1, width: 220 });
-    setPay({ url: j.url, reference: j.reference, qr, address: address.trim() });
+    const request = { url: j.url, reference: j.reference, qr, address: address.trim() };
+    setPay(request);
     setWalletNote(null);
     setPhase("paying");
     if (pollRef.current) clearInterval(pollRef.current);
@@ -94,12 +101,14 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         run({ signature: s.signature });
       }
     }, 2500);
+    // With a wallet in the page (extension, or Phantom's in-app browser), ask it to pay straight away.
+    if (injectedWallet()) payWithWallet(request);
   };
 
   // Browser wallet: the server builds the transfer (with memo and reference), the wallet signs and sends it.
   // The polling above then finds it by reference, exactly as for a QR payment.
-  const payWithWallet = async () => {
-    if (!pay) return;
+  const payWithWallet = async (p: { reference: string; address: string } | null = pay) => {
+    if (!p) return;
     const wallet = injectedWallet();
     if (!wallet) { setWalletNote("No browser wallet found. Install Phantom, or scan the QR code with a phone wallet."); return; }
     try {
@@ -108,7 +117,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       const res = await fetch("/api/pay/tx", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address: pay.address, account: publicKey.toBase58(), reference: pay.reference }),
+        body: JSON.stringify({ address: p.address, account: publicKey.toBase58(), reference: p.reference }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Could not build the payment.");
@@ -117,7 +126,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       const { signature } = await wallet.signAndSendTransaction(tx);
       setWalletNote(`Sent (${signature.slice(0, 8)}…). Waiting for confirmation…`);
     } catch (err) {
-      setWalletNote(`Wallet payment did not go through: ${err instanceof Error ? err.message : String(err)}`);
+      const msg = err instanceof Error ? err.message : String(err);
+      setWalletNote(/blockhash/i.test(msg)
+        ? "Your wallet seems to be on mainnet. Turn on Testnet Mode (Solana Devnet) in Phantom's Developer Settings, then try again."
+        : `Wallet payment did not go through: ${msg}`);
     }
   };
 
@@ -125,9 +137,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const blinkUrl = origin && address ? `https://dial.to/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/receipts?token=${address.trim()}`)}&cluster=devnet` : "";
   // On a phone, Phantom's in-app browser injects the wallet, so the button above works there.
-  const phantomUrl = origin && address
-    ? `https://phantom.app/ul/browse/${encodeURIComponent(`${origin}/?token=${address.trim()}`)}?ref=${encodeURIComponent(origin)}`
-    : "";
+  const phantomUrl = origin && address ? phantomBrowseUrl(address.trim()) : "";
+  const phone = origin ? isPhone() : false;
   const busy = phase === "running" || phase === "paying";
 
   return (
@@ -165,10 +176,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pay.qr} alt="Solana Pay QR code" width={220} height={220} />
           <div className="space-y-2 text-sm">
-            <button onClick={payWithWallet} className="bg-ink text-paper px-4 py-2 font-semibold">Pay with browser wallet</button>
+            <button onClick={() => payWithWallet()} className="bg-ink text-paper px-4 py-2 font-semibold">Pay with browser wallet</button>
             {walletNote && <p className="text-xs">{walletNote}</p>}
-            <p className="font-semibold">Or scan with a Solana wallet set to devnet:</p>
-            <p><a className="underline" href={pay.url}>Open in your wallet</a> (Solana Pay link)</p>
+            <p className="font-semibold">Or scan the Solana Pay QR with a wallet set to devnet.</p>
+            {!phone && <p><a className="underline" href={pay.url}>Open the Solana Pay link</a></p>}
             {phantomUrl && <p>On a phone? <a className="underline" href={phantomUrl}>Open this page in the Phantom app</a>, then tap the button above.</p>}
             {blinkUrl && <p><a className="underline" href={blinkUrl} target="_blank" rel="noreferrer">Pay with the Blink</a> on dial.to</p>}
             <p className="text-muted">
