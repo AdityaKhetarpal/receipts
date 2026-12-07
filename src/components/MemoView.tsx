@@ -3,7 +3,8 @@
 // Renders a finished memo. The verifier runs again right here in the browser
 // on every render, so the "Tamper" button shows the check working live.
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import { Ledger, type ApiEntry, type LedgerEntry } from "@/lib/ledger";
 import { SECTION_KEYS, SECTION_TITLES, type Claim, type Memo } from "@/lib/memo-schema";
 import { verifyMemo } from "@/lib/verifier";
@@ -66,11 +67,16 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       if (!m) return <Fragment key={i}>{part}</Fragment>;
       const c = claimById.get(m[1]);
       const ok = checks.get(m[1])?.status === "pass";
-      if (!c) return <span key={i} className="text-bad font-mono">[{m[1]}?]</span>;
+      if (!c) return <span key={i} className="text-paper-bad font-mono">[{m[1]}?]</span>;
       return (
-        <a key={i} href={`#fn-${c.id}`} className={`font-mono font-semibold whitespace-nowrap ${ok ? "" : "text-bad underline decoration-wavy"}`}>
+        <a
+          key={i}
+          href={`#fn-${c.id}`}
+          title={`Source [${num(c.id)}]: ${sourceLabel(c, ledger)}`}
+          className={`font-mono font-semibold whitespace-nowrap rounded px-1 -mx-0.5 transition-colors ${ok ? "bg-paper-ok/10 hover:bg-paper-ok/20" : "bg-paper-bad/15 text-paper-bad underline decoration-wavy"}`}
+        >
           {formatValue(c.value, c.unit)}
-          <sup className="text-muted font-normal">[{num(c.id)}]</sup>
+          <sup className="text-paper-muted font-normal ml-0.5">[{num(c.id)}]</sup>
         </a>
       );
     });
@@ -83,113 +89,133 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
     a.click();
   };
 
+  const stampRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!stampRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = gsap.fromTo(stampRef.current, { scale: 2, opacity: 0, rotate: -18 }, { scale: 1, opacity: 1, rotate: -6, duration: 0.45, ease: "back.out(2)" });
+    return () => { t.kill(); };
+  }, [report.passed]);
+
+  const btn = "rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-fg hover:border-muted transition-colors";
+
   return (
-    <article className="bg-white border border-rule shadow-sm">
-      {/* Verification status: the first thing a reader sees */}
-      <div className={`px-6 py-4 text-white flex flex-wrap items-center gap-3 ${report.passed ? "bg-ok" : "bg-bad"}`}>
-        <span className="text-lg font-bold tracking-wide">{report.passed ? "✓ VERIFIED" : "✗ NOT VERIFIED"}</span>
-        <span className="text-sm opacity-90">
-          {report.passed
-            ? `All ${memo.claims.length} figures match the logged CoinGecko responses.`
-            : `${failed} check(s) failed. Flagged figures are shown in red; do not rely on them.`}
-        </span>
-        <div className="ml-auto flex gap-2">
+    <div className="space-y-4">
+      {/* Controls and live verification status sit on the dark surface, above the paper */}
+      <div className={`panel p-4 sm:p-5 flex flex-wrap items-center gap-3 ${report.passed ? "border-ok/40" : "border-bad/60"}`}>
+        <span className={`grid place-items-center size-9 rounded-full text-lg ${report.passed ? "bg-ok/15 text-ok" : "bg-bad/15 text-bad"}`}>{report.passed ? "✓" : "✗"}</span>
+        <div className="min-w-0 flex-1">
+          <p className={`font-semibold ${report.passed ? "text-ok" : "text-bad"}`}>{report.passed ? "Verified" : "Not verified"}</p>
+          <p className="text-sm text-muted">
+            {report.passed
+              ? `All ${memo.claims.length} figures match the logged CoinGecko responses. Checked again in your browser just now.`
+              : `${failed} check(s) failed. Flagged figures are shown in red; do not rely on them.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
           {tampered ? (
-            <button onClick={() => { setMemo(bundle.memo); setTampered(null); }} className="bg-white/20 hover:bg-white/30 px-3 py-1 text-sm">
-              Undo tamper
-            </button>
+            <button onClick={() => { setMemo(bundle.memo); setTampered(null); }} className={btn}>Undo tamper</button>
           ) : (
-            <button onClick={() => { const t = tamper(memo); setMemo(t.memo); setTampered(t.claimId); }} className="bg-white/20 hover:bg-white/30 px-3 py-1 text-sm">
+            <button onClick={() => { const t = tamper(memo); setMemo(t.memo); setTampered(t.claimId); }} className={btn} title="Change one figure by 25% in your browser and watch the verifier reject it">
               Tamper with a figure
             </button>
           )}
-          <button onClick={downloadBundle} className="bg-white/20 hover:bg-white/30 px-3 py-1 text-sm">Download receipt</button>
+          <button onClick={downloadBundle} className={btn}>Download receipt</button>
         </div>
       </div>
 
       {tampered && (
-        <p className="px-6 py-2 text-sm bg-bad/10 text-bad border-b border-rule">
-          Tamper test: claim {tampered} was inflated by 25% in your browser. The verifier re-checked it against the ledger and rejected it.
+        <p className="panel border-bad/50 px-5 py-3 text-sm text-bad" role="status">
+          Tamper test: figure {tampered} was inflated by 25% in your browser. The verifier re-checked it against the ledger and rejected it.
         </p>
       )}
-      {!report.passed && (
-        <ul className="px-6 py-3 text-sm text-bad border-b border-rule list-disc list-inside space-y-1">
-          {report.failures.map((f, i) => <li key={i}>{f}</li>)}
-        </ul>
-      )}
 
-      <header className="px-6 pt-6 pb-4 border-b border-dashed border-rule">
-        <p className="text-xs uppercase tracking-widest text-muted">Due-diligence memo</p>
-        <h2 className="text-2xl font-bold">{name} {symbol && <span className="text-muted font-normal">({symbol})</span>}</h2>
-        <p className="font-mono text-xs text-muted break-all">{bundle.address}</p>
-        <p className="mt-3 inline-block border border-ink px-3 py-1 text-sm font-semibold">
-          {RATING[memo.verdict.rating]} · {memo.verdict.confidence} confidence
-        </p>
-      </header>
+      <article className="receipt my-6 rounded-sm shadow-2xl shadow-black/40">
+        <header className="px-6 sm:px-10 pt-8 pb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.25em] text-paper-muted">Due-diligence memo</p>
+            <h2 className="text-3xl font-bold tracking-tight">{name} {symbol && <span className="text-paper-muted font-normal">({symbol})</span>}</h2>
+            <p className="font-mono text-xs text-paper-muted break-all mt-1">{bundle.address}</p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-paper-ink/80 px-3 py-1 text-sm font-semibold">
+              {RATING[memo.verdict.rating]} <span className="text-paper-muted font-normal">· {memo.verdict.confidence} confidence</span>
+            </p>
+          </div>
+          <span ref={stampRef} className={`stamp text-lg ${report.passed ? "text-paper-ok" : "text-paper-bad"}`}>
+            {report.passed ? "✓ Verified" : "✗ Not verified"}
+          </span>
+        </header>
 
-      <div className="px-6 py-4 space-y-5">
-        {SECTION_KEYS.map((key) => {
-          const s = memo.sections.find((x) => x.key === key);
-          if (!s) return null;
-          return (
-            <section key={key}>
-              <h3 className="text-xs uppercase tracking-widest text-muted mb-1">{SECTION_TITLES[key]}</h3>
-              <p className="leading-relaxed">{renderProse(s.prose)}</p>
-              {key === "verdict" && <p className="text-sm text-muted mt-1">Confidence reason: {memo.verdict.confidence_reason}</p>}
-            </section>
-          );
-        })}
-      </div>
+        {!report.passed && (
+          <ul className="mx-6 sm:mx-10 mb-4 rounded-md bg-paper-bad/10 px-4 py-3 text-sm text-paper-bad list-disc list-inside space-y-1">
+            {report.failures.map((f, i) => <li key={i}>{f}</li>)}
+          </ul>
+        )}
 
-      <div className="receipt-edge bg-rule" />
-
-      <section className="px-6 py-4 bg-paper/50">
-        <h3 className="text-xs uppercase tracking-widest text-muted mb-2">Receipts: where every figure came from</h3>
-        <ol className="space-y-2 text-sm">
-          {order.map((id) => {
-            const c = claimById.get(id);
-            if (!c) return null;
-            const check = checks.get(id);
+        <div className="dash mx-6 sm:mx-10" />
+        <div className="px-6 sm:px-10 py-6 space-y-6">
+          {SECTION_KEYS.map((key) => {
+            const s = memo.sections.find((x) => x.key === key);
+            if (!s) return null;
             return (
-              <li key={id} id={`fn-${id}`} className="grid grid-cols-[2.5rem_1fr] gap-2">
-                <span className="font-mono text-muted">[{num(id)}]</span>
+              <section key={key} className="grid sm:grid-cols-[150px_1fr] gap-1 sm:gap-6">
+                <h3 className="text-[11px] uppercase tracking-[0.2em] text-paper-muted pt-1">{SECTION_TITLES[key]}</h3>
                 <div>
-                  <span className={check?.status === "pass" ? "text-ok" : "text-bad"}>{check?.status === "pass" ? "✓" : "✗"}</span>{" "}
-                  <strong>{c.text}</strong>: <span className="font-mono">{String(c.value)}</span>{" "}
-                  <span className="text-muted">({c.unit})</span>
-                  <div className="text-muted font-mono text-xs break-all">[{c.source.ref}] {sourceLabel(c, ledger)}</div>
-                  {check?.status === "fail" && <div className="text-bad text-xs">{check.reason}</div>}
+                  <p className="leading-7 text-[15.5px]">{renderProse(s.prose)}</p>
+                  {key === "verdict" && <p className="text-sm text-paper-muted mt-1">Confidence reason: {memo.verdict.confidence_reason}</p>}
                 </div>
-              </li>
+              </section>
             );
           })}
-        </ol>
-      </section>
+        </div>
 
-      <LedgerPanel entries={bundle.ledger} />
+        <div className="dash mx-6 sm:mx-10" />
+        <section className="px-6 sm:px-10 py-6">
+          <h3 className="text-[11px] uppercase tracking-[0.2em] text-paper-muted mb-3">Receipts: where every figure came from</h3>
+          <ol className="space-y-2.5 text-sm">
+            {order.map((id) => {
+              const c = claimById.get(id);
+              if (!c) return null;
+              const check = checks.get(id);
+              return (
+                <li key={id} id={`fn-${id}`} className="grid grid-cols-[2.5rem_1fr] gap-2 scroll-mt-24 target:bg-paper-ok/10 rounded">
+                  <span className="font-mono text-paper-muted">[{num(id)}]</span>
+                  <div className="min-w-0">
+                    <span className={check?.status === "pass" ? "text-paper-ok" : "text-paper-bad"}>{check?.status === "pass" ? "✓" : "✗"}</span>{" "}
+                    <strong>{c.text}</strong>: <span className="font-mono">{String(c.value)}</span>{" "}
+                    <span className="text-paper-muted">({c.unit})</span>
+                    <div className="text-paper-muted font-mono text-xs break-all">[{c.source.ref}] {sourceLabel(c, ledger)}</div>
+                    {check?.status === "fail" && <div className="text-paper-bad text-xs">{check.reason}</div>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
 
-      <footer className="px-6 py-3 text-xs text-muted border-t border-rule flex flex-wrap gap-x-4 gap-y-1">
-        <span>Data by <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
-        <span>Written by {bundle.model}, checked by deterministic code</span>
-        <span>Generated {bundle.createdAt.replace("T", " ").slice(0, 19)} UTC</span>
-        {bundle.attempts.length > 1 && <span>{bundle.attempts.length} drafts: the verifier rejected {bundle.attempts.length - 1}</span>}
-        {bundle.payment && (
-          <a className="underline" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${bundle.payment.signature}?cluster=${bundle.payment.cluster}`}>
-            Paid in tx {shortAddr(bundle.payment.signature)}
-          </a>
-        )}
-        <span>Not financial advice.</span>
-      </footer>
-    </article>
+        <LedgerPanel entries={bundle.ledger} />
+
+        <footer className="px-6 sm:px-10 pt-4 pb-8 text-xs text-paper-muted border-t border-dashed border-paper-rule flex flex-wrap gap-x-4 gap-y-1">
+          <span>Data by <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
+          <span>Written by {bundle.model}, checked by deterministic code</span>
+          <span>Generated {bundle.createdAt.replace("T", " ").slice(0, 19)} UTC</span>
+          {bundle.attempts.length > 1 && <span>{bundle.attempts.length} drafts: the verifier rejected {bundle.attempts.length - 1}</span>}
+          {bundle.payment && (
+            <a className="underline" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${bundle.payment.signature}?cluster=${bundle.payment.cluster}`}>
+              Paid in tx {shortAddr(bundle.payment.signature)}
+            </a>
+          )}
+          <span>Not financial advice.</span>
+        </footer>
+      </article>
+    </div>
   );
 }
 
 function LedgerPanel({ entries }: { entries: LedgerEntry[] }) {
   const api = entries.filter((e): e is ApiEntry => e.kind === "api");
   return (
-    <details className="px-6 py-3 border-t border-rule">
-      <summary className="cursor-pointer text-sm font-semibold">Ledger: {api.length} CoinGecko calls, {entries.length - api.length} derived metrics</summary>
-      <ul className="mt-2 space-y-2 text-xs font-mono">
+    <details className="mx-6 sm:mx-10 mb-6 rounded-md border border-paper-rule bg-white/50 px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold">Raw ledger: {api.length} CoinGecko calls, {entries.length - api.length} derived metrics</summary>
+      <ul className="mt-3 space-y-2 text-xs font-mono">
         {entries.map((e) => (
           <li key={e.id}>
             <details>
@@ -197,7 +223,7 @@ function LedgerPanel({ entries }: { entries: LedgerEntry[] }) {
                 <span className="font-bold">{e.id}</span>{" "}
                 {e.kind === "api" ? `GET ${e.path} · HTTP ${e.status} · ${e.timestamp}` : `${e.formula} = ${e.value ?? "null"} (${e.unit})`}
               </summary>
-              <pre className="mt-1 p-2 bg-paper overflow-x-auto max-h-64">
+              <pre className="mt-1 p-2 rounded bg-paper-ink text-paper overflow-x-auto max-h-64">
                 {JSON.stringify(e.kind === "api" ? e.response : e, null, 2).slice(0, 6000)}
               </pre>
             </details>

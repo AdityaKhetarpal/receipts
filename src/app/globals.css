@@ -1,59 +1,109 @@
 @import "tailwindcss";
 
+/* Receipts design tokens.
+   The app is a dark "ledger" surface; the memo itself is printed on light receipt paper,
+   so the one thing that matters (the checked figures) is the brightest object on screen. */
 :root {
-  --paper: #f6f3ec;
-  --ink: #1b1a17;
-  --muted: #6d685d;
-  --rule: #d8d2c4;
-  --ok: #17703c;
-  --bad: #b42318;
+  --bg: #070b16;
+  --surface: #0d1425;
+  --surface-2: #121b31;
+  --line: #1f2a44;
+  --fg: #e7ecf7;
+  --muted: #8b96b0;
+  --brand: #7c96ff;
+  --brand-strong: #5b78f5;
+  --ok: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+
+  /* receipt paper */
+  --paper: #f5f2ea;
+  --paper-ink: #16181d;
+  --paper-muted: #686760;
+  --paper-rule: #d9d4c7;
+  --paper-ok: #0f7a43;
+  --paper-bad: #b42318;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-rule: var(--rule);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-warn: var(--warn);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-rule: var(--paper-rule);
+  --color-paper-ok: var(--paper-ok);
+  --color-paper-bad: var(--paper-bad);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+html { background: var(--bg); }
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in oklab, var(--brand) 40%, transparent); }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* Cards on the dark surface */
+.panel {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.glow { box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 25%, transparent), 0 20px 60px -20px color-mix(in oklab, var(--brand) 45%, transparent); }
+
+/* Zig-zag torn edge for receipt paper (top and bottom) */
+.receipt { position: relative; background: var(--paper); color: var(--paper-ink); }
+.receipt::before, .receipt::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 10px;
+  background: linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+              linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+}
+.receipt::before { top: -10px; transform: scaleY(-1); }
+.receipt::after { bottom: -10px; }
+.dash { border-top: 1px dashed var(--paper-rule); }
+
+/* The rubber stamp */
+.stamp {
+  display: inline-flex; align-items: center; gap: .4em;
+  border: 3px solid currentColor; border-radius: 10px;
+  padding: .2em .7em; font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; transform: rotate(-6deg);
+  mix-blend-mode: multiply;
 }
 
-.receipt-edge {
-  background-image: linear-gradient(135deg, var(--paper) 25%, transparent 25%),
-    linear-gradient(225deg, var(--paper) 25%, transparent 25%);
-  background-size: 12px 12px;
-  background-position: 0 0;
-  height: 6px;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
-}
+@keyframes pulse-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
 
-@media (prefers-reduced-motion: reduce) {
-  .pulse-dot { animation: none; }
+.spinner {
+  display: inline-block; width: .95em; height: .95em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px;
+  vertical-align: -.12em; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.bar-live {
+  background: linear-gradient(90deg, var(--brand-strong), var(--brand), #a5b8ff, var(--brand));
+  background-size: 200% 100%; animation: shimmer 2.2s linear infinite;
 }
 
-/* Small loading spinner for buttons and the payment window. */
-.spinner {
-  display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 9999px;
-  vertical-align: -0.1em;
-  animation: spin 0.8s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot, .spinner, .bar-live { animation: none; }
 }
-.spinner-ink { color: var(--ink); }
-@keyframes spin { to { transform: rotate(360deg); } }

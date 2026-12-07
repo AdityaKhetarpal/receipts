@@ -35,7 +35,8 @@ export async function POST(req: Request) {
           const cached = cache.get(sig);
           if (cached) {
             send({ type: "step", message: "Loaded the receipt for this payment" });
-            send({ type: "payment", ok: true, token: cached.address, signature: sig });
+            const again = await verifyPayment(sig).catch(() => null);
+            send({ type: "payment", ok: true, token: cached.address, signature: sig, amount: again?.amount, payer: again?.payer });
             send({ type: "done", bundle: cached });
             return controller.close();
           }

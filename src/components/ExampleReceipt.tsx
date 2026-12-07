@@ -16,7 +16,7 @@ export default function ExampleReceipt({ name }: { name: string }) {
       .catch((e) => setError(e.message));
   }, [name]);
   if (error) return <p className="text-bad">{error}</p>;
-  if (!bundle) return <p className="text-muted">Loading…</p>;
+  if (!bundle) return <div className="panel h-40 animate-pulse" />;
   return (
     <>
       <p className="text-sm text-muted">
