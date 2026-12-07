@@ -61,10 +61,11 @@ async function collectComparables(ledger: Ledger, address: string, progress: Pro
       const addr = id.startsWith(`${NETWORK}_`) ? id.slice(NETWORK.length + 1) : "";
       if (addr && addr !== address) peers.add(addr);
     }
-    if (peers.size >= 5) break;
+    if (peers.size >= 30) break;
   }
 
-  const list = [...peers].slice(0, 10);
+  // The multi endpoint takes up to 30 addresses on Demo (50 on Analyst).
+  const list = [...peers].slice(0, 30);
   if (list.length === 0) {
     progress("Category has no other Solana tokens, so no comparables");
     return;
