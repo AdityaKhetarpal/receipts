@@ -10,6 +10,7 @@ export function Logo() {
 }
 
 const LINKS = [
+  { href: "/check", label: "Check a claim" },
   { href: "/#how", label: "How it works" },
   { href: "/#checks", label: "What we check" },
   { href: "/#example", label: "Example" },

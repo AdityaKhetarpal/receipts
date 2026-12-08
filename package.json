@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:claims": "tsx --env-file-if-exists=.env scripts/eval-claims.mts",
+    "check:claim": "tsx --env-file-if-exists=.env scripts/check-claim.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
