@@ -11,7 +11,7 @@ export default function FlowSteps({ current, done, free }: { current: number; do
         const label = i === 1 && free ? "Free" : title;
         return (
           <li key={title} aria-current={active ? "step" : undefined} className="min-w-0">
-            <div className={`h-1.5 rounded-full transition-colors duration-500 ${complete ? "bg-brand" : active ? "bg-brand/40 pulse-dot" : "bg-line"}`} />
+            <div className={`h-1.5 rounded-full transition-colors duration-500 ${complete ? "bg-acc-2" : active ? "bg-acc-2/40 pulse-dot" : "bg-line"}`} />
             <p className={`mt-2 text-xs sm:text-sm font-semibold leading-tight ${complete || active ? "text-fg" : "text-muted"}`}>
               <span className="sr-only">{complete ? "Done: " : active ? "Now: " : "Next: "}</span>
               {complete ? "✓ " : `${i + 1} `}{label}

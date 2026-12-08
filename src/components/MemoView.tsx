@@ -112,7 +112,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
 
       <article className="card overflow-hidden">
         <header className="bg-surface px-5 sm:px-8 pt-6 pb-5">
-          <p className="text-sm font-semibold text-brand">Token memo</p>
+          <p className="text-sm font-semibold text-acc">Token memo</p>
           <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">{name} {symbol && <span className="text-muted font-medium">({symbol})</span>}</h2>
           <p className="font-mono text-xs text-muted break-all mt-1">{bundle.address}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -153,7 +153,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
             if (!s) return null;
             return (
               <section key={key} className="grid sm:grid-cols-[160px_1fr] gap-1 sm:gap-6">
-                <h3 className="text-sm font-semibold text-brand pt-0.5">{SECTION_TITLES[key]}</h3>
+                <h3 className="text-sm font-semibold text-acc pt-0.5">{SECTION_TITLES[key]}</h3>
                 <div>
                   <p className="leading-7 text-[15.5px]">{renderProse(s.prose)}</p>
                   {key === "verdict" && <p className="text-sm text-muted mt-1">Why this confidence: {memo.verdict.confidence_reason}</p>}
@@ -163,7 +163,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
           })}
         </div>
 
-        <section className="px-5 sm:px-8 py-6 border-t border-line">
+        <section id="sources" className="px-5 sm:px-8 py-6 border-t border-line scroll-mt-24">
           <h3 className="text-lg font-semibold">Sources: where every figure came from</h3>
           <p className="text-sm text-muted">Tap a figure in the memo to jump to its row.</p>
           <ol className="mt-4 divide-y divide-line">
@@ -227,7 +227,7 @@ function DataLog({ entries }: { entries: LedgerEntry[] }) {
                 <span className="font-bold">{e.id}</span>{" "}
                 {e.kind === "api" ? `GET ${e.path} · HTTP ${e.status} · ${e.timestamp}` : `${e.formula} = ${e.value ?? "null"} (${e.unit})`}
               </summary>
-              <pre className="mt-1 p-3 rounded-lg bg-brand text-band-fg overflow-x-auto max-h-64">
+              <pre className="mt-1 p-3 rounded-lg bg-night text-band-fg overflow-x-auto max-h-64">
                 {JSON.stringify(e.kind === "api" ? e.response : e, null, 2).slice(0, 6000)}
               </pre>
             </details>

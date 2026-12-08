@@ -29,7 +29,7 @@ function SourceList({ r, ledger }: { r: ClaimResult; ledger: LedgerEntry[] }) {
           const e = ledger.find((x) => x.id === s.ref) as ApiEntry | undefined;
           return (
             <li key={i} className="rounded-lg bg-surface px-3 py-2">
-              <span className="text-brand font-semibold">{s.ref}</span>{" "}
+              <span className="text-acc font-semibold">{s.ref}</span>{" "}
               {e ? <>GET {e.path}{e.params && Object.keys(e.params).some((k) => !["network", "address", "token_address", "timeframe"].includes(k)) ? `?${Object.entries(e.params).filter(([k]) => !["network", "address", "token_address", "timeframe"].includes(k)).map(([k, v]) => `${k}=${v}`).join("&")}` : ""} at {utc(e.timestamp)}</> : null}
               <br />→ {s.path} = {JSON.stringify(s.value)}
             </li>
