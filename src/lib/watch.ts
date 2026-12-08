@@ -35,6 +35,7 @@ export async function runWatchCheck(id: string, now = new Date(), opts: { force?
   const date = dayKey(now);
   if (!opts.force && dayKey(new Date(meta.createdAt)) === date) return { id, result: "skipped", reason: "Bought today; the first memo is today's check." };
   if (checks.some((c) => c.date === date)) return { id, result: "skipped", reason: "Already checked today." };
+  if (checks.length >= meta.days) return { id, result: "skipped", reason: "All daily checks for this watch are done." };
 
   try {
     const bundle = await runReceipts(meta.token, () => {}, { signature: meta.signature, cluster: payConfig().cluster });
