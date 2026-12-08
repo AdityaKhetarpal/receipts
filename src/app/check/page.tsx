@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import ClaimChecker from "@/components/ClaimChecker";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 
+const TITLE = "Check a claim: is that Solana shill post true?";
+const DESCRIPTION =
+  "Paste a post about a Solana token. Every number in it is checked against CoinGecko data from the moment it was posted: True, False or Can't check, with the source.";
+
 export const metadata: Metadata = {
-  title: "Check a claim: is that Solana shill post true?",
-  description: "Paste a post about a Solana token. Every number in it is checked against CoinGecko data from the moment it was posted: True, False or Can't check, with the source.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
+  twitter: { title: TITLE, description: DESCRIPTION },
 };
 
 export default function CheckPage() {
