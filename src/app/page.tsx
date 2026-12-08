@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,6 +13,9 @@ import { verifyMemo } from "@/lib/verifier";
 import { SECTION_KEYS, SECTION_TITLES } from "@/lib/memo-schema";
 import type { ReceiptBundle } from "@/lib/run";
 import bonkJson from "../../public/examples/bonk.json";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
 // Every figure on this page comes from the saved BONK check (public/examples/bonk.json),
 // computed at build time with the same code that checks paid memos.
@@ -106,18 +110,38 @@ const DATA = [
 ];
 
 const FAQ = [
-  { q: "Does an AI write the memo?", a: "Yes. Gemini writes it from the saved CoinGecko data, but it can't type numbers: each figure is a pointer that code fills in and checks. If Gemini is unavailable, a fixed template writes the memo instead, and the memo says which one wrote it." },
+  { q: "Does an AI write the memo?", a: "Yes. Gemini writes it from the saved CoinGecko data, but it can't type numbers: each figure is a pointer that code fills in and checks. If Gemini is busy, a free backup model (Groq) writes it, and if that fails too, a fixed template does. The memo says which one wrote it." },
   { q: "What if a number doesn't match?", a: "The memo is rewritten up to 2 more times with the mismatches pointed out. If a figure still fails, the memo says Not verified and marks that figure in red." },
   { q: "Can I check it myself?", a: "Yes. Press Try to fake a number on any memo and watch the check catch it in your browser. Or download the proof file and re-check it offline with one command, with no keys and no internet." },
   { q: "Is this real money?", a: "Not yet. Payments run on Solana devnet with test USDC, which is free from faucet.circle.com." },
   { q: "Is this financial advice?", a: "No. It's a research aid that shows you the data and where every number came from." },
 ];
 
+// Structured data for search engines and AI answer engines. The FAQ entries are the same
+// array the page renders, so the markup can't drift from what visitors see.
+const JSON_LD = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: SITE_NAME,
+    url: SITE_URL,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    description: "Paste a Solana token and get a short memo built from live CoinGecko data, with every figure checked against its source. Paid in USDC on Solana devnet.",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+]).replace(/</g, "\\u003c");
+
 const H2 = "text-3xl sm:text-[46px] font-bold tracking-[-0.04em] leading-[1.05]";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <Nav />
       <main className="flex-1">
         {/* Hero: the ember frame, with the input on top and a real saved check below */}

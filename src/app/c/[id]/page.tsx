@@ -11,9 +11,9 @@ const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.
 export async function generateMetadata({ params }: PageProps<"/c/[id]">): Promise<Metadata> {
   const { id } = await params;
   const b = await loadCheck(id).catch(() => null);
-  if (!b) return { title: "Check not found" };
+  if (!b) return { title: "Check not found", robots: { index: false } };
   const title = `${b.counts.true} true, ${b.counts.false} false, ${b.counts.cant_check} can't check: a post about ${b.tokenSymbol ?? "a Solana token"}`;
-  return { title, description: "Each claim in this post checked against CoinGecko data from when it was posted, with sources.", openGraph: { title }, twitter: { card: "summary_large_image", title } };
+  return { title, description: "Each claim in this post checked against CoinGecko data from when it was posted, with sources.", alternates: { canonical: `/c/${b.id}` }, openGraph: { title, url: `/c/${b.id}` }, twitter: { card: "summary_large_image", title } };
 }
 
 async function Saved({ params }: { params: PageProps<"/c/[id]">["params"] }) {

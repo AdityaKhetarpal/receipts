@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { PRIVATE_ROBOTS } from "@/lib/site";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { walletMemos, walletWatches } from "@/lib/records";
 import { isSolanaAddress } from "@/lib/run";
@@ -41,6 +43,8 @@ async function Wallet({ params }: { params: PageProps<"/wallet/[address]">["para
     </div>
   );
 }
+
+export const metadata: Metadata = { title: "Your memos", robots: PRIVATE_ROBOTS };
 
 export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
   return (

@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { PRIVATE_ROBOTS } from "@/lib/site";
 import MemoView from "@/components/MemoView";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { loadMemo } from "@/lib/records";
@@ -20,6 +22,8 @@ async function Saved({ params }: { params: PageProps<"/m/[id]">["params"] }) {
     </>
   );
 }
+
+export const metadata: Metadata = { title: "Token memo", robots: PRIVATE_ROBOTS };
 
 export default function SavedMemoPage({ params }: PageProps<"/m/[id]">) {
   return (

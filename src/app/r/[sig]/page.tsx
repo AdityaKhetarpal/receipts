@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { PRIVATE_ROBOTS } from "@/lib/site";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
@@ -11,6 +13,8 @@ async function Receipt({ params }: { params: PageProps<"/r/[sig]">["params"] }) 
   const { mode, priceUsdc } = payConfig();
   return <ReceiptsApp paymentMode={mode} priceUsdc={priceUsdc} initialSignature={sig} />;
 }
+
+export const metadata: Metadata = { title: "Your memo", robots: PRIVATE_ROBOTS };
 
 export default function ReceiptPage({ params }: PageProps<"/r/[sig]">) {
   return (

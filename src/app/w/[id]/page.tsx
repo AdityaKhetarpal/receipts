@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { PRIVATE_ROBOTS } from "@/lib/site";
 import WatchTimeline from "@/components/WatchTimeline";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { loadWatch } from "@/lib/records";
@@ -13,6 +15,8 @@ async function Watch({ params }: { params: PageProps<"/w/[id]">["params"] }) {
   if (!w) notFound();
   return <WatchTimeline meta={w.meta} checks={w.checks} now={new Date().toISOString()} />;
 }
+
+export const metadata: Metadata = { title: "Token watch", robots: PRIVATE_ROBOTS };
 
 export default function WatchPage({ params }: PageProps<"/w/[id]">) {
   return (

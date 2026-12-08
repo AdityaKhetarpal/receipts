@@ -4,12 +4,13 @@ import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 
 const TITLE = "Check a claim: is that Solana shill post true?";
 const DESCRIPTION =
-  "Paste a post about a Solana token. Every number in it is checked against CoinGecko data from the moment it was posted: True, False or Can't check, with the source.";
+  "Paste a post about a Solana token. Every number in it is checked against CoinGecko data from when it was posted, with the source.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
+  alternates: { canonical: "/check" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/check" },
   twitter: { title: TITLE, description: DESCRIPTION },
 };
 
