@@ -1,4 +1,5 @@
 // POST /api/check { text, url?, postedAt?, token?, signature? }
+// GET  /api/check?text=...&url=...&postedAt=...&token=...&signature=...  (same thing, for curl and scripts)
 // Runs "Check a claim" and streams newline-delimited JSON events.
 // With PAYMENT_MODE=devnet a confirmed USDC payment whose memo names this post's hash is required;
 // the result is saved under the payment signature, so the same payment never runs (or bills) twice.
@@ -11,8 +12,19 @@ export const maxDuration = 120;
 
 const inFlight = new Set<string>();
 
+type Body = CheckInput & { signature?: string };
+
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as CheckInput & { signature?: string };
+  return check((await req.json().catch(() => ({}))) as Body);
+}
+
+export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  const get = (k: string) => q.get(k) ?? undefined;
+  return check({ text: q.get("text") ?? "", url: get("url"), postedAt: get("postedAt"), token: get("token"), signature: get("signature") });
+}
+
+function check(body: Body) {
   const cfg = payConfig();
 
   const stream = new ReadableStream({
