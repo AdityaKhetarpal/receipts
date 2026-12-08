@@ -38,6 +38,14 @@ export async function collectForClaims(
   const postSec = postedAt ? Math.floor(new Date(postedAt).getTime() / 1000) : null;
   const ageDays = postSec ? (Date.now() / 1000 - postSec) / 86400 : 0;
 
+  // Listed coins: CoinGecko's coin-wide hourly market cap and 24h volume (all markets), up to the post.
+  const coinId = resolvePath(token.response, "data.attributes.coingecko_coin_id");
+  if (postSec && typeof coinId === "string" && coinId && (kinds.has("market_cap_usd") || kinds.has("volume_24h_usd"))) {
+    progress("Fetching CoinGecko's market cap and volume history for this coin");
+    // A 2-day range returns hourly points (docs: coins-id-market-chart-range).
+    calls.push(cgGet(ledger, "coin_chart", "/coins/{id}/market_chart/range", { id: coinId }, { vs_currency: "usd", from: postSec - 2 * 86400, to: postSec + 60 }));
+  }
+
   if (kinds.has("holders") && postSec) {
     progress("Fetching the holder count history");
     // days=7 returns every snapshot, 30 is daily, max is weekly (docs: token-holders-chart).

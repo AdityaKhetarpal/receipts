@@ -9,8 +9,8 @@ import { cgGet, ok } from "../coingecko";
 import { Ledger, resolvePath } from "../ledger";
 import { getJSON, putJSON } from "../store";
 import { collectForClaims } from "./collect";
-import { extractWithGemini } from "./extract-llm";
-import { extractWithRules } from "./extract-rules";
+import { extractWithGemini, guard } from "./extract-llm";
+import { extractWithRules, parseNumber } from "./extract-rules";
 import { countVerdicts, judgeClaims } from "./judge";
 import { isMint, mintsInText, postIdFromUrl, tickersInText, timeFromPostId } from "./post";
 import type { CheckBundle, ExtractedClaim, ResolvedPost } from "./types";
@@ -19,6 +19,8 @@ export const MAX_POST_CHARS = 4000;
 
 export interface CheckInput {
   text: string;
+  /** Claims from /api/check/preview. Re-checked against the post (guard), so a client can't add its own. */
+  claims?: ExtractedClaim[] | null;
   url?: string | null;
   postedAt?: string | null; // ISO, used when no X link is given
   token?: string | null;    // Solana mint, when the post has none or several
@@ -141,6 +143,30 @@ export async function findClaims(text: string, send: (e: CheckEvent) => void = (
   }
 }
 
+/** Claims sent back by the browser must still pass the same guard as the LLM's claims. */
+export function guardGiven(text: string, claims: ExtractedClaim[]): ExtractedClaim[] {
+  const raw = claims.slice(0, 40).map((c) => ({
+    kind: c.kind,
+    quote: String(c.quote ?? ""),
+    value: typeof c.value === "number" && Number.isFinite(c.value) ? c.value : null,
+    comparator: (["approx", "at_least", "at_most"].includes(c.comparator) ? c.comparator : "approx") as ExtractedClaim["comparator"],
+    windowHours: typeof c.windowHours === "number" && [1, 24, 168].includes(c.windowHours) ? c.windowHours : null,
+    topic: typeof c.topic === "string" ? c.topic.slice(0, 60) : null,
+  }));
+  const valid = raw.filter((c) => KIND_SET.has(c.kind));
+  // The stated number must be the number written in the quote, so a tampered value is dropped.
+  return guard(text, valid as Parameters<typeof guard>[1]).filter((c) => {
+    if (c.value === null) return true;
+    const m = c.quote.match(/\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(?:k|m|mm|b|bn|thousand|million|billion)?\b/i);
+    if (!m) return c.kind === "lp_locked_pct" && c.value === 100;
+    const n = parseNumber(m[0].trim());
+    if (n === null) return false;
+    const same = (x: number) => Math.abs(x - (c.value as number)) <= 1e-9 * Math.max(1, Math.abs(x));
+    return same(n) || (c.kind === "price_change_pct" && same((n - 1) * 100));
+  });
+}
+const KIND_SET = new Set<string>(["holders", "top10_pct", "mint_renounced", "freeze_revoked", "authorities_renounced", "liquidity_usd", "lp_locked_pct", "market_cap_usd", "fdv_usd", "price_usd", "price_change_pct", "volume_24h_usd", "dev_holding_pct", "on_coingecko", "unsupported"]);
+
 export const newCheckId = () => `c${randomBytes(9).toString("base64url")}`;
 const idOk = (s: string) => /^[A-Za-z0-9_-]{8,120}$/.test(s);
 
@@ -163,8 +189,16 @@ export async function runCheck(
     return null;
   }
 
-  send({ type: "step", message: "Finding the claims in the post" });
-  const { claims, extractor } = await findClaims(post.text, send);
+  let found: { claims: ExtractedClaim[]; extractor: string };
+  const given = Array.isArray(input.claims) ? guardGiven(post.text, input.claims) : null;
+  if (given && given.length) {
+    send({ type: "step", message: "Using the claims found in the preview" });
+    found = { claims: given, extractor: (input as { extractor?: string }).extractor === "rules" ? "rules" : "rules + Gemini (from the preview)" };
+  } else {
+    send({ type: "step", message: "Finding the claims in the post" });
+    found = await findClaims(post.text, send);
+  }
+  const { claims, extractor } = found;
   send({ type: "claims", claims, extractor });
   if (claims.length === 0) {
     send({ type: "error", message: "No checkable claims found. This works on posts that state numbers or facts: holders, top 10 share, mint or freeze revoked, liquidity, market cap, volume, price moves." });

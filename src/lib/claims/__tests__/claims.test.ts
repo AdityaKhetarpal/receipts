@@ -6,7 +6,7 @@ import { extractWithRules, halfUnit, parseNumber } from "../extract-rules";
 import { guard } from "../extract-llm";
 import { compare, judgeClaims } from "../judge";
 import { mintsInText, postHash, postIdFromUrl, timeFromPostId } from "../post";
-import { resolvePost } from "../run";
+import { guardGiven, resolvePost } from "../run";
 import type { ExtractedClaim } from "../types";
 
 const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -200,5 +200,20 @@ describe("judge: at the time of the post", () => {
   it("marks facts with no data source as Can't check", () => {
     const [r] = judgeClaims(ledger(), [claim({ kind: "unsupported", topic: "a security audit" })], posted, NOW);
     expect(r).toMatchObject({ verdict: "cant_check", basis: "none" });
+  });
+});
+
+describe("claims sent back from the browser", () => {
+  const post = "over 10k holders, up 300% this week";
+  const claims = extractWithRules(post);
+  it("keeps untouched claims", () => {
+    expect(guardGiven(post, claims).map((c) => c.kind)).toEqual(["holders", "price_change_pct"]);
+  });
+  it("drops a claim whose number was changed", () => {
+    const tampered = claims.map((c) => (c.kind === "holders" ? { ...c, value: 1000 } : c));
+    expect(guardGiven(post, tampered).map((c) => c.kind)).toEqual(["price_change_pct"]);
+  });
+  it("drops a claim whose quote isn't in the post", () => {
+    expect(guardGiven(post, [{ ...claims[0], quote: "over 99k holders", value: 99000 }])).toEqual([]);
   });
 });

@@ -181,7 +181,30 @@ function price(ctx: Ctx, c: ExtractedClaim): ClaimResult {
     p.sources, { accepted, dataTime: new Date(p.ts * 1000).toISOString() });
 }
 
+/** The last coin-wide point at or before the post from /coins/{id}/market_chart/range. */
+function coinPoint(ctx: Ctx, series: "market_caps" | "total_volumes"): { ts: number; value: number; source: Source } | null {
+  const e = api(ctx.ledger, "coin_chart");
+  if (!e || !ctx.postSec) return null;
+  const list = resolvePath(e.response, series) as [number, number][] | undefined;
+  if (!list?.length) return null;
+  let best = -1;
+  list.forEach(([ms], i) => {
+    if (ms / 1000 <= ctx.postSec! && (best < 0 || ms > list[best][0])) best = i;
+  });
+  if (best < 0 || ctx.postSec - list[best][0] / 1000 > 2 * 3600 || !list[best][1]) return null;
+  return { ts: list[best][0] / 1000, value: list[best][1], source: { ref: e.id, path: `${series}[${best}][1]`, value: list[best][1] } };
+}
+
 function capLike(ctx: Ctx, c: ExtractedClaim, which: "market_cap_usd" | "fdv_usd"): ClaimResult {
+  if (which === "market_cap_usd" && ctx.postSec) {
+    const p = coinPoint(ctx, "market_caps");
+    if (p) {
+      const { verdict, accepted } = compare(c, p.value);
+      return result(c, verdict, "at_post_time", p.value,
+        `${verdict === "true" ? "Matches" : "Does not match"}: CoinGecko put the market cap at ${usd(p.value)} at ${when(p.ts)}, just before the post. The post says ${stated(c, usd)}.`,
+        [p.source], { accepted, dataTime: new Date(p.ts * 1000).toISOString() });
+    }
+  }
   const priceNow = read(ctx.ledger, "token", "data.attributes.price_usd");
   const fdvNow = read(ctx.ledger, "token", "data.attributes.fdv_usd");
   const mcNow = read(ctx.ledger, "token", "data.attributes.market_cap_usd");
@@ -206,6 +229,13 @@ function capLike(ctx: Ctx, c: ExtractedClaim, which: "market_cap_usd" | "fdv_usd
 }
 
 function volume(ctx: Ctx, c: ExtractedClaim): ClaimResult {
+  const coin = coinPoint(ctx, "total_volumes");
+  if (coin) {
+    const { verdict, accepted } = compare(c, coin.value);
+    return result(c, verdict, "at_post_time", coin.value,
+      `${verdict === "true" ? "Matches" : "Does not match"}: CoinGecko put the 24-hour volume across all markets at ${usd(coin.value)} at ${when(coin.ts)}, just before the post. The post says ${stated(c, usd)}.`,
+      [coin.source], { accepted, dataTime: new Date(coin.ts * 1000).toISOString() });
+  }
   if (!ctx.postSec || ctx.nowSec - ctx.postSec <= RECENT_SECONDS) {
     const r = read(ctx.ledger, "token", "data.attributes.volume_usd.h24");
     const n = toNumber(r?.value);
@@ -275,6 +305,13 @@ function liquidity(ctx: Ctx, c: ExtractedClaim): ClaimResult {
       sources.push({ ref: e.id, path, value: n });
     }
   });
+  // CoinGecko also reports total_reserve_in_usd for the token. The two can differ, so the larger
+  // one is used: a poster is never marked wrong because we picked the smaller measure.
+  const tr = read(ctx.ledger, "token", "data.attributes.total_reserve_in_usd");
+  const trN = toNumber(tr?.value);
+  if (tr && trN !== null && trN > total) {
+    return liveOnly(ctx, c, trN, [{ ...tr.source, value: trN }], usd, "the token's total liquidity (CoinGecko's total_reserve_in_usd)");
+  }
   return liveOnly(ctx, c, total, sources, usd, `liquidity across the token's ${pools.length} largest pools`);
 }
 

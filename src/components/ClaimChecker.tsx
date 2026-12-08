@@ -93,7 +93,7 @@ export default function ClaimChecker() {
     setSteps([]);
     setError("");
     try {
-      const res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...input(), signature }) });
+      const res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...input(), signature, claims: preview?.claims, extractor: preview?.extractor }) });
       if (!res.body) throw new Error("No response from the server.");
       const reader = res.body.getReader();
       const dec = new TextDecoder();
