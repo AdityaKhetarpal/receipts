@@ -84,7 +84,7 @@ function litFrom(steps: Step[]): number {
 
 type Kind = "memo" | "watch";
 
-export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string }) {
+export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string; center?: boolean }) {
   const [kind, setKind] = useState<Kind>("memo");
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
@@ -304,7 +304,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         </button>
       </form>
       {!free && watchPrice ? (
-        <fieldset className="mt-3 flex flex-wrap gap-2 text-sm">
+        <fieldset className={`mt-3 flex flex-wrap gap-2 text-sm ${props.center ? "justify-center" : ""}`}>
           <legend className="sr-only">What to buy</legend>
           <label className="chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2">
             <input type="radio" name="kind" className="sr-only" checked={kind === "memo"} onChange={() => setKind("memo")} disabled={busy} />
@@ -316,8 +316,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           </label>
         </fieldset>
       ) : null}
-      {fieldError && <p id="addr-err" role="alert" className="mt-2 text-sm text-bad font-medium">{fieldError}</p>}
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+      {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
+      <div className={`mt-4 flex flex-wrap items-center gap-2 text-sm text-muted ${props.center ? "justify-center" : ""}`}>
         <span>Try one:</span>
         {EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address}
@@ -326,7 +326,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           </button>
         ))}
       </div>
-      <p id="addr-help" className="mt-3 text-sm text-muted leading-relaxed max-w-[600px]">
+      <p id="addr-help" className={`mt-3 text-sm text-muted leading-relaxed max-w-[600px] ${props.center ? "mx-auto text-center" : ""}`}>
         {free
           ? "Payments are switched off on this copy of the site, so checks are free."
           : <>One {price} USDC payment on Solana devnet (test money). Your memo is ready in seconds{kind === "watch" ? `, then the agent re-checks the token every day for ${watchDays} days and flags what changed` : ""}. Need test USDC? Get it free at <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">faucet.circle.com</a></>}
@@ -376,7 +376,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
               {phantomUrl && <p>On a phone? <a className="underline underline-offset-2 text-fg py-1" href={phantomUrl}>Open this page in Phantom</a> and pay there.</p>}
               {blinkUrl && <p>Or pay with the <a className="underline underline-offset-2 text-fg py-1" href={blinkUrl} target="_blank" rel="noreferrer">Solana Blink</a>.</p>}
               {!phone && <p>Or scan the QR code with a wallet set to devnet (<a className="underline underline-offset-2 text-fg py-1" href={pay.url}>payment link</a>).</p>}
-              <p className="flex items-center gap-2"><span className="pulse-dot text-brand" aria-hidden>●</span> Waiting for your payment on Solana devnet…</p>
+              <p className="flex items-center gap-2"><span className="pulse-dot text-acc-2" aria-hidden>●</span> Waiting for your payment on Solana devnet…</p>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -429,7 +429,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       )}
 
       {phase === "running" && (
-        <section className="rounded-2xl bg-brand text-band-fg p-5 sm:p-6 grid sm:grid-cols-[260px_1fr] gap-6 items-center">
+        <section className="rounded-[22px] bg-night text-band-fg p-5 sm:p-6 grid sm:grid-cols-[260px_1fr] gap-6 items-center">
           <div className="justify-self-center"><RadarRun lit={lit} checked={false} /></div>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold flex items-center gap-2"><span className="spinner text-mint" aria-hidden /> The agent is checking {subject}</h2>
