@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#ffffff", padding: "56px 64px", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 700, color: "#0f3b2c" }}>Receipts · Check a claim</div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "#0f3b2c" }}>Proof of Post · Check a claim</div>
           {b && <div style={{ fontSize: 26, color: "#52625a" }}>{b.tokenSymbol ?? ""}{b.post.postedAt ? ` · data from ${b.post.postedAt.slice(0, 10)}` : ""}</div>}
         </div>
         <div style={{ display: "flex", gap: 16, marginTop: 30 }}>

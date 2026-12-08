@@ -23,7 +23,7 @@ export function Nav() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       <div className="mx-auto max-w-[1220px] px-5 sm:px-8 h-[68px] flex items-center gap-7">
         <Link href="/" className="flex items-center gap-2.5 font-semibold text-lg tracking-tight">
-          <Logo /> Receipts
+          <Logo /> Proof of Post
         </Link>
         <nav aria-label="Main" className="hidden md:flex items-center gap-6 text-[15px] text-muted">
           {LINKS.map((l) => <Link key={l.href} href={l.href} className="py-2 hover:text-fg">{l.label}</Link>)}

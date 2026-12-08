@@ -44,7 +44,7 @@ export function friendlyError(raw: string, price: number): string {
   if (/not found or not confirmed/.test(r)) return "We can't see this payment on Solana yet. It can take up to a minute. Refresh this page to try again.";
   if (/failed on-chain/.test(r)) return "This payment failed on Solana, so no money moved. Try paying again.";
   if (/older than/.test(r)) return "This payment link has expired. Start a new check from the home page.";
-  if (/no receipts memo/.test(r)) return "This payment wasn't made through Receipts, so we can't tell which token it's for. Pay with the button on the home page.";
+  if (/no proof of post memo/.test(r)) return "This payment wasn't made through Proof of Post, so we can't tell which token it's for. Pay with the button on the home page.";
   const saw = raw.match(/saw ([\d.]+)/i);
   const want = raw.match(/expected ([\d.]+)/i);
   if (/expected .* usdc/.test(r) && saw) return `This payment was ${saw[1]} USDC, but this check costs ${want?.[1] ?? price} USDC.`;
@@ -198,7 +198,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         clearInterval(pollRef.current!);
         setStage("confirmed");
         setReceipt((r) => ({ ...r, signature: s.signature, before: balanceBefore.current }));
-        // Show the Receipts wallet balance going up by the fee.
+        // Show the Proof of Post wallet balance going up by the fee.
         // The RPC can lag a moment behind; retry before showing it, and never show a balance that did not move.
         (async () => {
           for (let i = 0; i < 4; i++) {
@@ -389,9 +389,9 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           <span className="tick !size-9" aria-hidden />
           <div className="text-sm space-y-1 min-w-0">
             <p className="font-semibold text-ok text-base">Payment received{receipt.amount ? `: ${receipt.amount} USDC` : ""}</p>
-            {receipt.payer && <p className="text-muted">From <span className="font-mono">{short(receipt.payer)}</span> to Receipts. Confirmed on Solana devnet.</p>}
+            {receipt.payer && <p className="text-muted">From <span className="font-mono">{short(receipt.payer)}</span> to Proof of Post. Confirmed on Solana devnet.</p>}
             {receipt.before !== undefined && receipt.after !== undefined && (
-              <p>Receipts balance: <span className="font-mono text-muted">{receipt.before} USDC</span> → <span className="font-mono font-semibold text-ok">{receipt.after} USDC</span></p>
+              <p>Proof of Post balance: <span className="font-mono text-muted">{receipt.before} USDC</span> → <span className="font-mono font-semibold text-ok">{receipt.after} USDC</span></p>
             )}
             <a className="inline-block underline underline-offset-2 text-muted hover:text-fg py-1" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${receipt.signature}?cluster=devnet`}>
               View on Solana Explorer ↗

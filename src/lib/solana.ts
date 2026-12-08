@@ -63,7 +63,7 @@ export function transferRequestURL(token: string, reference: PublicKey, kind: Pa
     amount: String(priceFor(kind)),
     "spl-token": cfg.mint.toBase58(),
     reference: reference.toBase58(),
-    label: "Receipts",
+    label: "Proof of Post",
     message: kind === "watch" ? `Memo now plus a daily re-check for ${cfg.watchDays} days` : kind === "check" ? "Check the claims in one post" : "Due-diligence memo for one Solana token",
     memo: memoFor(token, kind),
   });
@@ -107,7 +107,7 @@ export async function buildPaymentTx(
   return { tx, reference };
 }
 
-/** USDC balance of the Receipts wallet, so the UI can show it go up when a payment lands. */
+/** USDC balance of the Proof of Post wallet, so the UI can show it go up when a payment lands. */
 export async function recipientBalance(): Promise<number> {
   const cfg = requireRecipient();
   const conn = new Connection(cfg.rpcUrl, "confirmed");
@@ -157,9 +157,9 @@ export async function verifyPayment(signature: string): Promise<PaymentCheck> {
       kind = "check";
     }
   }
-  if (!token) return { ok: false, reason: "No Receipts memo in this transaction." };
+  if (!token) return { ok: false, reason: "No Proof of Post memo in this transaction." };
 
-  // How much USDC was sent to the Receipts wallet: sum the SPL token transfer
+  // How much USDC was sent to the Proof of Post wallet: sum the SPL token transfer
   // instructions (top-level and inner) whose destination is the recipient's USDC
   // account. Reading instructions, not balance changes, also counts a payment
   // that the recipient wallet makes to itself while testing.
@@ -183,7 +183,7 @@ export async function verifyPayment(signature: string): Promise<PaymentCheck> {
   }
   const price = priceFor(kind);
   if (received + 1e-9 < price) {
-    return { ok: false, reason: `Expected ${price} USDC to the Receipts wallet, saw ${received}.`, token, kind };
+    return { ok: false, reason: `Expected ${price} USDC to the Proof of Post wallet, saw ${received}.`, token, kind };
   }
 
   const payer = tx.transaction.message.accountKeys.find((k) => k.signer)?.pubkey.toBase58();

@@ -1,8 +1,8 @@
-# Receipts
+# Proof of Post
 
-**Token due diligence where every number has a receipt.**
+**Is that post about a Solana token true? Check it against CoinGecko data from the moment it was posted.**
 
-Paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent gathers live CoinGecko data and writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
+Proof of Post does two things. **Check a claim:** paste a post about a Solana token (with its X link if you have one), and every number in it is checked against CoinGecko data from when it was posted, with a source for each verdict (see [Check a claim](#check-a-claim)). **Token memo:** paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent gathers live CoinGecko data and writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
 
 Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (Superteam Earn).
 
@@ -10,7 +10,7 @@ Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (S
 
 ## What makes it different
 
-Most AI research tools ask you to trust the model. Receipts doesn't.
+Most AI research tools ask you to trust the model. Proof of Post doesn't.
 
 1. **Every API response is logged** to a ledger with its endpoint, parameters, timestamp and raw JSON.
 2. **All arithmetic happens in code.** Top-10 holder share, liquidity-to-market-cap, 7-day and 30-day change, and percentiles against same-category tokens are computed in TypeScript, and each metric records its formula and inputs.

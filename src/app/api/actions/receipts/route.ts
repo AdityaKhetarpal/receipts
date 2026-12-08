@@ -1,4 +1,4 @@
-// The Blink: a Solana Action that lets anyone buy a Receipts memo from X,
+// The Blink: a Solana Action that lets anyone buy a Proof of Post memo from X,
 // a wallet, or any Blink client. GET describes it, POST builds the USDC transfer.
 
 import { ACTIONS_CORS_HEADERS, BLOCKCHAIN_IDS, createPostResponse, type ActionGetResponse, type ActionPostRequest } from "@solana/actions";
@@ -34,7 +34,7 @@ export function GET(req: Request) {
   const body: ActionGetResponse = {
     type: "action",
     icon: `${origin}/receipts-icon.png`,
-    title: "Receipts: check any Solana token",
+    title: "Proof of Post: check any Solana token",
     description: `Pay ${priceUsdc} USDC (devnet) and get a short memo on any Solana token, or ${watchPriceUsdc} USDC to also have the agent re-check it every day for ${watchDays} days. Every number is checked against live CoinGecko data before you see it.`,
     label: `Get the memo (${priceUsdc} USDC)`,
     links: {

@@ -132,10 +132,10 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* The problem, in two lines */}
         <section className="mx-auto max-w-[1220px] px-5 sm:px-8 pb-20">
           <div className="max-w-[760px]">
-            <Eyebrow>Why Receipts</Eyebrow>
+            <Eyebrow>Why Proof of Post</Eyebrow>
             <h2 className="mt-2 text-3xl sm:text-[44px] font-bold tracking-[-0.035em] leading-[1.08]">AI token research sounds sure of itself. You can&apos;t tell which numbers are real.</h2>
             <p className="mt-4 text-lg text-muted leading-relaxed">
-              A chatbot&apos;s answer gives you no way to see where a holder count or a liquidity figure came from. Receipts is built the other way round: no number reaches the page unless code has matched it to the CoinGecko response it came from.
+              A chatbot&apos;s answer gives you no way to see where a holder count or a liquidity figure came from. Proof of Post is built the other way round: no number reaches the page unless code has matched it to the CoinGecko response it came from.
             </p>
           </div>
         </section>

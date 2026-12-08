@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Receipts design tokens: "two-tone", white and deep green.
+/* Proof of Post design tokens: "two-tone", white and deep green.
    Calm and clear: one accent colour (deep green) for actions and the checked state,
    a pale green surface for cards, and signal colours used only where they carry meaning.
    All text colours pass WCAG AA on their backgrounds. */

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // The link preview for social posts. Text only, drawn with the site colours: no invented figures.
-export const alt = "Receipts: know a Solana token before you buy it. Every number comes with its source.";
+export const alt = "Proof of Post: know a Solana token before you buy it. Every number comes with its source.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,7 +19,7 @@ export default function OpengraphImage() {
         <div style={{ width: 640, padding: "64px 56px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 700, color: "#0f3b2c" }}>
             <div style={{ width: 40, height: 40, borderRadius: 999, background: "#0f3b2c", color: "#c9f0d7", display: "flex", alignItems: "center", justifyContent: "center" }}><Check color="#c9f0d7" w={16} /></div>
-            Receipts
+            Proof of Post
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 62, fontWeight: 800, color: "#10241b", lineHeight: 1.05, letterSpacing: -1.5 }}>Know a Solana token before you buy it.</div>
