@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Hanken_Grotesk } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+const title = "Receipts: Solana token memos where every number is checked";
+const description =
+  "Paste a Solana token, pay 0.5 USDC on devnet, and get a short memo built from live CoinGecko data. Every figure is checked against its source.";
+
 export const metadata: Metadata = {
-  title: "Receipts: Solana token due diligence with receipts",
-  description:
-    "Pay a little USDC, get a research memo on any Solana token. Every figure is footnoted to the CoinGecko API call it came from and checked by a deterministic verifier.",
+  metadataBase: new URL(site),
+  title,
+  description,
+  openGraph: { title, description, type: "website", siteName: "Receipts" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${hanken.variable} ${GeistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <SmoothScroll />
         {children}

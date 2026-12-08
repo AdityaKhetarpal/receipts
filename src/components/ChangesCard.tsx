@@ -26,25 +26,25 @@ const src = (v: FigureValue) => (v.path ? `${v.ref} · ${v.path}` : v.ref);
 export default function ChangesCard({ changes, title }: { changes: Changes; title?: string }) {
   const { previous, current, items, flags, verdict } = changes;
   return (
-    <section className="panel p-5 space-y-4" data-changes aria-labelledby="changes-h">
+    <section className="card p-5 sm:p-6 space-y-4" data-changes aria-labelledby="changes-h">
       <header>
         <h2 id="changes-h" className="text-lg font-semibold">{title ?? "What changed since your last memo"}</h2>
         <p className="text-sm text-muted">
-          <a href={`/m/${previous.memoId}`} className="underline">Memo of {when(previous.createdAt)}</a> compared with{" "}
-          <a href={`/m/${current.memoId}`} className="underline">memo of {when(current.createdAt)}</a>. Verdict: {verdict.before} → {verdict.after}.
+          <a href={`/m/${previous.memoId}`} className="text-brand underline">Memo of {when(previous.createdAt)}</a> compared with{" "}
+          <a href={`/m/${current.memoId}`} className="text-brand underline">memo of {when(current.createdAt)}</a>. Verdict: {verdict.before} → {verdict.after}.
         </p>
       </header>
 
       {flags.length ? (
-        <ul className="space-y-1" data-flags>
+        <ul className="space-y-2" data-flags>
           {flags.map((f) => (
-            <li key={f.key} data-level={f.level} className={f.level === "red" ? "text-bad" : "text-warn"}>
-              <strong>{f.level === "red" ? "Red flag" : "Watch"}:</strong> {f.message}
+            <li key={f.key} data-level={f.level} className={`rounded-xl px-4 py-2.5 text-sm ${f.level === "red" ? "bg-bad-bg text-bad" : "bg-warn-bg text-warn"}`}>
+              <strong>{f.level === "red" ? "Warning" : "Worth watching"}:</strong> {f.message}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm" data-flags-none>No rule-based flags: nothing moved past the thresholds.</p>
+        <p className="text-sm text-ok" data-flags-none>No warnings: nothing moved past the limits we watch.</p>
       )}
 
       <div className="overflow-x-auto">
@@ -60,7 +60,7 @@ export default function ChangesCard({ changes, title }: { changes: Changes; titl
           </thead>
           <tbody>
             {items.map((i) => (
-              <tr key={i.key} className="border-t border-white/10 align-top">
+              <tr key={i.key} className="border-t border-line align-top">
                 <td className="py-1.5 pr-3">{i.label}</td>
                 <td className="py-1.5 pr-3 tabular-nums">{show(i.before, i.unit)}</td>
                 <td className="py-1.5 pr-3 tabular-nums">{show(i.after, i.unit)}</td>
@@ -71,7 +71,7 @@ export default function ChangesCard({ changes, title }: { changes: Changes; titl
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted">Data by CoinGecko API. Flags are fixed rules in code (src/lib/changes.ts), not model opinions.</p>
+      <p className="text-xs text-muted">Data by CoinGecko API. Warnings come from fixed rules in code (src/lib/changes.ts), not from the AI.</p>
     </section>
   );
 }

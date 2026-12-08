@@ -1,6 +1,6 @@
 "use client";
 
-// Shows a saved receipt bundle from /public/examples. These are real past runs
+// Shows a saved memo from /public/examples. These are real past runs
 // (real CoinGecko responses, real timestamps), re-verified live in the browser.
 import { useEffect, useState } from "react";
 import MemoView from "./MemoView";
@@ -15,12 +15,12 @@ export default function ExampleReceipt({ name }: { name: string }) {
       .then(setBundle)
       .catch((e) => setError(e.message));
   }, [name]);
-  if (error) return <p className="text-bad">{error}</p>;
-  if (!bundle) return <div className="panel h-40 animate-pulse" />;
+  if (error) return <p className="rounded-xl bg-bad-bg text-bad px-4 py-3">{error}</p>;
+  if (!bundle) return <div className="card-soft h-40 animate-pulse" />;
   return (
     <>
       <p className="text-sm text-muted">
-        Saved run from {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC. The data is as CoinGecko returned it then; the verifier re-runs in your browser now.
+        Saved check from {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC. The data is what CoinGecko returned then. The check runs again in your browser now.
       </p>
       <MemoView bundle={bundle} />
     </>

@@ -24,22 +24,22 @@ export function GET(req: Request) {
     parameters: [{
       type: "text" as const,
       name: "token",
-      label: "Solana token mint address",
+      label: "Token address",
       required: true,
       pattern: "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-      patternDescription: "A base58 Solana mint address",
+      patternDescription: "A Solana token address: 32 to 44 letters and numbers",
     }],
   };
 
   const body: ActionGetResponse = {
     type: "action",
     icon: `${origin}/receipts-icon.png`,
-    title: "Receipts: token due diligence",
-    description: `Pay ${priceUsdc} USDC (devnet) for a research memo on any Solana token, or ${watchPriceUsdc} USDC to also have the agent re-check it every day for ${watchDays} days. Every figure is footnoted to the CoinGecko API call it came from and checked by a deterministic verifier.`,
-    label: `Get memo (${priceUsdc} USDC)`,
+    title: "Receipts: check any Solana token",
+    description: `Pay ${priceUsdc} USDC (devnet) and get a short memo on any Solana token, or ${watchPriceUsdc} USDC to also have the agent re-check it every day for ${watchDays} days. Every number is checked against live CoinGecko data before you see it.`,
+    label: `Get the memo (${priceUsdc} USDC)`,
     links: {
       actions: [
-        { type: "transaction", label: `Get memo (${priceUsdc} USDC)`, href: href("memo"), ...tokenParam },
+        { type: "transaction", label: `Get the memo (${priceUsdc} USDC)`, href: href("memo"), ...tokenParam },
         { type: "transaction", label: `Watch ${watchDays} days (${watchPriceUsdc} USDC)`, href: href("watch"), ...tokenParam },
       ],
     },
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
       fields: {
         type: "transaction",
         transaction: tx,
-        message: "Payment sent. Your memo is being prepared.",
+        message: "Payment sent. Writing your memo…",
         links: { next: { type: "post", href: `/api/actions/receipts/next?token=${token}` } },
       },
     });
