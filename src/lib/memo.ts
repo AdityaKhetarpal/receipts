@@ -1,8 +1,8 @@
 // Step 3 of a run: an LLM writes the memo as structured JSON.
 // The model sees ONLY a digest of the ledger (no web, no memory of prices),
 // and every figure must be a claim pointing back at a ledger id + JSON path.
-// Two providers are supported: Gemini (default) and Claude. Both get the same
-// prompt and the same JSON schema, and both go through the same verifier.
+// Three providers are supported: Gemini (default), Groq (free backup) and Claude.
+// All get the same prompt and the same JSON schema, and all go through the same verifier.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -13,6 +13,8 @@ import { MemoSchema, SECTION_KEYS, type Memo } from "./memo-schema";
 
 export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-4-hydrogen";
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
+export const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
+export const GROQ_BACKUP_MODEL = process.env.GROQ_BACKUP_MODEL ?? "openai/gpt-oss-20b";
 
 // Free-text fields are attacker-controlled (anyone can write a token description),
 // so they never reach the model. Only figures and short identifiers do.
@@ -21,7 +23,20 @@ const SKIP_KEYS = new Set([
   "twitter_handle", "farcaster_url", "zora_url", "gt_score_details", "relationships", "included", "links",
 ]);
 
+// Fields the memo never needs. Dropping them keeps a prompt near 4K tokens instead of 9K,
+// which fits free tiers (Groq allows 8K tokens a minute) and makes every writer faster.
+// The verifier still checks claims against the FULL saved response, not this digest.
+const DROP_PATH = [
+  /(^|\.)type$/, // JSON:API "type" labels
+  /^data\[\d+\]\.id$/, // "solana_<address>" ids repeat the address
+  /_native_currency$/, /quote_token_price/, /base_token_price_quote_token$/,
+  /\.transactions\.(m5|m15|m30|h1|h6)\./, /\.volume_usd\.(m5|m15|m30|h1|h6)$/, /\.price_change_percentage\.(m5|m15|m30)$/,
+  /\.(decimals|total_supply|normalized_total_supply|coingecko_coin_id)$/, /\.launchpad_details\./,
+  /\.holders\[\d+\]\.address$/,
+];
+
 function flatten(value: unknown, path: string, out: string[], role: string) {
+  if (DROP_PATH.some((r) => r.test(path))) return;
   if (value === null || value === undefined) {
     out.push(`${path} = null`);
     return;
@@ -30,7 +45,9 @@ function flatten(value: unknown, path: string, out: string[], role: string) {
     let idx = value.map((_, i) => i).slice(0, 10);
     if (path.endsWith("ohlcv_list")) idx = [0, 7, 30].filter((i) => i < value.length);
     if (path.endsWith("token_holders_list")) idx = [0, value.length - 1];
-    if (role === "pools" && path === "data") idx = idx.slice(0, 5);
+    if (role === "pools" && path === "data") idx = idx.slice(0, 3);
+    if (role === "comparables" && path === "data") idx = idx.slice(0, 6);
+    if (path.endsWith("attributes.holders")) idx = idx.slice(0, 5);
     for (const i of idx) flatten(value[i], `${path}[${i}]`, out, role);
     if (value.length > idx.length) out.push(`${path}.length = ${value.length}`);
     return;
@@ -51,7 +68,7 @@ function flatten(value: unknown, path: string, out: string[], role: string) {
   out.push(`${path} = ${JSON.stringify(value)}`);
 }
 
-/** A compact, line-per-value view of the ledger: the only thing Claude reads. */
+/** A compact, line-per-value view of the ledger: the only thing the writer reads. */
 export function ledgerDigest(ledger: Ledger): string {
   const blocks: string[] = [];
   for (const e of ledger.entries) {
@@ -157,4 +174,64 @@ export async function generateWithClaude(ledger: Ledger, previousFailures: strin
   if (response.stop_reason === "max_tokens") throw new Error("The memo was cut off before it finished.");
   if (!response.parsed_output) throw new Error("The model's output did not match the memo schema.");
   return { memo: response.parsed_output, model: CLAUDE_MODEL };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Groq's free tier (OpenAI-compatible API) as the backup writer when Gemini is busy.
+ */
+export async function generateWithGroq(ledger: Ledger, previousFailures: string[] = []): Promise<GenerateResult> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) throw new Error("GROQ_API_KEY is not set. Get a free key at console.groq.com and add it to .env.");
+  const { $schema: _ignored, ...schema } = z.toJSONSchema(MemoSchema) as Record<string, unknown>;
+  void _ignored;
+  const payload = (model: string) => JSON.stringify({
+    model,
+    messages: [
+      { role: "system", content: SYSTEM },
+      { role: "user", content: userPrompt(ledger, previousFailures) },
+    ],
+    response_format: { type: "json_schema", json_schema: { name: "memo", schema, strict: true } },
+    temperature: 0.2,
+    reasoning_effort: "low", // gpt-oss thinks before answering; its thinking counts against the free per-minute token limit
+    max_completion_tokens: 2500, // a memo is about 1K tokens; Groq counts this cap against the per-minute limit up front
+  });
+  // Free limits are per model and per minute (8K tokens; one memo is about 6K with the schema).
+  // On 429 we switch to the other model, and once both are busy we wait as long as Groq asks (capped).
+  const models = [...new Set([GROQ_MODEL, GROQ_BACKUP_MODEL])];
+  let res: Response | undefined;
+  let used = models[0];
+  for (let i = 0; i < 4; i++) {
+    used = models[i % models.length];
+    res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: payload(used),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (res.ok || i === 3) break;
+    const text = await res.clone().text();
+    // Retry on: rate limit (429), over this minute's token budget (413), outage (5xx),
+    // or a draft that broke the JSON schema (400 json_validate_failed). Anything else is a real error.
+    const retryable = res.status === 429 || res.status === 413 || res.status >= 500 || (res.status === 400 && /json_validate_failed|Generated JSON|failed_generation/.test(text));
+    if (!retryable) break;
+    const asked = Number(/try again in ([\d.]+)s/.exec(text)?.[1] ?? res.headers.get("retry-after") ?? 10);
+    if (res.status !== 400 && (i + 1) % models.length === 0) await sleep(Math.min(30, asked + 1) * 1000);
+  }
+  if (!res || !res.ok) {
+    const detail = res ? (await res.text()).slice(0, 200) : "no answer";
+    throw new Error(`Groq answered HTTP ${res?.status ?? "?"}: ${detail}`);
+  }
+  const data = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
+  const text = data.choices?.[0]?.message?.content ?? "";
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`Groq returned text that is not JSON (finish reason: ${data.choices?.[0]?.finish_reason ?? "unknown"}).`);
+  }
+  const parsed = MemoSchema.safeParse(json);
+  if (!parsed.success) throw new Error(`Groq's output did not match the memo schema: ${parsed.error.issues[0]?.message}`);
+  return { memo: parsed.data, model: used };
 }
