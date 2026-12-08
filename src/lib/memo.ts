@@ -108,7 +108,7 @@ export async function generateWithGemini(ledger: Ledger, previousFailures: strin
   const { $schema: _ignored, ...schema } = z.toJSONSchema(MemoSchema) as Record<string, unknown>;
   void _ignored;
 
-  const res = await ai.models.generateContent({
+  const call = () => ai.models.generateContent({
     model: GEMINI_MODEL,
     contents: userPrompt(ledger, previousFailures),
     config: {
@@ -118,6 +118,19 @@ export async function generateWithGemini(ledger: Ledger, previousFailures: strin
       temperature: 0.2,
     },
   });
+  // The free tier answers "high demand" (503) or rate limit (429) at busy times: wait and try twice more.
+  let res: Awaited<ReturnType<typeof call>> | undefined;
+  for (const wait of [0, 3000, 8000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try {
+      res = await call();
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (wait === 8000 || !/\b(503|429)\b|UNAVAILABLE|RESOURCE_EXHAUSTED/.test(msg)) throw err;
+    }
+  }
+  if (!res) throw new Error("Gemini did not answer.");
   const text = res.text ?? "";
   let json: unknown;
   try {

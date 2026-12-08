@@ -18,6 +18,9 @@ Most AI research tools ask you to trust the model. Receipts doesn't.
 4. **A deterministic verifier** resolves every claim against the ledger with rounding-aware tolerance, and scans the prose for any figure that isn't a claim. On failure, the memo is regenerated with the failures listed (up to 2 retries). If it still fails, the memo is shown in red as **NOT VERIFIED**, with the failing claims named.
 5. **Anyone can re-check a memo.** Click "Tamper with a figure" in the UI and watch the verifier reject it, or download the receipt bundle and re-verify it offline with no keys and no network: `npx tsx scripts/verify-bundle.mts receipt.json`.
 
+6. **It keeps watching.** Pay once for a watch and the agent re-checks the token every day on its own for a week. It saves each new memo and compares it with the previous one: every changed figure shows its value and source in both memos, and fixed rules in code raise flags (see below).
+7. **It remembers you without an account.** Your wallet is the login. Every memo it paid for is saved, and when you check the same token again the memo opens with "What changed since your last memo".
+
 ![Tamper test](docs/screenshot-tamper.png)
 
 ## Quick start
@@ -65,6 +68,8 @@ The agent decides on its own which category to use for comparables, drops peers 
 
 - **Solana Pay:** each memo is unlocked by a small USDC transfer request (`solana:` URL and QR code) with a unique reference key and an SPL Memo `receipts:<token mint>`.
 - **Blink (Solana Action):** `GET/POST /api/actions/receipts` builds the same USDC transfer for any Blink client, with `actions.json` and action chaining to a "Open memo" link after signing.
+- **Two products, one payment rail:** the SPL Memo says what was bought. `receipts:<mint>` is one memo (0.5 USDC). `receipts-watch:<mint>` is a memo now plus a daily re-check for 7 days (2 USDC). The Blink offers both.
+- **Wallet as identity:** the payer's address, read from the confirmed transaction, keys the memo history at `/wallet/<address>`. Nothing is stored that is not already public on-chain.
 - **On-chain payment check:** before running, the server reads the confirmed transaction from Solana and checks the recipient, the USDC mint, the amount received, the memo (which says which token was paid for) and that the payment is less than 24 hours old.
 - **Token data:** every token analysed is an SPL token on Solana, including its mint and freeze authorities.
 
@@ -87,6 +92,13 @@ token address ─► [Solana Pay / Blink payment] ─► on-chain payment check
 
 Key files: `src/lib/ledger.ts`, `src/lib/collect.ts`, `src/lib/metrics.ts`, `src/lib/memo.ts`, `src/lib/verifier.ts`, `src/lib/solana.ts`, `src/app/api/run/route.ts`, `src/app/api/actions/receipts/route.ts`.
 
+### Saved memos, "what changed" and the daily watch
+
+- Every paid memo is saved under its payment signature (`/m/<signature>`, private Vercel Blob store; `.data/` when run locally). Records are written once and never overwritten.
+- `src/lib/changes.ts` compares two saved memos on ten figures (price, market cap, liquidity, holders, top-10 share, liquidity/market cap, largest pool share, mint and freeze authority, honeypot flag). Each value is read from the same ledger entry the memo cites, in each memo.
+- Flags are fixed thresholds, not model judgement: liquidity down 25% or more (red) or 10% (amber); top-10 share up 3 points (red); mint or freeze authority re-enabled, or a honeypot flag (red); holders down 2%, price down 20%, largest pool share up 10 points, or a worse verdict (amber).
+- `/api/cron/watch` runs daily at 06:00 UTC (Vercel Cron, `vercel.json`, authorised by `CRON_SECRET`). For each active watch it runs the whole agent again, verifies the memo, saves it and stores the comparison. `/w/<signature>` shows the timeline.
+
 ### Verifier rules
 
 - The claim's `source.ref` must exist in the ledger, and an API source must have returned HTTP 200.
@@ -99,7 +111,7 @@ Key files: `src/lib/ledger.ts`, `src/lib/collect.ts`, `src/lib/metrics.ts`, `src
 
 - Top-holder data is in beta at CoinGecko, and large holders can be exchanges or pools. The memo says so instead of labelling wallets.
 - Comparables come from GeckoTerminal categories, which can be loose. Peers with under $10k of liquidity are dropped, and with fewer than three peers the memo says no comparison is possible.
-- The receipt cache is in memory, so on serverless hosting, reopening a receipt link may re-run the agent.
+- Watch alerts appear on the watch page and in the wallet's history; there are no push notifications yet.
 - Payments are devnet only. This is a research aid, not financial advice.
 
 ## License

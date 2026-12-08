@@ -77,19 +77,30 @@ export async function runReceipts(
   const writer = memoWriter();
   const attempts: Attempt[] = [];
   let failures: string[] = [];
+  let fellBack = false;
   for (let i = 0; i <= MAX_RETRIES; i++) {
     step(i === 0
       ? `Writing the memo from the ledger (${writerLabel(writer)})`
       : `Rewriting the memo to fix ${failures.length} verifier failure(s)`);
-    const memo =
-      writer === "gemini" ? (await generateWithGemini(ledger, failures)).memo
-      : writer === "claude" ? (await generateWithClaude(ledger, failures)).memo
-      : templateMemo(ledger);
+    let memo: Memo;
+    try {
+      memo =
+        writer === "gemini" ? (await generateWithGemini(ledger, failures)).memo
+        : writer === "claude" ? (await generateWithClaude(ledger, failures)).memo
+        : templateMemo(ledger);
+    } catch (err) {
+      // Any model error (rate limit, outage, bad JSON) falls back to the deterministic
+      // template writer, so a paid run always ends with a memo that went through the verifier.
+      const why = err instanceof Error ? err.message : String(err);
+      step(`${writerLabel(writer)} failed (${why.slice(0, 120)}); using the template writer instead`);
+      fellBack = true;
+      memo = templateMemo(ledger);
+    }
     step("Verifying every figure against the ledger");
     const report = verifyMemo(memo, ledger);
     attempts.push({ attempt: i + 1, memo, report });
     emit({ type: "attempt", attempt: i + 1, passed: report.passed, failures: report.failures });
-    if (report.passed || writer === "template") break; // the template writer is deterministic: a retry would repeat itself
+    if (report.passed || writer === "template" || fellBack) break; // the template writer is deterministic: a retry would repeat itself
     failures = report.failures;
   }
 
@@ -99,7 +110,7 @@ export async function runReceipts(
     address,
     status: final.report.passed ? "verified" : "unverified",
     createdAt: new Date().toISOString(),
-    model: writerLabel(writer),
+    model: fellBack ? `${writerLabel("template")} (fallback after ${writerLabel(writer)} error)` : writerLabel(writer),
     payment,
     ledger: ledger.entries,
     memo: final.memo,

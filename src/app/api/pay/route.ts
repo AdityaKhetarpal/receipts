@@ -1,21 +1,23 @@
-// POST /api/pay { address }   -> Solana Pay transfer request URL + reference key
+// POST /api/pay { address, kind? } -> Solana Pay transfer request URL + reference key
 // GET  /api/pay?reference=... -> the payment's signature once it lands on-chain
 
 import { PublicKey } from "@solana/web3.js";
 import { isSolanaAddress } from "@/lib/run";
-import { findSignatureByReference, newReference, payConfig, transferRequestURL } from "@/lib/solana";
+import { findSignatureByReference, newReference, payConfig, priceFor, transferRequestURL } from "@/lib/solana";
 
 
 export async function POST(req: Request) {
-  const { address } = (await req.json().catch(() => ({}))) as { address?: string };
+  const { address, kind: k } = (await req.json().catch(() => ({}))) as { address?: string; kind?: string };
+  const kind = k === "watch" ? "watch" : "memo";
   if (!address || !isSolanaAddress(address)) return Response.json({ error: "Invalid Solana token address." }, { status: 400 });
   try {
     const reference = newReference();
     const cfg = payConfig();
     return Response.json({
-      url: transferRequestURL(address, reference),
+      url: transferRequestURL(address, reference, kind),
       reference: reference.toBase58(),
-      amount: cfg.priceUsdc,
+      kind,
+      amount: priceFor(kind),
       mint: cfg.mint.toBase58(),
       cluster: cfg.cluster,
     });

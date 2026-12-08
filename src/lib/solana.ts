@@ -29,6 +29,8 @@ export function payConfig() {
     mint: new PublicKey(process.env.USDC_MINT ?? DEVNET_USDC),
     recipient: recipient ? new PublicKey(recipient) : null,
     priceUsdc: Number(process.env.RECEIPTS_PRICE_USDC ?? "0.5"),
+    watchPriceUsdc: Number(process.env.RECEIPTS_WATCH_PRICE_USDC ?? "2"),
+    watchDays: Number(process.env.RECEIPTS_WATCH_DAYS ?? "7"),
   };
 }
 
@@ -38,18 +40,27 @@ function requireRecipient() {
   return { ...cfg, recipient: cfg.recipient };
 }
 
-export const memoFor = (token: string) => `receipts:${token}`;
+/** What a payment buys: one memo now, or a memo now plus a daily re-check for a week. */
+export type PaymentKind = "memo" | "watch";
+
+export const memoFor = (token: string, kind: PaymentKind = "memo") =>
+  kind === "watch" ? `receipts-watch:${token}` : `receipts:${token}`;
+
+export const priceFor = (kind: PaymentKind) => {
+  const cfg = payConfig();
+  return kind === "watch" ? cfg.watchPriceUsdc : cfg.priceUsdc;
+};
 
 /** Solana Pay transfer request URL (solana:...) for the QR code. */
-export function transferRequestURL(token: string, reference: PublicKey): string {
+export function transferRequestURL(token: string, reference: PublicKey, kind: PaymentKind = "memo"): string {
   const cfg = requireRecipient();
   const q = new URLSearchParams({
-    amount: String(cfg.priceUsdc),
+    amount: String(priceFor(kind)),
     "spl-token": cfg.mint.toBase58(),
     reference: reference.toBase58(),
     label: "Receipts",
-    message: "Due-diligence memo for one Solana token",
-    memo: memoFor(token),
+    message: kind === "watch" ? `Memo now plus a daily re-check for ${cfg.watchDays} days` : "Due-diligence memo for one Solana token",
+    memo: memoFor(token, kind),
   });
   return `solana:${cfg.recipient.toBase58()}?${q.toString()}`;
 }
@@ -68,6 +79,7 @@ export async function buildPaymentTx(
   payer: PublicKey,
   token: string,
   reference: PublicKey = newReference(),
+  kind: PaymentKind = "memo",
 ): Promise<{ tx: Transaction; reference: PublicKey }> {
   const cfg = requireRecipient();
   const conn = new Connection(cfg.rpcUrl, "confirmed");
@@ -76,13 +88,13 @@ export async function buildPaymentTx(
 
   const transfer = createTransferCheckedInstruction(
     payerAta, cfg.mint, recipientAta, payer,
-    BigInt(Math.round(cfg.priceUsdc * 10 ** USDC_DECIMALS)), USDC_DECIMALS,
+    BigInt(Math.round(priceFor(kind) * 10 ** USDC_DECIMALS)), USDC_DECIMALS,
   );
   transfer.keys.push({ pubkey: reference, isSigner: false, isWritable: false });
 
   const tx = new Transaction().add(
     createAssociatedTokenAccountIdempotentInstruction(payer, recipientAta, cfg.recipient, cfg.mint),
-    new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: Buffer.from(memoFor(token), "utf8") }),
+    new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: Buffer.from(memoFor(token, kind), "utf8") }),
     transfer,
   );
   tx.feePayer = payer;
@@ -107,6 +119,7 @@ export interface PaymentCheck {
   ok: boolean;
   reason?: string;
   token?: string;
+  kind?: PaymentKind;
   payer?: string;
   amount?: number;
   blockTime?: number;
@@ -125,9 +138,15 @@ export async function verifyPayment(signature: string): Promise<PaymentCheck> {
 
   // Which token was paid for: read our memo.
   let token: string | undefined;
+  let kind: PaymentKind = "memo";
   for (const ix of tx.transaction.message.instructions) {
-    if (ix.programId.equals(MEMO_PROGRAM_ID) && "parsed" in ix && typeof ix.parsed === "string" && ix.parsed.startsWith("receipts:")) {
+    if (!ix.programId.equals(MEMO_PROGRAM_ID) || !("parsed" in ix) || typeof ix.parsed !== "string") continue;
+    if (ix.parsed.startsWith("receipts:")) {
       token = ix.parsed.slice("receipts:".length).trim();
+      kind = "memo";
+    } else if (ix.parsed.startsWith("receipts-watch:")) {
+      token = ix.parsed.slice("receipts-watch:".length).trim();
+      kind = "watch";
     }
   }
   if (!token) return { ok: false, reason: "No Receipts memo in this transaction." };
@@ -154,10 +173,11 @@ export async function verifyPayment(signature: string): Promise<PaymentCheck> {
       received += Number(info.amount ?? 0) / 10 ** USDC_DECIMALS;
     }
   }
-  if (received + 1e-9 < cfg.priceUsdc) {
-    return { ok: false, reason: `Expected ${cfg.priceUsdc} USDC to the Receipts wallet, saw ${received}.`, token };
+  const price = priceFor(kind);
+  if (received + 1e-9 < price) {
+    return { ok: false, reason: `Expected ${price} USDC to the Receipts wallet, saw ${received}.`, token, kind };
   }
 
   const payer = tx.transaction.message.accountKeys.find((k) => k.signer)?.pubkey.toBase58();
-  return { ok: true, token, payer, amount: received, blockTime: tx.blockTime };
+  return { ok: true, token, kind, payer, amount: received, blockTime: tx.blockTime };
 }
