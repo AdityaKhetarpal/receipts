@@ -101,7 +101,7 @@ const HOW = [
   { n: "01", t: "Fetch", i: "↓", b: `About ${PROOF.calls} calls to CoinGecko's onchain API per token. Every answer is saved with the time it was fetched.` },
   { n: "02", t: "Calculate", i: "Σ", b: "Holder share, liquidity ratios, price change and comparisons with similar tokens are all worked out in code." },
   { n: "03", t: "Write", i: "✎", b: "An AI writes the memo, but it can't type a number. Each figure points to a saved answer or a calculation." },
-  { n: "04", t: "Check", i: "✓", b: "Code compares every figure with its source. If any fails, the memo is rewritten (up to 3 drafts) or marked Not verified." },
+  { n: "04", t: "Check", i: "✓", b: "Code compares every figure with its source. If any fails, the memo is rewritten up to 2 more times, or marked Not verified." },
 ];
 
 const DATA = [
@@ -152,7 +152,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               <span className="block text-mint">Every number comes with its source.</span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[600px]">
-              Paste a token address. An AI agent pulls live CoinGecko data, works out the numbers in code, writes a short memo, and checks every figure against its source before you see it.
+              Paste a token address. An agent pulls live CoinGecko data and works out the numbers in code. AI writes a short memo, and code checks every figure against its source before you see it.
             </p>
             <div className="mt-9 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
               <Suspense fallback={<div className="h-[148px] rounded-full bg-white/15 animate-pulse" />}>

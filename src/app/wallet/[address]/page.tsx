@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ async function Wallet({ params }: { params: PageProps<"/wallet/[address]">["para
               <li key={w.id} className="py-2.5 break-all"><a className="font-semibold text-brand underline" href={`/w/${w.id}`}>{w.token}</a> · since {when(w.createdAt)}</li>
             ))}
           </ul>
-        ) : <p className="text-sm text-muted">No watches yet.</p>}
+        ) : <p className="text-sm text-muted">No watches yet. A watch re-checks a token every day for a week. <Link className="underline" href="/#top">Start one from the home page</Link>.</p>}
       </section>
       <section className="card p-5 sm:p-6 space-y-2">
         <h2 className="text-lg font-semibold">Memos</h2>
@@ -38,7 +39,7 @@ async function Wallet({ params }: { params: PageProps<"/wallet/[address]">["para
               <li key={m.memoId} className="py-2.5 break-all"><a className="font-semibold text-brand underline" href={`/m/${m.memoId}`}>{KIND[m.kind]} · {m.token}</a> · {when(m.createdAt)}</li>
             ))}
           </ul>
-        ) : <p className="text-sm text-muted">No memos from this wallet yet.</p>}
+        ) : <p className="text-sm text-muted">No memos from this wallet yet. <Link className="underline" href="/#top">Paste a token on the home page</Link> to get your first one.</p>}
       </section>
     </div>
   );

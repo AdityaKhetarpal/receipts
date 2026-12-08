@@ -54,12 +54,12 @@ export function resolvePost(input: CheckInput): ResolvedPost | { error: string }
     postId = postIdFromUrl(url);
     if (!postId) return { error: "That link isn't an X post link (it should look like x.com/name/status/123...)." };
     postedAt = timeFromPostId(postId);
-    if (!postedAt) return { error: "Couldn't read a time from that post link." };
+    if (!postedAt) return { error: "We couldn't read a time from that post link. Check the link, or type the post time below instead." };
     postedAtSource = "post_id";
   } else if (input.postedAt) {
     const t = Date.parse(input.postedAt);
-    if (Number.isNaN(t)) return { error: "That post time isn't a valid date." };
-    if (t > Date.now() + 60_000) return { error: "The post time is in the future." };
+    if (Number.isNaN(t)) return { error: "That post time isn't a valid date. Use the form 2026-12-08 14:30 (UTC)." };
+    if (t > Date.now() + 60_000) return { error: "That post time is in the future. Check the date and time, in UTC." };
     postedAt = new Date(t).toISOString();
     postedAtSource = "user";
   }
@@ -67,7 +67,7 @@ export function resolvePost(input: CheckInput): ResolvedPost | { error: string }
   let token: string | null = null;
   let tokenSource: ResolvedPost["tokenSource"] = null;
   if (input.token?.trim()) {
-    if (!isMint(input.token.trim())) return { error: "That token address isn't a valid Solana address." };
+    if (!isMint(input.token.trim())) return { error: "That token address isn't a valid Solana address. It should be 32 to 44 letters and numbers." };
     token = input.token.trim();
     tokenSource = "user";
   } else {

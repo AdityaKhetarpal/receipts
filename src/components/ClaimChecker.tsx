@@ -48,6 +48,13 @@ function injectedWallet(): InjectedWallet | null {
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const utc = (iso: string) => iso.replace("T", " ").slice(0, 16) + " UTC";
 
+/** A thrown error in plain words: network failures get a next step instead of "Failed to fetch". */
+function plainError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/failed to fetch|network|load failed|aborted/i.test(msg)) return "We couldn't reach the server. Check your connection and try again.";
+  return msg;
+}
+
 export default function ClaimChecker() {
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
@@ -82,7 +89,7 @@ export default function ClaimChecker() {
       setPreview(j);
       if (!j.post.token && j.candidates.length === 1) setToken(j.candidates[0].address);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(plainError(err));
     } finally {
       setBusy(false);
     }
@@ -115,7 +122,7 @@ export default function ClaimChecker() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(plainError(err));
     } finally {
       setBusy(false);
     }

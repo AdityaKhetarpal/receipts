@@ -13,15 +13,33 @@ import { RATING, fakeOne, sixAnswers } from "./answers";
 
 const utc = (iso: string) => `${iso.replace("T", " ").slice(0, 16)} UTC`;
 
+// What each saved CoinGecko answer is, in a visitor's words (instead of its id in the data log).
+const ROLE_NAME: Record<string, string> = {
+  token: "token data", info: "token info", top_holders: "top holders", holders_chart: "holder chart",
+  pools: "liquidity pools", ohlcv_day: "daily price history", comparables: "similar tokens",
+};
+const roleName = (role?: string) => (role ? ROLE_NAME[role] ?? (role.startsWith("category_pools") ? "category pools" : role.replace(/_/g, " ")) : "");
+
 function source(claim: Claim, ledger: Ledger): { kind: "CoinGecko" | "Calculated in code" | "Missing"; detail: string } {
   const e = ledger.get(claim.source.ref);
-  if (!e) return { kind: "Missing", detail: `No data entry ${claim.source.ref}` };
+  if (!e) return { kind: "Missing", detail: "The source for this figure isn't in the saved data." };
   if (e.kind === "derived") {
     const refs = [...new Set(e.inputs.map((i) => i.ref))];
     const t = refs.map((r) => ledger.api(r)?.timestamp).find(Boolean);
-    return { kind: "Calculated in code", detail: `${e.formula}, from ${refs.join(", ") || "no inputs"}${t ? `, data fetched ${utc(t)}` : ""}` };
+    const from = refs.map((r) => roleName(ledger.api(r)?.role)).filter(Boolean).join(" and ");
+    return { kind: "Calculated in code", detail: `${e.formula}, from CoinGecko ${from || "data"}${t ? `, fetched ${utc(t)}` : ""}` };
   }
   return { kind: "CoinGecko", detail: `GET ${e.path} → ${claim.source.path}, fetched ${utc(e.timestamp)}` };
+}
+
+/** The memo's writer in plain words, from the model label the run saved. */
+export function writerName(model: string): string {
+  const backup = /fallback after/i.test(model);
+  if (/template/i.test(model)) return backup ? "a fixed template (the AI writers were busy)" : "a fixed template";
+  if (/gpt-oss|groq/i.test(model)) return "Groq's free AI model (Gemini was busy)";
+  if (/gemini/i.test(model)) return "Gemini";
+  if (/claude/i.test(model)) return "Claude";
+  return model;
 }
 
 const TONE = { ok: "tag-ok", warn: "tag-warn", bad: "tag-bad", mute: "tag-mute" } as const;
@@ -50,7 +68,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
   const failed = report.claimChecks.filter((c) => c.status === "fail").length + report.proseIssues.length;
   const rating = RATING[memo.verdict.rating];
   const firstDraftMisses = bundle.attempts.length > 1 ? bundle.attempts[0].failures.length : 0;
-  const writer = /template/i.test(bundle.model) ? "a fixed template" : bundle.model;
+  const writer = writerName(bundle.model);
 
   const renderProse = (prose: string) =>
     prose.split(/(\{\{\s*[A-Za-z0-9_-]+\s*\}\})/g).map((part, i) => {

@@ -56,6 +56,15 @@ export function friendlyError(raw: string, price: number): string {
   return raw;
 }
 
+/** A writer's model id in plain words, for progress steps. */
+function shortWriter(model: string): string {
+  if (/template/i.test(model)) return "a fixed template";
+  if (/gpt-oss|groq/i.test(model)) return "Groq";
+  if (/gemini/i.test(model)) return "Gemini";
+  if (/claude/i.test(model)) return "Claude";
+  return model;
+}
+
 /** Server progress messages, in plain words. */
 function plainStep(m: string): string {
   let x: RegExpMatchArray | null;
@@ -66,7 +75,8 @@ function plainStep(m: string): string {
   if ((x = m.match(/^Fetching market data for (\d+) comparable/))) return `Fetching data for ${x[1]} similar tokens`;
   if ((x = m.match(/^Logged (\d+) CoinGecko responses/))) return `Saved ${x[1]} answers from CoinGecko`;
   if ((x = m.match(/^Computed (\d+) derived metrics/))) return `Calculated ${x[1]} figures in code`;
-  if ((x = m.match(/^Writing the memo from the ledger \((.+)\)/))) return `Writing the memo (${x[1]})`;
+  if ((x = m.match(/^Writing the memo from the ledger \((.+)\)/))) return `Writing the memo with ${shortWriter(x[1])}`;
+  if ((x = m.match(/^(.+?) failed \(.*\); using (.+) instead$/))) return `${shortWriter(x[1])} is busy, so ${shortWriter(x[2])} is writing the memo instead`;
   if ((x = m.match(/^Rewriting the memo to fix (\d+)/))) return `${plural(+x[1], "figure", "figures")} didn't match. Rewriting the memo`;
   if (/^Verifying every figure/.test(m)) return "Checking every figure against its source";
   return m;

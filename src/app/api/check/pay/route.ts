@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       try {
         payer = new PublicKey(account);
       } catch {
-        return Response.json({ error: "Invalid wallet account." }, { status: 400 });
+        return Response.json({ error: "We couldn't read your wallet address. Reconnect your wallet and try again." }, { status: 400 });
       }
       const { tx } = await buildPaymentTx(payer, hash, reference, "check");
       return Response.json({
