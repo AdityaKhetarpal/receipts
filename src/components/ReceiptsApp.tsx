@@ -249,6 +249,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       const msg = err instanceof Error ? err.message : String(err);
       setWalletNote(/blockhash/i.test(msg)
         ? "Your wallet is on mainnet. Switch it to Solana devnet (in Phantom: Settings → Developer Settings → Testnet Mode), then try again."
+        : /wallet app/i.test(msg) ? msg
         : /reject|cancel|denied|closed/i.test(msg) ? "You closed the wallet without paying. Press Pay to try again."
         : "Your wallet didn't send the payment. Make sure it's set to Solana devnet and has test USDC, then try again.");
     }

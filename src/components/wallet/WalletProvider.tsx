@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { PayerContext, PRIVY_APP_ID, injectedPayer, type Payer } from "./payer";
+import OpenInWallet from "./OpenInWallet";
 
 // Privy's code only loads when an app id is set, so a copy of the site without one stays light.
 // It mounts beside the page, never around it, so pages keep rendering on the server.
@@ -22,6 +23,7 @@ export default function WalletProvider({ children }: { children: React.ReactNode
     <PayerContext.Provider value={payer}>
       {children}
       {PRIVY_APP_ID ? <PrivyPayer onPayer={setPayer} /> : null}
+      <OpenInWallet />
     </PayerContext.Provider>
   );
 }

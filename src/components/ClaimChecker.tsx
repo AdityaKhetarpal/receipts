@@ -165,6 +165,7 @@ export default function ClaimChecker() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setPayNote(/blockhash/i.test(msg) ? "Your wallet is on mainnet. Switch it to Solana devnet (in Phantom: Settings → Developer Settings → Testnet Mode) and try again."
+        : /wallet app/i.test(msg) ? msg
         : /reject|cancel|denied|closed/i.test(msg) ? "You closed the wallet without paying." : "Your wallet didn't send the payment. Make sure it's on Solana devnet and has test USDC.");
     }
   };
