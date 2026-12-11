@@ -48,6 +48,8 @@ npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt
 npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
 
+Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It saves the new receipts and pushes them to main.
+
 ## How CoinGecko API is used
 
 CoinGecko is the only data source. All calls use the onchain (GeckoTerminal) endpoints with network `solana`. Each endpoint was confirmed against [docs.coingecko.com](https://docs.coingecko.com) before the fetch code was written.
