@@ -51,9 +51,9 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
 
   const card = (
     <div className="card-soft p-5 sm:p-6">
-      <div role="tablist" aria-label="Saved checks" className="flex flex-wrap gap-2 mb-4">
+      <div role="tablist" aria-label="Saved checks" className="token-row mb-4">
         {HERO_SAVED.map((s) => (
-          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip justify-center flex-1 min-w-[92px]">
+          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip shrink-0 gap-1.5">
             <TokenLogo src={s.logo} symbol={s.label} size={20} />
             {s.label}
           </button>

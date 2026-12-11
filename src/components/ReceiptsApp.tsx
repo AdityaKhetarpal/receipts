@@ -317,10 +317,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
       <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Try one</p>
-      <div className={`mt-2 flex flex-wrap gap-2 max-w-[560px] ${props.center ? "mx-auto justify-center" : ""}`}>
+      <div className={`mt-2 token-row max-w-[560px] ${props.center ? "mx-auto" : "is-start"}`}>
         {HERO_EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
-            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip justify-center flex-1 min-w-[92px]">
+            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip shrink-0 gap-1.5">
             <TokenLogo src={ex.logo} symbol={ex.label} size={20} />
             {ex.label}
           </button>
