@@ -112,7 +112,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       const blob = await memoPdf({
         name, symbol, address: bundle.address, createdAt: bundle.createdAt,
         passed: report.passed, total: memo.claims.length, failed,
-        rating: rating.label, confidence: memo.verdict.confidence, reason: memo.verdict.confidence_reason,
+        rating: rating.label, tone: rating.tone, confidence: memo.verdict.confidence, reason: memo.verdict.confidence_reason,
         answers: answers.map((a) => ({ question: a.question, answer: a.answer, source: a.source })),
         figures, writer, payment: bundle.payment?.signature, url: window.location.href.split("#")[0],
       });

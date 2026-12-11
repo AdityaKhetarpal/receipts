@@ -1,5 +1,7 @@
-// The memo as a one-to-two page PDF: the verdict, the six answers and every figure with its
-// source, with a Verified (or Not verified) stamp in the top right corner. Built in the browser.
+// The memo as a clean A4 PDF, built in the browser.
+// Page 1: the token, a Verified stamp (top right), the verdict and the six answers.
+// Page 2: every figure with its source, as a simple aligned table.
+// Everything sits on one grid: 20 mm margins and a 170 mm column.
 
 import type { jsPDF as JsPDF } from "jspdf";
 
@@ -12,6 +14,7 @@ export type PdfMemo = {
   total: number;
   failed: number;
   rating: string;
+  tone?: "ok" | "warn" | "bad" | "mute";
   confidence: string;
   reason: string;
   answers: { question: string; answer: string; source: string }[];
@@ -22,133 +25,210 @@ export type PdfMemo = {
   url: string;
 };
 
+type RGB = [number, number, number];
+
 // The built-in PDF font only covers Latin-1, so swap the few symbols the site uses.
 const latin = (s: string) =>
   s.replace(/→/g, "->").replace(/…/g, "...").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
     .replace(/≈/g, "~").replace(/×/g, "x").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
-const utc = (iso: string) => `${iso.replace("T", " ").slice(0, 16)} UTC`;
 
-const INK: [number, number, number] = [20, 20, 20];
-const MUTED: [number, number, number] = [107, 95, 87];
-const EMBER: [number, number, number] = [232, 54, 31];
-const LINE: [number, number, number] = [231, 217, 207];
-const OK: [number, number, number] = [31, 138, 76];
-const BAD: [number, number, number] = [194, 42, 18];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+const short = (a: string) => (a.length > 14 ? `${a.slice(0, 6)}...${a.slice(-6)}` : a);
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
+const INK: RGB = [20, 20, 20];
+const MUTED: RGB = [112, 104, 98];
+const LINE: RGB = [228, 222, 216];
+const SOFT: RGB = [248, 245, 242];
+const EMBER: RGB = [232, 54, 31];
+const OK: RGB = [24, 128, 70];
+const BAD: RGB = [190, 40, 20];
+const TONE: Record<string, RGB> = { ok: OK, warn: [196, 112, 0], bad: BAD, mute: MUTED };
+
+// Page geometry (mm)
+const W = 210, H = 297, M = 20, R = W - M, CW = W - 2 * M;
+
+function font(doc: JsPDF, size: number, weight: "normal" | "bold" = "normal", color: RGB = INK) {
+  doc.setFont("helvetica", weight);
+  doc.setFontSize(size);
+  doc.setTextColor(...color);
+}
+
+/** Wrap text to a width and keep at most `max` lines, ending the last with "...". */
+function clamp(doc: JsPDF, text: string, width: number, max: number): string[] {
+  const lines = doc.splitTextToSize(latin(text), width) as string[];
+  if (lines.length <= max) return lines;
+  const out = lines.slice(0, max);
+  let last = out[max - 1];
+  while (last.length > 1 && doc.getTextWidth(`${last}...`) > width) last = last.slice(0, -1);
+  out[max - 1] = `${last.trimEnd()}...`;
+  return out;
+}
+
+/** Round stamp, top right: "Verified" in green, or "Not verified" in red. */
 function stamp(doc: JsPDF, m: PdfMemo, cx: number, cy: number) {
   const c = m.passed ? OK : BAD;
   doc.setDrawColor(...c);
-  doc.setTextColor(...c);
-  doc.setLineWidth(1.1);
-  doc.circle(cx, cy, 19, "S");
-  doc.setLineWidth(0.4);
-  doc.circle(cx, cy, 16.6, "S");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(m.passed ? 12 : 9.5);
-  doc.text(m.passed ? "VERIFIED" : "NOT VERIFIED", cx, cy - 1, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.6);
-  doc.text(m.passed ? `${m.total} of ${m.total} figures match` : `${m.failed} of ${m.total} figures fail`, cx, cy + 4.2, { align: "center" });
-  doc.text(m.createdAt.slice(0, 10), cx, cy + 8, { align: "center" });
-  doc.setFontSize(5.6);
-  doc.text("PROOF OF POST", cx, cy - 8.5, { align: "center" });
+  doc.setLineWidth(0.9);
+  doc.circle(cx, cy, 16, "S");
+  doc.setLineWidth(0.3);
+  doc.circle(cx, cy, 13.8, "S");
+  font(doc, 5.4, "bold", c);
+  doc.text("PROOF OF POST", cx, cy - 6, { align: "center" });
+  font(doc, m.passed ? 10.5 : 8.4, "bold", c);
+  doc.text(m.passed ? "VERIFIED" : "NOT VERIFIED", cx, cy + 0.9, { align: "center" });
+  font(doc, 5.8, "normal", c);
+  doc.text(m.passed ? `${m.total}/${m.total} figures match` : `${m.failed}/${m.total} fail`, cx, cy + 5.6, { align: "center" });
+}
+
+function pageChrome(doc: JsPDF, m: PdfMemo, page: number, pages: number) {
+  doc.setFillColor(...EMBER);
+  doc.rect(0, 0, W, 2.2, "F");
+  font(doc, 8.5, "bold");
+  doc.text("Proof of Post", M, 12);
+  font(doc, 8.5, "normal", MUTED);
+  doc.text(`Token memo  |  ${day(m.createdAt)}`, R, 12, { align: "right" });
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.25);
+  doc.line(M, H - 16, R, H - 16);
+  font(doc, 7.5, "normal", MUTED);
+  doc.text("Data: CoinGecko onchain API. Not financial advice.", M, H - 11);
+  doc.text(`${page} / ${pages}`, R, H - 11, { align: "right" });
 }
 
 export async function memoPdf(m: PdfMemo): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, H = 297, X = 18, R = W - 18;
-  let y = 0;
 
-  const header = () => {
-    doc.setFillColor(...EMBER);
-    doc.rect(0, 0, W, 3, "F");
+  // ---------- Page 1 ----------
+  // Title block on the left, stamp on the right, both starting at y = 22.
+  font(doc, 24, "bold");
+  const title = clamp(doc, m.name, CW - 44, 2);
+  doc.text(title, M, 31, { lineHeightFactor: 1.15 });
+  let y = 31 + (title.length - 1) * 9.7 + 8;
+  font(doc, 10, "normal", MUTED);
+  doc.text(`${latin(m.symbol || "Token")}  |  Solana  |  ${short(m.address)}`, M, y);
+  stamp(doc, m, R - 16, 38);
+
+  // Verdict panel
+  y = Math.max(y + 12, 62);
+  const tone = TONE[m.tone ?? "mute"];
+  font(doc, 9.5);
+  const reason = clamp(doc, m.reason, CW - 78, 2);
+  const vh = Math.max(26, 26 + (reason.length - 1) * 4.2);
+  doc.setFillColor(...SOFT);
+  doc.roundedRect(M, y, CW, vh, 3, 3, "F");
+  doc.setFillColor(...tone);
+  doc.rect(M, y + 5, 1.4, vh - 10, "F");
+  font(doc, 7.2, "bold", MUTED);
+  doc.text("VERDICT", M + 8, y + 9, { charSpace: 0.3 });
+  doc.text("CONFIDENCE", M + 72, y + 9, { charSpace: 0.3 });
+  font(doc, 17, "bold", tone);
+  doc.text(latin(m.rating), M + 8, y + 18.5);
+  font(doc, 10, "bold", INK);
+  doc.text(latin(cap(m.confidence)), M + 72, y + 15);
+  font(doc, 9, "normal", MUTED);
+  doc.text(reason, M + 72, y + 20, { lineHeightFactor: 1.3 });
+  y += vh + 14;
+
+  // Six answers: a 2 x 3 grid of equal cells
+  font(doc, 12, "bold");
+  doc.text("Six answers", M, y);
+  y += 5;
+  const gap = 6, cw = (CW - gap) / 2, ch = 25;
+  m.answers.slice(0, 6).forEach((a, i) => {
+    const cx = M + (i % 2) * (cw + gap);
+    const cy = y + Math.floor(i / 2) * (ch + gap);
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(cx, cy, cw, ch, 2.5, 2.5, "S");
+    font(doc, 8.2, "normal", MUTED);
+    doc.text(clamp(doc, a.question, cw - 12, 1), cx + 6, cy + 8.5);
+    font(doc, 11, "bold", INK);
+    doc.text(clamp(doc, a.answer, cw - 12, 2), cx + 6, cy + 16, { lineHeightFactor: 1.3 });
+  });
+  y += 3 * ch + 2 * gap + 12;
+
+  // One plain sentence on how it was checked
+  font(doc, 9, "normal", MUTED);
+  const how = doc.splitTextToSize(latin(
+    m.passed
+      ? `All ${m.total} figures were matched by code to saved CoinGecko responses, or calculated from them. The full list is on the next page.`
+      : `${m.failed} of ${m.total} figures did not match their saved CoinGecko source. Do not rely on this memo. The full list is on the next page.`,
+  ), CW) as string[];
+  doc.text(how, M, y, { lineHeightFactor: 1.45 });
+  y += how.length * 4.7 + 2;
+  font(doc, 9, "normal", INK);
+  doc.text(latin(`Check it again: ${m.url}`), M, y);
+
+  // Provenance, small, at the foot of page 1
+  font(doc, 7.8, "normal", MUTED);
+  const facts = [`Written by ${m.writer}. Numbers checked by code, not by the writer.`];
+  if (m.payment) facts.push(`Paid on Solana devnet. Transaction ${short(m.payment)}.`);
+  facts.push(`Token address ${m.address}`);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.25);
+  const fy = H - 24 - facts.length * 4.2;
+  doc.line(M, fy - 5, R, fy - 5);
+  doc.text(facts.map(latin), M, fy, { lineHeightFactor: 1.55 });
+
+  // ---------- Page 2+: every figure ----------
+  doc.addPage();
+  y = 31;
+  font(doc, 16, "bold");
+  doc.text("Every figure and its source", M, y);
+  font(doc, 9, "normal", m.passed ? OK : BAD);
+  doc.text(`${m.total - m.failed} of ${m.total} match`, R, y, { align: "right" });
+  y += 8;
+
+  // Columns: # | Figure | Value (right-aligned) | Source | check
+  const cNum = M + 3, cFig = M + 11, cVal = M + 100, cSrc = M + 107, cChk = R - 3;
+  const figW = 60, srcW = cChk - 6 - cSrc;
+  const headRow = () => {
+    doc.setFillColor(...SOFT);
+    doc.rect(M, y, CW, 8, "F");
+    font(doc, 7, "bold", MUTED);
+    doc.text("#", cNum, y + 5.2);
+    doc.text("FIGURE", cFig, y + 5.2, { charSpace: 0.25 });
+    doc.text("VALUE", cVal, y + 5.2, { align: "right" });
+    doc.text("SOURCE", cSrc, y + 5.2, { charSpace: 0.25 });
+    y += 8;
   };
-  const ensure = (need: number) => {
-    if (y + need > H - 22) { doc.addPage(); header(); y = 18; }
-  };
-  const heading = (t: string) => {
-    ensure(14);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...INK);
-    doc.text(t, X, y); y += 2.5;
-    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(X, y, R, y); y += 5.5;
-  };
-
-  header();
-  // Title block, leaving room on the right for the stamp
-  doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...EMBER);
-  doc.text("PROOF OF POST  |  TOKEN MEMO", X, 16);
-  doc.setFontSize(22); doc.setTextColor(...INK);
-  const title = doc.splitTextToSize(latin(`${m.name}${m.symbol ? ` (${m.symbol})` : ""}`), 128) as string[];
-  doc.text(title, X, 26);
-  y = 26 + (title.length - 1) * 8.5 + 7;
-  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
-  doc.text(`Data fetched from CoinGecko and checked ${utc(m.createdAt)}  |  Solana`, X, y); y += 5;
-  doc.setFont("courier", "normal"); doc.setFontSize(8.2);
-  doc.text(latin(m.address), X, y); y += 10;
-  stamp(doc, m, R - 21, 29);
-
-  // Verdict
-  heading("Verdict");
-  doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(...INK);
-  doc.text(latin(m.rating), X, y);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
-  doc.text(latin(`Confidence: ${m.confidence}`), X + 62, y);
-  y += 5.5;
-  const reason = doc.splitTextToSize(latin(m.reason), R - X) as string[];
-  doc.text(reason, X, y); y += reason.length * 4.5 + 6;
-
-  // Six answers
-  heading("Six answers");
-  for (const a of m.answers) {
-    doc.setFontSize(9.5);
-    const ans = doc.splitTextToSize(latin(a.answer), 92) as string[];
-    const h = Math.max(ans.length * 4.4, 4.4) + 3.2;
-    ensure(h);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...INK);
-    doc.text(latin(a.question), X, y);
-    doc.setFont("helvetica", "normal");
-    doc.text(ans, X + 52, y);
-    doc.setFontSize(8); doc.setTextColor(...MUTED);
-    doc.text(latin(a.source), R, y, { align: "right" });
-    y += h;
-  }
-  y += 4;
-
-  // Every figure and its source
-  heading("Every figure and where it came from");
-  doc.setFont("helvetica", "bold"); doc.setFontSize(7.8); doc.setTextColor(...MUTED);
-  doc.text("#", X, y); doc.text("FIGURE", X + 7, y); doc.text("VALUE", X + 62, y); doc.text("SOURCE", X + 100, y);
-  y += 4.5;
+  headRow();
   for (const f of m.figures) {
-    doc.setFontSize(8.4);
-    const lab = doc.splitTextToSize(latin(f.label), 52) as string[];
-    doc.setFontSize(7.6);
-    const src = doc.splitTextToSize(latin(f.source), R - (X + 100)) as string[];
-    const h = Math.max(src.length, lab.length) * 3.6 + 2.8;
-    ensure(h);
-    doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(X, y - 3.6, R, y - 3.6);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.4); doc.setTextColor(...MUTED);
-    doc.text(String(f.n), X, y);
-    doc.setTextColor(...INK); doc.text(lab, X + 7, y);
-    doc.setFont("helvetica", "bold"); doc.setTextColor(...(f.ok ? INK : BAD));
-    doc.text(latin(f.value) + (f.ok ? "" : "  (fails)"), X + 62, y);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...MUTED);
-    doc.text(src, X + 100, y);
-    y += h;
+    font(doc, 9);
+    const lab = clamp(doc, f.label, figW, 2);
+    font(doc, 8);
+    const src = clamp(doc, f.source, srcW, 2);
+    const rows = Math.max(lab.length, src.length);
+    const rh = 5 + rows * 4.3 + 1.5;
+    if (y + rh > H - 24) { doc.addPage(); y = 31; headRow(); }
+    const base = y + 6.3;
+    font(doc, 8.5, "normal", MUTED);
+    doc.text(String(f.n), cNum, base);
+    font(doc, 9, "normal", INK);
+    doc.text(lab, cFig, base, { lineHeightFactor: 1.35 });
+    font(doc, 9, "bold", f.ok ? INK : BAD);
+    doc.text(latin(f.value), cVal, base, { align: "right" });
+    font(doc, 8, "normal", MUTED);
+    doc.text(src, cSrc, base, { lineHeightFactor: 1.5 });
+    // A drawn tick or cross, so it never depends on the font
+    const c = f.ok ? OK : BAD;
+    doc.setDrawColor(...c);
+    doc.setLineWidth(0.5);
+    if (f.ok) { doc.line(cChk - 2.4, base - 1.5, cChk - 1.3, base - 0.3); doc.line(cChk - 1.3, base - 0.3, cChk + 0.8, base - 2.9); }
+    else { doc.line(cChk - 2, base - 2.7, cChk, base - 0.7); doc.line(cChk, base - 2.7, cChk - 2, base - 0.7); }
+    y += rh;
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
+    doc.line(M, y, R, y);
   }
 
-  // Footer on every page
   const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) {
-    doc.setPage(p);
-    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(X, H - 18, R, H - 18);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.4); doc.setTextColor(...MUTED);
-    const facts = [`Written by ${m.writer}. Every figure checked by code against CoinGecko's onchain API.`];
-    if (m.payment) facts.push(`Paid on Solana devnet, transaction ${m.payment}.`);
-    facts.push(`Check it again: ${m.url}   |   Not financial advice.`);
-    doc.text(facts.map(latin), X, H - 13.5, { lineHeightFactor: 1.35 });
-    doc.text(`${p} / ${pages}`, R, H - 13.5, { align: "right" });
-  }
+  for (let p = 1; p <= pages; p++) { doc.setPage(p); pageChrome(doc, m, p, pages); }
   return doc.output("blob");
 }
