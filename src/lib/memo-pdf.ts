@@ -1,6 +1,6 @@
-// The memo as a clean A4 PDF, built in the browser.
-// Page 1: the token, a Verified stamp (top right), the verdict and the six answers.
-// Page 2: every figure with its source, as a simple aligned table.
+// The memo as a one-page A4 PDF, built in the browser.
+// Token and a Verified stamp (top right), the verdict, the six answers, and a link to
+// re-check it. Every figure with its source stays online, one tap away.
 // Everything sits on one grid: 20 mm margins and a 170 mm column.
 
 import type { jsPDF as JsPDF } from "jspdf";
@@ -74,72 +74,57 @@ function stamp(doc: JsPDF, m: PdfMemo, cx: number, cy: number) {
   const c = m.passed ? OK : BAD;
   doc.setDrawColor(...c);
   doc.setLineWidth(0.9);
-  doc.circle(cx, cy, 16, "S");
+  doc.circle(cx, cy, 17, "S");
   doc.setLineWidth(0.3);
-  doc.circle(cx, cy, 13.8, "S");
-  font(doc, 5.4, "bold", c);
-  doc.text("PROOF OF POST", cx, cy - 6, { align: "center" });
-  font(doc, m.passed ? 10.5 : 8.4, "bold", c);
-  doc.text(m.passed ? "VERIFIED" : "NOT VERIFIED", cx, cy + 0.9, { align: "center" });
-  font(doc, 5.8, "normal", c);
-  doc.text(m.passed ? `${m.total}/${m.total} figures match` : `${m.failed}/${m.total} fail`, cx, cy + 5.6, { align: "center" });
-}
-
-function pageChrome(doc: JsPDF, m: PdfMemo, page: number, pages: number) {
-  doc.setFillColor(...EMBER);
-  doc.rect(0, 0, W, 2.2, "F");
-  font(doc, 8.5, "bold");
-  doc.text("Proof of Post", M, 12);
-  font(doc, 8.5, "normal", MUTED);
-  doc.text(`Token memo  |  ${day(m.createdAt)}`, R, 12, { align: "right" });
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.25);
-  doc.line(M, H - 16, R, H - 16);
-  font(doc, 7.5, "normal", MUTED);
-  doc.text("Data: CoinGecko onchain API. Not financial advice.", M, H - 11);
-  doc.text(`${page} / ${pages}`, R, H - 11, { align: "right" });
+  doc.circle(cx, cy, 14.6, "S");
+  font(doc, 5.6, "bold", c);
+  doc.text("PROOF OF POST", cx, cy - 6.4, { align: "center", charSpace: 0.2 });
+  font(doc, m.passed ? 11 : 8.6, "bold", c);
+  doc.text(m.passed ? "VERIFIED" : "NOT VERIFIED", cx, cy + 1, { align: "center" });
+  font(doc, 6, "normal", c);
+  doc.text(m.passed ? `${m.total}/${m.total} figures match` : `${m.failed} of ${m.total} fail`, cx, cy + 6, { align: "center" });
 }
 
 export async function memoPdf(m: PdfMemo): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-
-  // ---------- Page 1 ----------
-  // Title block on the left, stamp on the right, both starting at y = 22.
-  font(doc, 24, "bold");
-  const title = clamp(doc, m.name, CW - 44, 2);
-  doc.text(title, M, 31, { lineHeightFactor: 1.15 });
-  let y = 31 + (title.length - 1) * 9.7 + 8;
-  font(doc, 10, "normal", MUTED);
-  doc.text(`${latin(m.symbol || "Token")}  |  Solana  |  ${short(m.address)}`, M, y);
-  stamp(doc, m, R - 16, 38);
-
-  // Verdict panel
-  y = Math.max(y + 12, 62);
   const tone = TONE[m.tone ?? "mute"];
-  font(doc, 9.5);
-  const reason = clamp(doc, m.reason, CW - 78, 2);
-  const vh = Math.max(26, 26 + (reason.length - 1) * 4.2);
-  doc.setFillColor(...SOFT);
-  doc.roundedRect(M, y, CW, vh, 3, 3, "F");
-  doc.setFillColor(...tone);
-  doc.rect(M, y + 5, 1.4, vh - 10, "F");
-  font(doc, 7.2, "bold", MUTED);
-  doc.text("VERDICT", M + 8, y + 9, { charSpace: 0.3 });
-  doc.text("CONFIDENCE", M + 72, y + 9, { charSpace: 0.3 });
-  font(doc, 17, "bold", tone);
-  doc.text(latin(m.rating), M + 8, y + 18.5);
-  font(doc, 10, "bold", INK);
-  doc.text(latin(cap(m.confidence)), M + 72, y + 15);
-  font(doc, 9, "normal", MUTED);
-  doc.text(reason, M + 72, y + 20, { lineHeightFactor: 1.3 });
-  y += vh + 14;
 
-  // Six answers: a 2 x 3 grid of equal cells
+  // Brand bar and name
+  doc.setFillColor(...EMBER);
+  doc.rect(0, 0, W, 2.2, "F");
+  font(doc, 9, "bold", EMBER);
+  doc.text("PROOF OF POST", M, 16, { charSpace: 0.4 });
+
+  // Token, left; stamp, right
+  stamp(doc, m, R - 17, 32);
+  font(doc, 26, "bold");
+  const title = clamp(doc, m.name, CW - 46, 2);
+  doc.text(title, M, 33, { lineHeightFactor: 1.12 });
+  let y = 33 + (title.length - 1) * 10.3 + 8;
+  font(doc, 10, "normal", MUTED);
+  doc.text(`${latin(m.symbol || "Token")}  ·  Solana  ·  ${short(m.address)}  ·  ${day(m.createdAt)}`, M, y);
+
+  // Verdict and confidence, one band
+  y = Math.max(y + 12, 64);
+  doc.setFillColor(...SOFT);
+  doc.roundedRect(M, y, CW, 24, 3, 3, "F");
+  doc.setFillColor(...tone);
+  doc.rect(M, y + 5, 1.4, 14, "F");
+  font(doc, 7, "bold", MUTED);
+  doc.text("VERDICT", M + 8, y + 8.5, { charSpace: 0.3 });
+  doc.text("CONFIDENCE", M + CW / 2 + 4, y + 8.5, { charSpace: 0.3 });
+  font(doc, 16, "bold", tone);
+  doc.text(clamp(doc, m.rating, CW / 2 - 12, 1), M + 8, y + 17.5);
+  font(doc, 16, "bold", INK);
+  doc.text(latin(cap(m.confidence)), M + CW / 2 + 4, y + 17.5);
+  y += 24 + 14;
+
+  // Six answers: a 2 x 3 grid of equal cards
   font(doc, 12, "bold");
   doc.text("Six answers", M, y);
   y += 5;
-  const gap = 6, cw = (CW - gap) / 2, ch = 25;
+  const gap = 6, cw = (CW - gap) / 2, ch = 33;
   m.answers.slice(0, 6).forEach((a, i) => {
     const cx = M + (i % 2) * (cw + gap);
     const cy = y + Math.floor(i / 2) * (ch + gap);
@@ -148,87 +133,48 @@ export async function memoPdf(m: PdfMemo): Promise<Blob> {
     doc.roundedRect(cx, cy, cw, ch, 2.5, 2.5, "S");
     font(doc, 8.2, "normal", MUTED);
     doc.text(clamp(doc, a.question, cw - 12, 1), cx + 6, cy + 8.5);
-    font(doc, 11, "bold", INK);
-    doc.text(clamp(doc, a.answer, cw - 12, 2), cx + 6, cy + 16, { lineHeightFactor: 1.3 });
+    font(doc, 12, "bold", INK);
+    doc.text(clamp(doc, a.answer, cw - 12, 2), cx + 6, cy + 16.5, { lineHeightFactor: 1.28 });
+    font(doc, 7, "normal", MUTED);
+    doc.text(clamp(doc, a.source, cw - 12, 1), cx + 6, cy + ch - 5);
   });
-  y += 3 * ch + 2 * gap + 12;
+  y += 3 * ch + 2 * gap + 10;
 
-  // One plain sentence on how it was checked
-  font(doc, 9, "normal", MUTED);
-  const how = doc.splitTextToSize(latin(
-    m.passed
-      ? `All ${m.total} figures were matched by code to saved CoinGecko responses, or calculated from them. The full list is on the next page.`
-      : `${m.failed} of ${m.total} figures did not match their saved CoinGecko source. Do not rely on this memo. The full list is on the next page.`,
-  ), CW) as string[];
-  doc.text(how, M, y, { lineHeightFactor: 1.45 });
-  y += how.length * 4.7 + 2;
-  font(doc, 9, "normal", INK);
-  doc.text(latin(`Check it again: ${m.url}`), M, y);
-
-  // Provenance, small, at the foot of page 1
-  font(doc, 7.8, "normal", MUTED);
-  const facts = [`Written by ${m.writer}. Numbers checked by code, not by the writer.`];
-  if (m.payment) facts.push(`Paid on Solana devnet. Transaction ${short(m.payment)}.`);
-  facts.push(`Token address ${m.address}`);
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.25);
-  const fy = H - 24 - facts.length * 4.2;
-  doc.line(M, fy - 5, R, fy - 5);
-  doc.text(facts.map(latin), M, fy, { lineHeightFactor: 1.55 });
-
-  // ---------- Page 2+: every figure ----------
-  doc.addPage();
-  y = 31;
-  font(doc, 16, "bold");
-  doc.text("Every figure and its source", M, y);
-  font(doc, 9, "normal", m.passed ? OK : BAD);
-  doc.text(`${m.total - m.failed} of ${m.total} match`, R, y, { align: "right" });
-  y += 8;
-
-  // Columns: # | Figure | Value (right-aligned) | Source | check
-  const cNum = M + 3, cFig = M + 11, cVal = M + 100, cSrc = M + 107, cChk = R - 3;
-  const figW = 60, srcW = cChk - 6 - cSrc;
-  const headRow = () => {
-    doc.setFillColor(...SOFT);
-    doc.rect(M, y, CW, 8, "F");
-    font(doc, 7, "bold", MUTED);
-    doc.text("#", cNum, y + 5.2);
-    doc.text("FIGURE", cFig, y + 5.2, { charSpace: 0.25 });
-    doc.text("VALUE", cVal, y + 5.2, { align: "right" });
-    doc.text("SOURCE", cSrc, y + 5.2, { charSpace: 0.25 });
-    y += 8;
-  };
-  headRow();
-  for (const f of m.figures) {
-    font(doc, 9);
-    const lab = clamp(doc, f.label, figW, 2);
-    font(doc, 8);
-    const src = clamp(doc, f.source, srcW, 2);
-    const rows = Math.max(lab.length, src.length);
-    const rh = 5 + rows * 4.3 + 1.5;
-    if (y + rh > H - 24) { doc.addPage(); y = 31; headRow(); }
-    const base = y + 6.3;
-    font(doc, 8.5, "normal", MUTED);
-    doc.text(String(f.n), cNum, base);
-    font(doc, 9, "normal", INK);
-    doc.text(lab, cFig, base, { lineHeightFactor: 1.35 });
-    font(doc, 9, "bold", f.ok ? INK : BAD);
-    doc.text(latin(f.value), cVal, base, { align: "right" });
-    font(doc, 8, "normal", MUTED);
-    doc.text(src, cSrc, base, { lineHeightFactor: 1.5 });
-    // A drawn tick or cross, so it never depends on the font
-    const c = f.ok ? OK : BAD;
-    doc.setDrawColor(...c);
+  // Only when something failed: the figures that did not match
+  const bad = m.figures.filter((f) => !f.ok);
+  if (!m.passed && bad.length) {
+    const rows = bad.slice(0, 4);
+    const bh = 15 + rows.length * 6 + (bad.length > rows.length ? 5 : 0);
+    doc.setDrawColor(...BAD);
     doc.setLineWidth(0.5);
-    if (f.ok) { doc.line(cChk - 2.4, base - 1.5, cChk - 1.3, base - 0.3); doc.line(cChk - 1.3, base - 0.3, cChk + 0.8, base - 2.9); }
-    else { doc.line(cChk - 2, base - 2.7, cChk, base - 0.7); doc.line(cChk, base - 2.7, cChk - 2, base - 0.7); }
-    y += rh;
-    doc.setDrawColor(...LINE);
-    doc.setLineWidth(0.2);
-    doc.line(M, y, R, y);
+    doc.roundedRect(M, y, CW, bh, 2.5, 2.5, "S");
+    font(doc, 9, "bold", BAD);
+    doc.text("These figures don't match CoinGecko. Don't rely on them.", M + 6, y + 8);
+    rows.forEach((f, i) => {
+      const ry = y + 14.5 + i * 6;
+      font(doc, 9, "normal", INK);
+      doc.text(clamp(doc, f.label, CW - 50, 1), M + 6, ry);
+      font(doc, 9, "bold", BAD);
+      doc.text(latin(f.value), R - 6, ry, { align: "right" });
+    });
+    if (bad.length > rows.length) {
+      font(doc, 8, "normal", MUTED);
+      doc.text(`and ${bad.length - rows.length} more`, M + 6, y + 14.5 + rows.length * 6);
+    }
   }
 
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) { doc.setPage(p); pageChrome(doc, m, p, pages); }
+  // Footer: where to re-check, and the one line of small print
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.25);
+  doc.line(M, H - 26, R, H - 26);
+  font(doc, 9, "bold", INK);
+  const label = "Every figure and its source:";
+  doc.text(label, M, H - 19);
+  const lx = M + doc.getTextWidth(label) + 2.5;
+  font(doc, 9, "normal", EMBER);
+  doc.textWithLink(latin(m.url.replace(/^https?:\/\//, "")), lx, H - 19, { url: m.url });
+  font(doc, 7.5, "normal", MUTED);
+  doc.text("Data: CoinGecko onchain API. Figures checked by code against saved responses. Not financial advice.", M, H - 13);
+
   return doc.output("blob");
 }
