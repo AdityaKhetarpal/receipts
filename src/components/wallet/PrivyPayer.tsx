@@ -8,12 +8,12 @@ import bs58 from "bs58";
 import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { toSolanaWalletConnectors, useSignAndSendTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
-import { PayerContext, PRIVY_APP_ID, type Payer } from "./payer";
+import { PRIVY_APP_ID, type Payer } from "./payer";
 
 const RPC = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com";
 const WS = RPC.replace(/^http/, "ws");
 
-function Bridge({ children }: { children: React.ReactNode }) {
+function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
   const { ready, authenticated, login, logout, connectWallet } = usePrivy();
   const { wallets } = useWallets();
   const { signAndSendTransaction } = useSignAndSendTransaction();
@@ -47,10 +47,12 @@ function Bridge({ children }: { children: React.ReactNode }) {
     },
   }), [wallets, ready, authenticated, login, logout, connectWallet, signAndSendTransaction]);
 
-  return <PayerContext.Provider value={payer}>{children}</PayerContext.Provider>;
+  useEffect(() => { onPayer(payer); }, [payer, onPayer]);
+  return null;
 }
 
-export default function PrivyPayer({ children }: { children: React.ReactNode }) {
+/** Mounted beside the page (not around it), so every page still renders on the server. */
+export default function PrivyPayer({ onPayer }: { onPayer: (p: Payer) => void }) {
   return (
     <PrivyProvider
       appId={PRIVY_APP_ID}
@@ -62,7 +64,7 @@ export default function PrivyPayer({ children }: { children: React.ReactNode }) 
         solana: { rpcs: { "solana:devnet": { rpc: createSolanaRpc(RPC), rpcSubscriptions: createSolanaRpcSubscriptions(WS), blockExplorerUrl: "https://explorer.solana.com/?cluster=devnet" } } },
       }}
     >
-      <Bridge>{children}</Bridge>
+      <Bridge onPayer={onPayer} />
     </PrivyProvider>
   );
 }
