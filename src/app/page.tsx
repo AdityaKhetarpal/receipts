@@ -12,7 +12,6 @@ import HowTimeline from "@/components/HowTimeline";
 import { payConfig } from "@/lib/solana";
 import { Ledger } from "@/lib/ledger";
 import { verifyMemo } from "@/lib/verifier";
-import { SECTION_KEYS, SECTION_TITLES } from "@/lib/memo-schema";
 import type { ReceiptBundle } from "@/lib/run";
 import bonkJson from "../../public/examples/bonk.json";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -73,19 +72,19 @@ async function Prices() {
         <p className="text-sm font-semibold text-muted">One memo</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{priceUsdc}<span className="ml-1.5 text-xl font-semibold text-muted">USDC</span></p>
         <ul className="mt-6 grid gap-3 text-[15px]">
-          <Tick>Six plain answers and a seven-part memo</Tick>
+          <Tick>Six answers and a full memo</Tick>
           <Tick>A source for every figure</Tick>
           <Tick>Compared with similar tokens</Tick>
-          <Tick>Proof file to re-check offline</Tick>
+          <Tick>PDF with a Verified stamp</Tick>
         </ul>
       </div>
       <div className="rounded-[20px] bg-night text-band-fg p-7 on-dark">
         <p className="text-sm font-semibold text-mint">Memo + {watchDays}-day watch</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{watchPriceUsdc}<span className="ml-1.5 text-xl font-semibold text-band-muted">USDC</span></p>
         <ul className="mt-6 grid gap-3 text-[15px]">
-          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in One memo, plus:</li>
-          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />The agent re-checks the token every day on its own</li>
-          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />What changed, flagged by fixed rules in code</li>
+          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in One memo</li>
+          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Re-checked every day</li>
+          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Changes flagged for you</li>
         </ul>
       </div>
     </div>
@@ -93,19 +92,19 @@ async function Prices() {
 }
 
 const CHECKS = [
-  { q: "Who holds it?", body: "How much of the supply the 10 largest wallets hold, and whether holder numbers are growing or shrinking." },
-  { q: "Can more be made?", body: "Whether anyone still holds the mint authority, so new tokens could appear." },
-  { q: "Can wallets be frozen?", body: "Whether a freeze authority is still set, so someone could lock your tokens." },
-  { q: "Is there enough liquidity?", body: "Pool liquidity as a share of market cap, compared with similar tokens in the same category." },
-  { q: "How spread out is it?", body: "How much of the liquidity sits in the single largest pool." },
-  { q: "Where is the price heading?", body: "Price change over 7 and 30 days, from CoinGecko's daily price history." },
+  { q: "Who holds it?", body: "Top-10 wallet share and holder growth." },
+  { q: "Can more be made?", body: "Is the mint authority still set?" },
+  { q: "Can wallets be frozen?", body: "Is the freeze authority still set?" },
+  { q: "Is there enough liquidity?", body: "Liquidity vs market cap, against similar tokens." },
+  { q: "How spread out is it?", body: "Share of liquidity in the largest pool." },
+  { q: "Where is the price heading?", body: "Price change over 7 and 30 days." },
 ];
 
 const HOW = [
-  { n: "01", t: "Fetch", b: `About ${PROOF.calls} calls to CoinGecko's onchain API per token. Every answer is saved with the time it was fetched.` },
-  { n: "02", t: "Calculate", b: "Holder share, liquidity ratios, price change and comparisons with similar tokens are all worked out in code." },
-  { n: "03", t: "Write", b: "An AI writes the memo, but it can't type a number. Each figure points to a saved answer or a calculation." },
-  { n: "04", t: "Check", b: "Code compares every figure with its source. If any fails, the memo is rewritten up to 2 more times, or marked Not verified." },
+  { n: "01", t: "Fetch", b: `About ${PROOF.calls} CoinGecko calls, each saved with its time.` },
+  { n: "02", t: "Calculate", b: "Ratios and comparisons, worked out in code." },
+  { n: "03", t: "Write", b: "AI writes the memo but can't type numbers." },
+  { n: "04", t: "Check", b: "Code matches every figure to its source." },
 ];
 
 const DATA = [
@@ -114,11 +113,11 @@ const DATA = [
 ];
 
 const FAQ = [
-  { q: "Does an AI write the memo?", a: "Yes. Gemini writes it from the saved CoinGecko data, but it can't type numbers: each figure is a pointer that code fills in and checks. If Gemini is busy, a free backup model (Groq) writes it, and if that fails too, a fixed template does. The memo says which one wrote it." },
-  { q: "What if a number doesn't match?", a: "The memo is rewritten up to 2 more times with the mismatches pointed out. If a figure still fails, the memo says Not verified and marks that figure in red." },
-  { q: "Can I check it myself?", a: "Yes. Press Try to fake a number on any memo and watch the check catch it in your browser. Or download the proof file and re-check it offline with one command, with no keys and no internet." },
-  { q: "Is this real money?", a: "Not yet. Payments run on Solana devnet with test USDC, which is free from faucet.circle.com." },
-  { q: "Is this financial advice?", a: "No. It's a research aid that shows you the data and where every number came from." },
+  { q: "Does an AI write the memo?", a: "Yes, Gemini (or a backup) writes it, but it can't type numbers. Code fills in and checks every figure." },
+  { q: "What if a number doesn't match?", a: "It's rewritten up to twice. If a figure still fails, it's marked in red and the memo says Not verified." },
+  { q: "Can I check it myself?", a: "Yes. Press Try to fake a number on any memo, or re-check the proof file offline." },
+  { q: "Is this real money?", a: "Not yet. It runs on Solana devnet with free test USDC." },
+  { q: "Is this financial advice?", a: "No. It shows you the data and where it came from." },
 ];
 
 // Structured data for search engines and AI answer engines. The FAQ entries are the same
@@ -153,10 +152,10 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div className="mx-auto max-w-[1040px] text-center flex flex-col items-center">
             <h1 className="text-[40px] sm:text-6xl lg:text-[84px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
               Know a Solana token before you buy it.
-              <span className="block text-mint">Every number comes with its source.</span>
+              <span className="block text-mint">Every number, sourced.</span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[600px]">
-              Paste a token address. An agent pulls live CoinGecko data and works out the numbers in code. AI writes a short memo, and code checks every figure against its source before you see it.
+              Paste a token address. Get a short memo where code checks every figure against CoinGecko.
             </p>
             <div className="mt-9 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
               <Suspense fallback={<div className="h-[148px] rounded-full bg-white/15 animate-pulse" />}>
@@ -187,7 +186,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               </li>
               <li className="rounded-2xl bg-[#2a120c] p-4">
                 <p className="font-semibold text-white">Paid on Solana</p>
-                <p className="text-band-muted">USDC from your wallet, a Solana Pay QR code or a Blink. Devnet for now.</p>
+                <p className="text-band-muted">Wallet, QR code or Blink. Devnet for now.</p>
               </li>
             </ul>
           </div>
@@ -207,19 +206,17 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 py-20 sm:py-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,.95fr)] gap-10 items-center">
           <div>
             <Eyebrow>Why Proof of Post</Eyebrow>
-            <h2 className={`mt-2 ${H2}`}>AI token research sounds sure of itself. You can&apos;t tell which numbers are real.</h2>
-            <p className="mt-4 text-lg text-muted leading-relaxed max-w-[560px]">
-              A chatbot gives you no way to see where a holder count or a liquidity figure came from. Proof of Post is built the other way round: no number reaches the page unless code has matched it to the CoinGecko response it came from.
-            </p>
+            <h2 className={`mt-2 ${H2}`}>AI sounds sure. Its numbers often aren&apos;t.</h2>
+            <p className="mt-4 text-lg text-muted leading-relaxed max-w-[480px]">Here, no number reaches the page until code matches it to its CoinGecko source.</p>
           </div>
           <div className="grid gap-3">
             <div className="card p-5">
-              <p className="text-xs font-semibold text-muted">What a chatbot answer looks like</p>
+              <p className="text-xs font-semibold text-muted">A chatbot</p>
               <p className="mt-2 text-lg leading-snug">&ldquo;BONK has about a million holders and healthy liquidity. The top wallets hold roughly 40%.&rdquo;</p>
-              <p className="mt-2 text-sm text-acc font-medium">No sources. Which of these is right?</p>
+              <p className="mt-2 text-sm text-acc font-medium">No sources.</p>
             </div>
             <div className="card p-5">
-              <p className="text-xs font-semibold text-muted">The same answers in a Proof of Post memo</p>
+              <p className="text-xs font-semibold text-muted">Proof of Post</p>
               <table className="mt-2 w-full text-sm">
                 <caption className="sr-only">Three figures from the saved BONK memo and their sources</caption>
                 <tbody>
@@ -235,17 +232,12 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* What you get */}
         <section id="what" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
           <Eyebrow>What you get</Eyebrow>
-          <h2 className={`mt-2 ${H2} max-w-[760px]`}>Six plain answers, then one page on the token in seven parts.</h2>
-          <ol className="mt-6 flex flex-wrap gap-2" aria-label="The seven parts of a memo">
-            {SECTION_KEYS.map((k, i) => (
-              <li key={k} className="chip bg-white"><span className="text-muted mr-1.5 font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>{SECTION_TITLES[k]}</li>
-            ))}
-          </ol>
+          <h2 className={`mt-2 ${H2} max-w-[760px]`}>Six answers. One page.</h2>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {CHECKS.map((c) => (
               <div key={c.q} className="card p-6">
                 <h3 className="text-xl font-semibold tracking-tight">{c.q}</h3>
-                <p className="mt-2 text-muted leading-relaxed">{c.body}</p>
+                <p className="mt-1.5 text-muted">{c.body}</p>
               </div>
             ))}
           </div>
@@ -256,7 +248,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
             <Eyebrow>How it works</Eyebrow>
             <h2 className={`mt-2 ${H2}`}>Every number is checked before you see it</h2>
-            <p className="mt-4 text-lg text-muted max-w-[620px]">The same four steps run on their own for every token.</p>
             <HowTimeline steps={HOW} />
           </div>
         </section>
@@ -269,8 +260,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* Saved memos: no wallet needed */}
         <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
           <Eyebrow>Examples</Eyebrow>
-          <h2 className={`mt-2 ${H2}`}>See a finished memo, free</h2>
-          <p className="mt-4 text-lg text-muted max-w-[640px]">Eight real saved checks. No wallet needed, and your browser checks each one again when you open it.</p>
+          <h2 className={`mt-2 ${H2}`}>See a finished memo</h2>
+          <p className="mt-4 text-lg text-muted">Eight real checks. Free, no wallet.</p>
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {SAVED.map((s) => (
               <Link key={s.slug} href={`/e/${s.slug}`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
@@ -291,10 +282,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <section id="pricing" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-10 items-start">
           <div>
             <Eyebrow>Pricing</Eyebrow>
-            <h2 className={`mt-2 ${H2}`}>Pay per memo, on Solana</h2>
-            <p className="mt-4 text-lg text-muted leading-relaxed">
-              No account and no subscription. The payment names the token you paid for, and the server checks it on-chain before the agent starts. Devnet only for now (test USDC).
-            </p>
+            <h2 className={`mt-2 ${H2}`}>Pay per memo</h2>
+            <p className="mt-4 text-lg text-muted">No account, no subscription. Test USDC on Solana devnet for now.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="chip bg-white">Any Solana wallet</span><span className="chip bg-white">Solana Pay QR</span><span className="chip bg-white">Blink</span>
             </div>
@@ -306,7 +295,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <section id="data" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
           <Eyebrow>The data</Eyebrow>
           <h2 className={`mt-2 ${H2}`}>Built on CoinGecko&apos;s onchain data</h2>
-          <p className="mt-4 text-lg text-muted max-w-[640px]">Each memo draws on seven kinds of CoinGecko data. Every answer is saved, so each figure can point to where it came from.</p>
+          <p className="mt-4 text-lg text-muted">Seven kinds of data. Every response saved.</p>
           <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {DATA.map((d, i) => (
               <li key={d} className={`card px-4 py-3.5 flex items-center gap-3 ${i === DATA.length - 1 && DATA.length % 2 ? "sm:col-span-2" : ""}`}>
@@ -335,9 +324,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20">
           <div className="ember-band rounded-[28px] px-6 py-14 sm:py-20 text-center">
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.04em]">Check your next token before you buy it.</h2>
-            <p className="mt-3 text-lg text-[#ffe9dc]">Get a memo where every number comes with its source.</p>
-            <Link href="/#top" className="btn mt-8 !bg-white !text-fg hover:!bg-[#fff3ec]">Paste a token address</Link>
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.04em]">Check your next token first.</h2>
+                        <Link href="/#top" className="btn mt-8 !bg-white !text-fg hover:!bg-[#fff3ec]">Paste a token address</Link>
           </div>
         </section>
       </main>

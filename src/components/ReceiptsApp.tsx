@@ -310,12 +310,12 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           </label>
           <label className="chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2">
             <input type="radio" name="kind" className="sr-only" checked={kind === "watch"} onChange={() => setKind("watch")} disabled={busy} />
-            Memo + daily re-check for {watchDays} days · {watchPrice} USDC
+            Memo + {watchDays}-day watch · {watchPrice} USDC
           </label>
         </fieldset>
       ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
-      <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Or try one of these tokens:</p>
+      <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Try one</p>
       <div className={`mt-2 grid grid-cols-4 gap-2 max-w-[520px] ${props.center ? "mx-auto" : ""}`}>
         {EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
@@ -328,7 +328,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       <p id="addr-help" className={`mt-3 text-sm text-muted leading-relaxed max-w-[600px] ${props.center ? "mx-auto text-center" : ""}`}>
         {free
           ? "Payments are switched off on this copy of the site, so checks are free."
-          : <>One {price} USDC payment on Solana devnet (test money). Your memo is ready in seconds{kind === "watch" ? `, then the agent re-checks the token every day for ${watchDays} days and flags what changed` : ""}. Need test USDC? Get it free at <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">faucet.circle.com</a></>}
+          : <>Paid in test USDC on Solana devnet. <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get free test USDC</a></>}
       </p>
     </div>
   );

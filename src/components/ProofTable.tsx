@@ -52,7 +52,7 @@ export default function ProofTable() {
         <p className="text-sm font-semibold text-acc">Proof</p>
         <h2 className="mt-2 text-3xl sm:text-[46px] font-bold tracking-[-0.04em] leading-[1.05]">Don&apos;t take our word for it. Try to break it.</h2>
         <p className="mt-4 text-lg text-muted leading-relaxed max-w-[520px]">
-          Press the button and one figure is raised by 25% in your browser. The check compares it with its saved CoinGecko source and catches it straight away. Every memo also has a proof file you can re-check offline.
+          Change one figure by 25% in your browser. The check catches it instantly.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           {faked
@@ -62,7 +62,7 @@ export default function ProofTable() {
         </div>
         {faked && (
           <p className="mt-4 rounded-xl bg-bad-bg text-bad px-4 py-3 text-sm max-w-[520px]" role="status">
-            You raised <strong>{faked.label}</strong> by 25%. The check compared it with the saved CoinGecko data and caught it.
+            Caught: <strong>{faked.label}</strong> no longer matches CoinGecko.
           </p>
         )}
       </div>
