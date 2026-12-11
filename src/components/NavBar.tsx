@@ -55,7 +55,7 @@ export default function NavBar() {
 
   return (
     <header className={`hdr ${scrolled || open ? "is-scrolled" : ""}`}>
-      <div className="mx-auto max-w-[1220px] h-16 px-5 sm:px-8 flex items-center gap-8">
+      <div className="mx-auto max-w-[1180px] h-16 px-5 sm:px-8 flex items-center gap-8">
         <Link href="/" onClick={close} className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] text-fg">
           <BrandMark /> Proof of Post
         </Link>
@@ -66,7 +66,7 @@ export default function NavBar() {
           <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Source on GitHub" className="hdr-icon hidden sm:grid"><GitHubIcon /></a>
           <span className="hidden md:contents">{wallet}</span>
           <Link href="/#top" onClick={close} className="hdr-btn">Get a memo</Link>
-          <button type="button" className="hdr-icon lg:hidden" aria-expanded={open} aria-controls="hdr-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className="hdr-icon hdr-menu-btn" aria-expanded={open} aria-controls="hdr-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
             <span className={`hdr-burger ${open ? "is-open" : ""}`} aria-hidden><i /><i /></span>
           </button>
         </div>

@@ -68,7 +68,7 @@ async function Prices() {
   const { priceUsdc, watchPriceUsdc, watchDays } = payConfig();
   return (
     <div className="grid sm:grid-cols-2 gap-4">
-      <div className="card p-7">
+      <div className="card p-7 flex flex-col">
         <p className="text-sm font-semibold text-muted">One memo</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{priceUsdc}<span className="ml-1.5 text-xl font-semibold text-muted">USDC</span></p>
         <ul className="mt-6 grid gap-3 text-[15px]">
@@ -77,8 +77,9 @@ async function Prices() {
           <Tick>Compared with similar tokens</Tick>
           <Tick>PDF with a Verified stamp</Tick>
         </ul>
+        <Link href="/#top" className="mt-7 inline-flex w-full justify-center items-center h-11 rounded-full bg-[#141414] text-white font-semibold text-[15px] hover:bg-[#2c211c] transition-colors">Get a memo</Link>
       </div>
-      <div className="rounded-[20px] bg-night text-band-fg p-7 on-dark">
+      <div className="rounded-[20px] bg-night text-band-fg p-7 on-dark flex flex-col">
         <p className="text-sm font-semibold text-mint">Memo + {watchDays}-day watch</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{watchPriceUsdc}<span className="ml-1.5 text-xl font-semibold text-band-muted">USDC</span></p>
         <ul className="mt-6 grid gap-3 text-[15px]">
@@ -86,10 +87,13 @@ async function Prices() {
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Re-checked every day</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Changes flagged for you</li>
         </ul>
+        <Link href="/#top" className="mt-7 inline-flex w-full justify-center items-center h-11 rounded-full bg-white text-[#141414] font-semibold text-[15px] hover:bg-[#ffe1cf] transition-colors">Get memo + watch</Link>
       </div>
     </div>
   );
 }
+
+const SHORT_NAME: Record<string, string> = { btc: "Bitcoin (cbBTC)", eth: "Ether (Wormhole)", sol: "Solana (wSOL)", tsla: "Tesla xStock", nvda: "NVIDIA xStock" };
 
 const CHECKS = [
   { q: "Who holds it?", body: "Top-10 wallet share and holder growth." },
@@ -269,7 +273,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
                   <TokenLogo src={s.logo} symbol={s.label} size={40} className="shrink-0" />
                   <div className="min-w-0">
                     <p className="font-mono text-sm text-muted">{s.label}</p>
-                    <p className="text-base sm:text-lg font-semibold leading-tight truncate" title={s.name}>{s.name}</p>
+                    <p className="text-base sm:text-lg font-semibold leading-tight truncate" title={s.name}>{SHORT_NAME[s.slug] ?? s.name}</p>
                   </div>
                 </div>
                 <p className="mt-auto pt-5 text-[15px] font-semibold text-acc">Open the memo →</p>
@@ -307,10 +311,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
-          <Eyebrow>FAQ</Eyebrow>
-          <h2 className={`mt-2 ${H2}`}>Questions</h2>
-          <div className="mt-8 max-w-[820px]">
+        <section id="faq" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-10">
+          <div>
+            <Eyebrow>FAQ</Eyebrow>
+            <h2 className={`mt-2 ${H2}`}>Questions</h2>
+            <p className="mt-4 text-lg text-muted">Something else? <a className="underline underline-offset-4 hover:text-fg" href="https://github.com/AdityaKhetarpal/receipts/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a>.</p>
+          </div>
+          <div>
             {FAQ.map((f) => (
               <details key={f.q} className="group border-t border-line-2 last:border-b py-5">
                 <summary className="cursor-pointer list-none flex justify-between gap-6 text-lg font-semibold py-1 [&::-webkit-details-marker]:hidden">

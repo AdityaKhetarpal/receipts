@@ -233,6 +233,7 @@ html.lenis, html.lenis body { height: auto; }
 .hdr-link:hover { color: var(--fg); }
 .hdr-icon { place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--muted); transition: background .15s ease, color .15s ease; }
 .hdr-icon:not(.hidden) { display: grid; }
+@media (min-width: 1024px) { .hdr-menu-btn { display: none !important; } }
 .hdr-icon:hover { color: var(--fg); background: rgba(20, 20, 20, .05); }
 .hdr-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 500; color: #fff; background: #141414; transition: background .15s ease; white-space: nowrap; }
 .hdr-btn:hover { background: #2c211c; }
@@ -250,3 +251,6 @@ html.lenis, html.lenis body { height: auto; }
   font-weight: 700; letter-spacing: -0.06em; line-height: .8; font-size: clamp(72px, 15vw, 210px);
   background: linear-gradient(180deg, rgba(20, 20, 20, .09), rgba(20, 20, 20, 0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+
+/* Anchored sections clear the sticky header. */
+section[id] { scroll-margin-top: 88px; }

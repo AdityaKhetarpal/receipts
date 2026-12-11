@@ -22,7 +22,7 @@ const FOOT = [
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-line bg-bg">
-      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 pt-16 pb-10">
+      <div className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-16 pb-10">
         <div className="grid gap-12 md:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
           <div className="max-w-[300px]">
             <Link href="/" className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]"><BrandMark /> Proof of Post</Link>
