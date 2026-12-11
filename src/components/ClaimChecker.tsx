@@ -8,6 +8,7 @@ import QRCode from "qrcode";
 import ClaimReport from "./ClaimReport";
 import type { CheckBundle, ExtractedClaim } from "@/lib/claims/types";
 import type { TokenCandidate } from "@/lib/claims/run";
+import { fromBase64, usePayer } from "./wallet/payer";
 
 // Written for this demo so the page can be tried in one click. They are NOT real posts.
 const SAMPLES = [
@@ -37,14 +38,6 @@ type Preview = {
   payment: { amount: number; cluster: string } | null;
 };
 
-type InjectedWallet = {
-  connect: () => Promise<{ publicKey: { toBase58: () => string } }>;
-  signAndSendTransaction: (tx: unknown) => Promise<{ signature: string }>;
-};
-function injectedWallet(): InjectedWallet | null {
-  const w = window as unknown as { phantom?: { solana?: InjectedWallet }; solana?: InjectedWallet };
-  return w.phantom?.solana ?? w.solana ?? null;
-}
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const utc = (iso: string) => iso.replace("T", " ").slice(0, 16) + " UTC";
 
@@ -56,6 +49,7 @@ function plainError(err: unknown): string {
 }
 
 export default function ClaimChecker() {
+  const payer = usePayer();
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [when, setWhen] = useState(""); // datetime-local, read as UTC
@@ -143,9 +137,8 @@ export default function ClaimChecker() {
   };
 
   const payWithWallet = async () => {
-    const wallet = injectedWallet();
-    if (!wallet) {
-      // No browser wallet: show a Solana Pay QR code for a phone wallet instead.
+    if (!payer.available()) {
+      // No wallet in reach: show a Solana Pay QR code for a phone wallet instead.
       const res = await fetch("/api/check/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       const j = await res.json();
       if (!res.ok) return setError(j.error ?? "We couldn't create the payment.");
@@ -154,14 +147,12 @@ export default function ClaimChecker() {
       return waitFor(j.reference);
     }
     try {
-      setPayNote("Approve the payment in your wallet…");
-      const { publicKey } = await wallet.connect();
-      const res = await fetch("/api/check/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, account: publicKey.toBase58() }) });
+      setPayNote(payer.kind === "privy" ? "Pick your wallet, then approve the payment…" : "Approve the payment in your wallet…");
+      const account = await payer.connect();
+      const res = await fetch("/api/check/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, account }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "We couldn't build the payment.");
-      const { Transaction } = await import("@solana/web3.js");
-      const tx = Transaction.from(Uint8Array.from(atob(j.transaction), (c) => c.charCodeAt(0)));
-      const { signature } = await wallet.signAndSendTransaction(tx);
+      const signature = await payer.signAndSend(fromBase64(j.transaction));
       setPayNote(`Sent (${signature.slice(0, 8)}…). Waiting for Solana to confirm it…`);
       // The transaction needs to be confirmed before the server can read it.
       for (let i = 0; i < 30; i++) {
@@ -173,8 +164,8 @@ export default function ClaimChecker() {
       return run(signature);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setPayNote(/blockhash/i.test(msg) ? "Your wallet is on mainnet. Switch it to devnet (Phantom: Settings → Developer Settings → Testnet Mode) and try again."
-        : /reject|cancel|denied/i.test(msg) ? "You closed the wallet without paying." : "Your wallet didn't send the payment. Make sure it's on Solana devnet and has test USDC.");
+      setPayNote(/blockhash/i.test(msg) ? "Your wallet is on mainnet. Switch it to Solana devnet (in Phantom: Settings → Developer Settings → Testnet Mode) and try again."
+        : /reject|cancel|denied|closed/i.test(msg) ? "You closed the wallet without paying." : "Your wallet didn't send the payment. Make sure it's on Solana devnet and has test USDC.");
     }
   };
 

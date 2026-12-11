@@ -49,7 +49,7 @@ export default function ProofTable() {
   return (
     <div className="grid lg:grid-cols-[minmax(0,.9fr)_minmax(0,1fr)] gap-10 items-center">
       <div>
-        <p className="text-sm font-semibold text-acc">Try to break it</p>
+        <p className="text-sm font-semibold text-acc">Proof</p>
         <h2 className="mt-2 text-3xl sm:text-[46px] font-bold tracking-[-0.04em] leading-[1.05]">Don&apos;t take our word for it. Try to break it.</h2>
         <p className="mt-4 text-lg text-muted leading-relaxed max-w-[520px]">
           Press the button and one figure is raised by 25% in your browser. The check compares it with its saved CoinGecko source and catches it straight away. Every memo also has a proof file you can re-check offline.

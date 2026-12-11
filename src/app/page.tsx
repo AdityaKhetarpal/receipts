@@ -25,6 +25,8 @@ const bonkLedger = new Ledger(bonk.ledger);
 const bonkReport = verifyMemo(bonk.memo, bonkLedger);
 const bonkAnswers = sixAnswers(bonk.memo, bonkLedger, bonkReport);
 const answer = (key: string) => bonkAnswers.find((a) => a.key === key)?.answer ?? "";
+/** The answer without its leading "Yes." or "No.", for the short side panels. */
+const plain = (key: string) => answer(key).replace(/^(yes|no)\.\s*/i, "").replace(/\.$/, "");
 const claimText = (text: string) => {
   const c = bonk.memo.claims.find((x) => x.text === text);
   return c ? c.value : null;
@@ -80,7 +82,7 @@ async function Prices() {
         <p className="text-sm font-semibold text-mint">Memo + {watchDays}-day watch</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{watchPriceUsdc}<span className="ml-1.5 text-xl font-semibold text-band-muted">USDC</span></p>
         <ul className="mt-6 grid gap-3 text-[15px]">
-          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in one memo</li>
+          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in One memo, plus:</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />The agent re-checks the token every day on its own</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />What changed, flagged by fixed rules in code</li>
         </ul>
@@ -180,7 +182,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               </li>
               <li className="rounded-2xl bg-[#2a120c] p-4">
                 <p className="font-semibold text-white">Mint and freeze</p>
-                <p className="text-band-muted">{answer("mint")}. {answer("freeze")}.</p>
+                <p className="text-band-muted">{plain("mint")}. {plain("freeze")}.</p>
               </li>
               <li className="rounded-2xl bg-[#2a120c] p-4">
                 <p className="font-semibold text-white">Paid on Solana</p>
@@ -251,9 +253,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* How each number is checked */}
         <section id="how" className="bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-            <Eyebrow>How it&apos;s checked</Eyebrow>
-            <h2 className={`mt-2 ${H2}`}>How each number is checked</h2>
-            <p className="mt-4 text-lg text-muted max-w-[620px]">Four steps run on their own for every token, before you see anything.</p>
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className={`mt-2 ${H2}`}>Every number is checked before you see it</h2>
+            <p className="mt-4 text-lg text-muted max-w-[620px]">The same four steps run on their own for every token.</p>
             <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {HOW.map((h) => (
                 <li key={h.n} className="rounded-[20px] bg-bg p-6">
@@ -274,20 +276,20 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
         {/* Saved memos: no wallet needed */}
         <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
-          <Eyebrow>No wallet needed</Eyebrow>
-          <h2 className={`mt-2 ${H2}`}>See a finished memo</h2>
-          <p className="mt-4 text-lg text-muted max-w-[640px]">Real saved checks, checked again in your browser when you open them.</p>
-          <div className="mt-8 grid sm:grid-cols-3 gap-4">
+          <Eyebrow>Examples</Eyebrow>
+          <h2 className={`mt-2 ${H2}`}>See a finished memo, free</h2>
+          <p className="mt-4 text-lg text-muted max-w-[640px]">Eight real saved checks. No wallet needed, and your browser checks each one again when you open it.</p>
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {SAVED.map((s) => (
-              <Link key={s.slug} href={`/e/${s.slug}`} className="card p-6 hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
-                <div className="flex items-center gap-3">
-                  <TokenLogo src={s.logo} symbol={s.label} size={40} />
+              <Link key={s.slug} href={`/e/${s.slug}`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
+                <div className="flex items-center gap-3 min-w-0">
+                  <TokenLogo src={s.logo} symbol={s.label} size={40} className="shrink-0" />
                   <div className="min-w-0">
                     <p className="font-mono text-sm text-muted">{s.label}</p>
-                    <p className="text-xl font-semibold leading-tight">{s.name}</p>
+                    <p className="text-base sm:text-lg font-semibold leading-tight truncate" title={s.name}>{s.name}</p>
                   </div>
                 </div>
-                <p className="mt-6 font-semibold text-acc">Open the {s.label} memo →</p>
+                <p className="mt-auto pt-5 text-[15px] font-semibold text-acc">Open the memo →</p>
               </Link>
             ))}
           </div>
@@ -302,7 +304,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               No account and no subscription. The payment names the token you paid for, and the server checks it on-chain before the agent starts. Devnet only for now (test USDC).
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="chip bg-white">Browser wallet</span><span className="chip bg-white">Solana Pay QR</span><span className="chip bg-white">Blink</span>
+              <span className="chip bg-white">Any Solana wallet</span><span className="chip bg-white">Solana Pay QR</span><span className="chip bg-white">Blink</span>
             </div>
           </div>
           <Suspense fallback={<div className="h-64 rounded-[20px] bg-white animate-pulse" />}><Prices /></Suspense>
@@ -315,7 +317,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <p className="mt-4 text-lg text-muted max-w-[640px]">Each memo draws on seven kinds of CoinGecko data. Every answer is saved, so each figure can point to where it came from.</p>
           <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {DATA.map((d, i) => (
-              <li key={d} className="card px-4 py-3.5 flex items-center gap-3">
+              <li key={d} className={`card px-4 py-3.5 flex items-center gap-3 ${i === DATA.length - 1 && DATA.length % 2 ? "sm:col-span-2" : ""}`}>
                 <span className="grid place-items-center size-7 shrink-0 rounded-lg bg-bg font-mono text-xs font-semibold">{i + 1}</span>
                 <span className="font-medium">{d}</span>
               </li>

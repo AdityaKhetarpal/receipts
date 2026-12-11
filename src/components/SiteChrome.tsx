@@ -9,45 +9,48 @@ export function Logo() {
   );
 }
 
-const LINKS = [
-  { href: "/check", label: "Check a claim" },
-  { href: "/#what", label: "What you get" },
-  { href: "/#how", label: "How it's checked" },
-  { href: "/#break", label: "Try to break it" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
-];
+export { default as Nav } from "./NavBar";
 
-export function Nav() {
-  return (
-    <header className="sticky top-0 z-40 px-[max(1.5vw,10px)] pt-3">
-      <div className="mx-auto max-w-[1380px] h-[60px] pl-4 sm:pl-5 pr-2 rounded-2xl bg-white/95 backdrop-blur shadow-[0_0_0_1px_var(--line),0_8px_24px_-12px_rgba(60,30,10,.18)] flex items-center gap-4 sm:gap-7">
-        <Link href="/" className="flex items-center gap-2.5 font-semibold text-lg tracking-tight">
-          <Logo /> Proof of Post
-        </Link>
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-6 text-[15px] text-muted">
-          {LINKS.map((l) => <Link key={l.href} href={l.href} className="py-2 hover:text-fg">{l.label}</Link>)}
-          <a href="https://github.com/AdityaKhetarpal/receipts" target="_blank" rel="noreferrer" className="py-2 hover:text-fg">GitHub</a>
-        </nav>
-        <span className="flex-1" />
-        <Link href="/#top" className="btn !min-h-[44px] !px-5 text-[15px]">Get a memo</Link>
-      </div>
-    </header>
-  );
-}
+const FOOT = [
+  { title: "Product", links: [{ href: "/#top", label: "Get a memo" }, { href: "/check", label: "Check a claim" }, { href: "/#example", label: "Examples" }, { href: "/#pricing", label: "Pricing" }] },
+  { title: "Proof", links: [{ href: "/#how", label: "How it works" }, { href: "/#break", label: "Try to break it" }, { href: "/#data", label: "The data" }, { href: "/#faq", label: "FAQ" }] },
+  { title: "Built with", links: [{ href: "https://www.coingecko.com/en/api", label: "CoinGecko API", external: true }, { href: "https://solana.com/docs", label: "Solana devnet", external: true }, { href: "https://github.com/AdityaKhetarpal/receipts", label: "Source on GitHub", external: true }] },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-line bg-bg">
-      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 py-8 flex flex-wrap justify-between gap-x-6 gap-y-3 text-sm text-muted">
-        <span>
-          Data by <a className="underline underline-offset-2 py-1 hover:text-fg" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a>
-          {" · "}Payments on Solana devnet · Every figure checked by code
-        </span>
-        <span className="flex gap-5">
-          <a className="underline underline-offset-2 py-1 hover:text-fg" href="https://github.com/AdityaKhetarpal/receipts" target="_blank" rel="noreferrer">Source on GitHub</a>
+    <footer className="site-footer mt-auto">
+      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 pt-14 pb-8">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
+          <div className="max-w-[340px]">
+            <Link href="/" className="inline-flex items-center gap-2.5 font-semibold text-[17px] tracking-tight text-white">
+              <span className="nav-mark" aria-hidden>
+                <svg width="14" height="14" viewBox="0 0 22 22"><path d="M5.5 11.4l3.6 3.6 7.4-7.8" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              Proof of Post
+            </Link>
+            <p className="mt-4 text-[15px] leading-relaxed">Token research where every number comes with its source, checked by code before you see it.</p>
+            <Link href="/#top" className="nav-cta mt-6">Get a memo</Link>
+          </div>
+          {FOOT.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <p className="text-sm font-semibold text-white">{col.title}</p>
+              <ul className="mt-3 grid gap-1 text-[15px]">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    {"external" in l
+                      ? <a href={l.href} target="_blank" rel="noreferrer" className="foot-link">{l.label}</a>
+                      : <Link href={l.href} className="foot-link">{l.label}</Link>}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-wrap justify-between gap-x-6 gap-y-2 text-sm">
+          <span>Data by CoinGecko · Payments on Solana devnet (test USDC)</span>
           <span>Not financial advice</span>
-        </span>
+        </div>
       </div>
     </footer>
   );

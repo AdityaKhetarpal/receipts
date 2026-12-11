@@ -10,22 +10,14 @@ import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
 import type { ReceiptBundle } from "@/lib/run";
 import { EXAMPLES } from "@/lib/examples";
+import { fromBase64, usePayer } from "./wallet/payer";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 type Step = { message: string; kind: "step" | "ok" | "bad" };
-// Injected wallet (Phantom, Solflare, Backpack all expose this shape).
-type InjectedWallet = {
-  connect: () => Promise<{ publicKey: { toBase58: () => string } }>;
-  signAndSendTransaction: (tx: unknown) => Promise<{ signature: string }>;
-};
 const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const phantomBrowseUrl = (token: string) =>
   `https://phantom.app/ul/browse/${encodeURIComponent(`${window.location.origin}/?token=${token}`)}?ref=${encodeURIComponent(window.location.origin)}`;
-function injectedWallet(): InjectedWallet | null {
-  const w = window as unknown as { phantom?: { solana?: InjectedWallet }; solana?: InjectedWallet };
-  return w.phantom?.solana ?? w.solana ?? null;
-}
 type Phase = "idle" | "paying" | "running" | "done" | "error";
 // Where the payment is, shown in the status window and the confirmation card.
 type PayStage = "none" | "opening" | "approve" | "sent" | "confirmed";
@@ -92,6 +84,7 @@ function litFrom(steps: Step[]): number {
 type Kind = "memo" | "watch";
 
 export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string; center?: boolean }) {
+  const payer = usePayer();
   const [kind, setKind] = useState<Kind>("memo");
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
@@ -182,11 +175,12 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
     setFieldError(null);
     if (!BASE58.test(address.trim())) { setFieldError("That doesn't look like a Solana token address. It should be 32 to 44 letters and numbers, like DezXAZ8z…B263."); return; }
     if (props.paymentMode === "off") return run({ address: address.trim() });
-    // A phone browser has no wallet inside it, and wallets treat a solana: link as a plain send
-    // (no memo, no reference). So reopen this page inside Phantom, where the wallet is injected.
-    if (isPhone() && !injectedWallet()) { window.location.href = phantomBrowseUrl(address.trim()); return; }
+    // Without Privy, a phone browser has no wallet inside it, and wallets treat a solana: link as a plain
+    // send (no memo, no reference). So reopen this page inside Phantom, where the wallet is injected.
+    // With Privy, the visitor picks a mobile wallet or an email wallet right here instead.
+    if (payer.kind === "injected" && isPhone() && !payer.available()) { window.location.href = phantomBrowseUrl(address.trim()); return; }
     setStage("opening");
-    setModalOpen(!!injectedWallet()); // with no wallet in the page, keep the QR code in view
+    setModalOpen(payer.available()); // with no way to pay in the page, keep the QR code in view
     setReceipt(null);
     fetchBalance().then((b) => { balanceBefore.current = b; });
 
@@ -222,8 +216,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         run({ signature: s.signature });
       }
     }, 2500);
-    // With a wallet in the page (extension, or Phantom's in-app browser), ask it to pay straight away.
-    if (injectedWallet()) payWithWallet(request);
+    // With a wallet in reach (Privy's picker, an extension, or Phantom's in-app browser), ask it to pay straight away.
+    if (payer.available()) payWithWallet(request);
     else setStage("approve");
   };
 
@@ -231,24 +225,21 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   // The polling above then finds it by reference, exactly as for a QR payment.
   const payWithWallet = async (p: { reference: string; address: string } | null = pay) => {
     if (!p || walletBusy.current) return; // one wallet pop-up at a time
-    const wallet = injectedWallet();
-    if (!wallet) { setWalletNote("No browser wallet found. Install Phantom, or scan the QR code with a phone wallet."); return; }
+    if (!payer.available()) { setWalletNote("No wallet found in this browser. Install a Solana wallet such as Phantom, Solflare or Backpack, or scan the QR code with a phone wallet."); return; }
     walletBusy.current = true;
     setStage("approve");
     setModalOpen(true);
     try {
-      setWalletNote("Approve the payment in your wallet. It must be set to Solana devnet.");
-      const { publicKey } = await wallet.connect();
+      setWalletNote(payer.kind === "privy" ? "Pick your wallet, then approve the payment. It runs on Solana devnet." : "Approve the payment in your wallet. It must be set to Solana devnet.");
+      const account = await payer.connect();
       const res = await fetch("/api/pay/tx", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address: p.address, account: publicKey.toBase58(), reference: p.reference, kind }),
+        body: JSON.stringify({ address: p.address, account, reference: p.reference, kind }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "We couldn't build the payment.");
-      const { Transaction } = await import("@solana/web3.js");
-      const tx = Transaction.from(Uint8Array.from(atob(j.transaction), (c) => c.charCodeAt(0)));
-      const { signature } = await wallet.signAndSendTransaction(tx);
+      const signature = await payer.signAndSend(fromBase64(j.transaction));
       setWalletNote(`Sent (${signature.slice(0, 8)}…). Confirming on Solana…`);
       setStage((st) => (st === "confirmed" ? st : "sent"));
       setReceipt((r) => r ?? { signature });
@@ -257,8 +248,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       setStage("approve");
       const msg = err instanceof Error ? err.message : String(err);
       setWalletNote(/blockhash/i.test(msg)
-        ? "Your wallet is on mainnet. In Phantom, turn on Testnet Mode (Settings → Developer Settings), then try again."
-        : /reject|cancel|denied/i.test(msg) ? "You closed the wallet without paying. Press Pay to try again."
+        ? "Your wallet is on mainnet. Switch it to Solana devnet (in Phantom: Settings → Developer Settings → Testnet Mode), then try again."
+        : /reject|cancel|denied|closed/i.test(msg) ? "You closed the wallet without paying. Press Pay to try again."
         : "Your wallet didn't send the payment. Make sure it's set to Solana devnet and has test USDC, then try again.");
     }
   };
@@ -266,8 +257,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   // Only rendered after a click, so reading window here is safe.
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const blinkUrl = origin && address ? `https://dial.to/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/receipts?token=${address.trim()}&kind=${kind}`)}&cluster=devnet` : "";
-  // On a phone, Phantom's in-app browser injects the wallet, so the button above works there.
-  const phantomUrl = origin && address ? phantomBrowseUrl(address.trim()) : "";
+  // Without Privy, a phone can still pay inside Phantom's in-app browser, where the wallet is injected.
+  const phantomUrl = payer.kind === "injected" && origin && address ? phantomBrowseUrl(address.trim()) : "";
   const phone = typeof navigator !== "undefined" && isPhone();
 
   const busy = phase === "running" || phase === "paying" || stage === "opening";
@@ -324,11 +315,11 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         </fieldset>
       ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
-      <div className={`mt-4 flex flex-wrap items-center gap-2 text-sm text-muted ${props.center ? "justify-center" : ""}`}>
-        <span>Try one:</span>
+      <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Or try one of these tokens:</p>
+      <div className={`mt-2 grid grid-cols-4 gap-2 max-w-[520px] ${props.center ? "mx-auto" : ""}`}>
         {EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
-            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip">
+            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip justify-center">
             <TokenLogo src={ex.logo} symbol={ex.label} size={20} />
             {ex.label}
           </button>

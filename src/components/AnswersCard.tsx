@@ -51,9 +51,9 @@ export default function AnswersCard() {
 
   return (
     <div className="card-soft p-5 sm:p-6">
-      <div role="tablist" aria-label="Saved checks" className="flex flex-wrap gap-2 mb-4">
+      <div role="tablist" aria-label="Saved checks" className="grid grid-cols-4 gap-2 mb-4">
         {SAVED.map((s) => (
-          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip">
+          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip justify-center">
             <TokenLogo src={s.logo} symbol={s.label} size={20} />
             {s.label}
           </button>
