@@ -5,6 +5,7 @@ import { EXAMPLES, SAVED_EXAMPLES } from "../examples";
 import { Ledger } from "../ledger";
 import type { ReceiptBundle } from "../run";
 import { verifyMemo } from "../verifier";
+import { sixAnswers } from "../../components/answers";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const file = (slug: string) => path.join(__dirname, "../../../public/examples", `${slug}.json`);
@@ -45,4 +46,21 @@ describe("example tokens", () => {
     expect(e.logo).toMatch(/^https:\/\/(coin-images\.coingecko\.com|assets\.geckoterminal\.com)\//);
     expect(e.logo).toBe(token?.data?.attributes?.image_url);
   });
+});
+
+describe("six answers on every saved example", () => {
+  for (const ex of SAVED_EXAMPLES) {
+    it(`${ex.slug}: mint and freeze answers read the token info, wherever it sits in the log`, () => {
+      const b = JSON.parse(readFileSync(file(ex.slug), "utf8")) as ReceiptBundle;
+      const ledger = new Ledger(b.ledger);
+      const answers = sixAnswers(b.memo, ledger, verifyMemo(b.memo, ledger));
+      for (const key of ["mint", "freeze"]) {
+        const a = answers.find((x) => x.key === key)!;
+        const claim = b.memo.claims.find((c) => c.source.path === `data.attributes.${key}_authority`);
+        // When the memo has the figure, the answer must use it (and so be covered by the check).
+        if (claim) { expect(a.claimId, `${ex.slug} ${key}`).toBe(claim.id); expect(a.answer).not.toMatch(/Unknown/); }
+        else expect(a.answer, `${ex.slug} ${key}`).toMatch(/Unknown/);
+      }
+    });
+  }
 });

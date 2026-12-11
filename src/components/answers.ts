@@ -30,9 +30,9 @@ const authority = (v: number | string | null, what: string) =>
 const SPECS: Spec[] = [
   { key: "holders", question: "Who holds it?", ref: "D:top10_holder_share_pct",
     render: (v) => (typeof v === "number" ? `10 largest wallets hold ${formatValue(v, "pct")}` : "Not enough holder data") },
-  { key: "mint", question: "Can more be made?", ref: "A1", path: "data.attributes.mint_authority",
+  { key: "mint", question: "Can more be made?", ref: "role:info", path: "data.attributes.mint_authority",
     render: (v) => authority(v, "Mint") },
-  { key: "freeze", question: "Can wallets be frozen?", ref: "A1", path: "data.attributes.freeze_authority",
+  { key: "freeze", question: "Can wallets be frozen?", ref: "role:info", path: "data.attributes.freeze_authority",
     render: (v) => authority(v, "Freeze") },
   { key: "liquidity", question: "Is there enough liquidity?", ref: "D:liquidity_to_mcap_ratio",
     render: (v, x) => typeof v === "number"
@@ -60,7 +60,9 @@ export function sixAnswers(memo: Memo, ledger: Ledger, report: VerificationRepor
   const checks = new Map(report.claimChecks.map((c) => [c.id, c.status]));
   const peerClaim = findClaim(memo, "D:comparables_median_liquidity_to_mcap");
   const peer = peerClaim && typeof peerClaim.value === "number" ? peerClaim.value : (ledgerValue(ledger, "D:comparables_median_liquidity_to_mcap") as number | null);
-  return SPECS.map((s) => {
+  return SPECS.map((spec) => {
+    // "role:info" means the token info answer, whatever its id is in this run (A1 in some runs, A2 in others).
+    const s = spec.ref.startsWith("role:") ? { ...spec, ref: ledger.byRole(spec.ref.slice(5))?.id ?? "" } : spec;
     const claim = findClaim(memo, s.ref, s.path);
     const value = claim ? claim.value : ledgerValue(ledger, s.ref, s.path);
     const status: Answer["status"] = claim ? (checks.get(claim.id) ?? "unchecked") : value === null ? "missing" : "unchecked";
@@ -68,7 +70,7 @@ export function sixAnswers(memo: Memo, ledger: Ledger, report: VerificationRepor
       key: s.key,
       question: s.question,
       answer: s.render(value, { peer }),
-      source: s.ref.startsWith("D:") ? "Calculated in code" : "CoinGecko",
+      source: spec.ref.startsWith("D:") ? "Calculated in code" : "CoinGecko",
       claimId: claim?.id,
       status,
     };

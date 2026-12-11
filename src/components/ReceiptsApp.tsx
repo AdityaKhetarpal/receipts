@@ -281,7 +281,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
     <div>
       <form
         onSubmit={(e) => { e.preventDefault(); start(); }}
-        className={`flex flex-col sm:flex-row gap-1.5 p-1.5 sm:pl-4 rounded-2xl bg-white w-full max-w-[600px] ${fieldError ? "shadow-[inset_0_0_0_1.5px_var(--bad)]" : "shadow-[inset_0_0_0_1px_var(--line-2)]"}`}
+        className={`addr-bar w-full max-w-[600px] ${props.center ? "mx-auto" : ""} ${fieldError ? "is-error" : ""}`}
       >
         <label htmlFor="addr" className="sr-only">Token address</label>
         <input
@@ -293,10 +293,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           autoComplete="off"
           aria-invalid={!!fieldError}
           aria-describedby={fieldError ? "addr-err" : "addr-help"}
-          className="flex-1 min-h-12 px-3 sm:px-0 bg-transparent font-mono text-sm text-fg placeholder:text-muted outline-none disabled:opacity-60"
+          className="addr-input"
           disabled={busy}
         />
-        <button type="submit" disabled={busy} className="btn !rounded-xl">
+        <button type="submit" disabled={busy} className="addr-go">
           {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</>
             : free ? "Get the memo (free)" : kind === "watch" ? `Get memo + watch · ${price} USDC` : `Get the memo · ${price} USDC`}
         </button>

@@ -8,6 +8,7 @@ import ProofTable from "@/components/ProofTable";
 import { SAVED, sixAnswers } from "@/components/answers";
 import TokenLogo from "@/components/TokenLogo";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
+import HowTimeline from "@/components/HowTimeline";
 import { payConfig } from "@/lib/solana";
 import { Ledger } from "@/lib/ledger";
 import { verifyMemo } from "@/lib/verifier";
@@ -101,10 +102,10 @@ const CHECKS = [
 ];
 
 const HOW = [
-  { n: "01", t: "Fetch", i: "↓", b: `About ${PROOF.calls} calls to CoinGecko's onchain API per token. Every answer is saved with the time it was fetched.` },
-  { n: "02", t: "Calculate", i: "Σ", b: "Holder share, liquidity ratios, price change and comparisons with similar tokens are all worked out in code." },
-  { n: "03", t: "Write", i: "✎", b: "An AI writes the memo, but it can't type a number. Each figure points to a saved answer or a calculation." },
-  { n: "04", t: "Check", i: "✓", b: "Code compares every figure with its source. If any fails, the memo is rewritten up to 2 more times, or marked Not verified." },
+  { n: "01", t: "Fetch", b: `About ${PROOF.calls} calls to CoinGecko's onchain API per token. Every answer is saved with the time it was fetched.` },
+  { n: "02", t: "Calculate", b: "Holder share, liquidity ratios, price change and comparisons with similar tokens are all worked out in code." },
+  { n: "03", t: "Write", b: "An AI writes the memo, but it can't type a number. Each figure points to a saved answer or a calculation." },
+  { n: "04", t: "Check", b: "Code compares every figure with its source. If any fails, the memo is rewritten up to 2 more times, or marked Not verified." },
 ];
 
 const DATA = [
@@ -256,16 +257,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <Eyebrow>How it works</Eyebrow>
             <h2 className={`mt-2 ${H2}`}>Every number is checked before you see it</h2>
             <p className="mt-4 text-lg text-muted max-w-[620px]">The same four steps run on their own for every token.</p>
-            <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {HOW.map((h) => (
-                <li key={h.n} className="rounded-[20px] bg-bg p-6">
-                  <span className="grid place-items-center size-10 rounded-xl bg-acc-bg text-acc text-lg font-bold" aria-hidden>{h.i}</span>
-                  <p className="mt-5 font-mono text-xs text-muted">{h.n}</p>
-                  <h3 className="text-xl font-semibold">{h.t}</h3>
-                  <p className="mt-2 text-muted leading-relaxed">{h.b}</p>
-                </li>
-              ))}
-            </ol>
+            <HowTimeline steps={HOW} />
           </div>
         </section>
 

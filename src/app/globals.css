@@ -211,3 +211,74 @@ html.lenis, html.lenis body { height: auto; }
 .site-footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, #ff9a3d 30%, #e8361f 70%, transparent); opacity: .7; }
 .foot-link { display: inline-block; padding: 6px 0; color: rgba(255, 225, 207, .78); transition: color .2s ease; }
 .foot-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #ff5a1f; }
+
+/* How it works: an animated timeline. */
+.how-timeline { position: relative; }
+.how-track { position: absolute; left: 0; right: 0; top: 17px; height: 3px; border-radius: 3px; background: var(--line); }
+.how-progress { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ff9a3d, #e8361f); transform-origin: left center; box-shadow: 0 0 12px rgba(255, 90, 31, .55); }
+.how-step { position: relative; }
+.how-node {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 37px; height: 37px; border-radius: 99px;
+  font: 600 12px/1 ui-monospace, monospace; color: var(--muted); background: #fff; box-shadow: inset 0 0 0 2px var(--line-2);
+  transition: background .4s ease, color .4s ease, box-shadow .4s ease;
+}
+.how-step.is-on .how-node, .is-static .how-node { background: linear-gradient(135deg, #ff9a3d, #e8361f); color: #fff; box-shadow: 0 0 0 5px rgba(255, 90, 31, .16); }
+.how-body { margin-top: 20px; }
+.how-scene { display: block; width: 100%; max-width: 200px; height: auto; overflow: visible; }
+@media (max-width: 767px) {
+  .how-track { left: 17px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+  .how-progress { transform-origin: center top; background: linear-gradient(180deg, #ff9a3d, #e8361f); }
+  .how-step { display: grid; grid-template-columns: 37px minmax(0, 1fr); column-gap: 20px; }
+  .how-body { margin-top: 0; }
+  .how-scene { max-width: 170px; }
+}
+/* The looping pictures only move once their step is in view. */
+.how-step.is-on .how-packet { animation: how-drop 1.8s cubic-bezier(.5, 0, .7, .4) infinite both; }
+@keyframes how-drop { 0% { transform: translate(var(--x, 0), -10px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x, 0), 72px) scale(.6); opacity: 0; } }
+.how-packet:nth-child(1) { --x: 44px; } .how-packet:nth-child(2) { --x: 70px; } .how-packet:nth-child(3) { --x: 96px; }
+.how-step.is-on .how-bar { animation: how-grow 2.4s ease-in-out infinite alternate both; }
+@keyframes how-grow { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.how-trend { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how-step.is-on .how-trend { animation: how-draw 2.4s ease-in-out .4s infinite alternate both; }
+@keyframes how-draw { to { stroke-dashoffset: 0; } }
+.how-step.is-on .how-line { transform-box: fill-box; transform-origin: left center; animation: how-type 3.2s ease-out infinite both; }
+@keyframes how-type { 0% { transform: scaleX(0); } 30%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .2; } }
+.how-step.is-on .how-ref { transform-box: fill-box; transform-origin: center; animation: how-pulse 1.6s ease-in-out infinite; }
+@keyframes how-pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(255, 90, 31, .6)); } }
+.how-step.is-on .how-caret { animation: how-blink 1s steps(1) infinite; }
+@keyframes how-blink { 50% { opacity: 0; } }
+.how-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how-step.is-on .how-tick { animation: how-tickdraw 3s ease-out infinite both; }
+@keyframes how-tickdraw { 0% { stroke-dashoffset: 1; } 20%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: .3; } }
+.how-step.is-on .how-stamp { transform-box: fill-box; transform-origin: center; animation: how-stamp 3s ease-out infinite both; }
+@keyframes how-stamp { 0%, 45% { transform: scale(0); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 62%, 92% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+/* Reduced motion: the finished pictures, still. */
+.is-static .how-trend, .is-static .how-tick { stroke-dashoffset: 0; }
+.is-static .how-packet { transform: translate(var(--x, 0), 30px); }
+
+/* The address bar: one rounded shape, the button inside it, an ember glow on focus. */
+.addr-bar {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 22px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, .06), 0 18px 40px -18px rgba(26, 9, 5, .55);
+  transition: box-shadow .2s ease;
+}
+@media (min-width: 640px) { .addr-bar { flex-direction: row; align-items: center; border-radius: 999px; padding: 6px 6px 6px 8px; } }
+.addr-bar:focus-within { box-shadow: 0 0 0 3px rgba(255, 154, 61, .55), 0 18px 40px -18px rgba(26, 9, 5, .55); }
+.addr-bar.is-error { box-shadow: 0 0 0 2px var(--bad), 0 18px 40px -18px rgba(26, 9, 5, .55); }
+.addr-input {
+  flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent;
+  font: 500 14px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #141414;
+}
+.addr-input::placeholder { color: #8a7d74; font-family: var(--font-sans, inherit); font-size: 15px; }
+.addr-input:focus, .addr-input:focus-visible { outline: none; }
+.addr-input:disabled { opacity: .6; }
+.addr-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50px; padding: 0 22px; border-radius: 999px;
+  font-weight: 600; color: #fff; white-space: nowrap; cursor: pointer;
+  background: linear-gradient(135deg, #2a120c, #141414); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: transform .15s ease, background .2s ease;
+}
+.addr-go:hover { background: linear-gradient(135deg, #ff7a2f, #e8361f 55%, #c22a12); }
+.addr-go:active { transform: scale(.98); }
+.addr-go:disabled { opacity: .6; cursor: wait; }
+.addr-go:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }

@@ -90,12 +90,39 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       );
     });
 
-  const download = () => {
+  // The proof file: the full saved data, for the offline re-check.
+  const downloadProof = () => {
     const blob = new Blob([JSON.stringify({ ...bundle, memo }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `receipts-${symbol || "token"}-${bundle.createdAt.slice(0, 10)}.json`;
+    a.download = `proof-of-post-${symbol || "token"}-${bundle.createdAt.slice(0, 10)}.json`;
     a.click();
+  };
+
+  // The memo as a PDF with a Verified stamp: what most people want to keep or share.
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const { memoPdf } = await import("@/lib/memo-pdf");
+      const figures = order.map((id) => claimById.get(id)).filter((c): c is Claim => !!c).map((c) => {
+        const src = source(c, ledger);
+        return { n: num(c.id), label: c.text, value: formatValue(c.value, c.unit), source: src.kind === "CoinGecko" ? `CoinGecko: ${c.source.path.split(".").slice(-2).join(".").replace(/^attributes\./, "")}` : src.kind === "Missing" ? "Missing source" : "Calculated in code", ok: checks.get(c.id)?.status === "pass" };
+      });
+      const blob = await memoPdf({
+        name, symbol, address: bundle.address, createdAt: bundle.createdAt,
+        passed: report.passed, total: memo.claims.length, failed,
+        rating: rating.label, confidence: memo.verdict.confidence, reason: memo.verdict.confidence_reason,
+        answers: answers.map((a) => ({ question: a.question, answer: a.answer, source: a.source })),
+        figures, writer, payment: bundle.payment?.signature, url: window.location.href.split("#")[0],
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `proof-of-post-${symbol || "token"}-${bundle.createdAt.slice(0, 10)}.pdf`;
+      a.click();
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   const fake = () => {
@@ -123,7 +150,8 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
           {faked
             ? <button onClick={() => { setMemo(bundle.memo); setFaked(null); }} className="btn-ghost">Undo the fake</button>
             : <button onClick={fake} className="btn-ghost">Try to fake a number</button>}
-          <button onClick={download} className="btn-ghost">Download proof file</button>
+          <button onClick={downloadPdf} disabled={pdfBusy} className="btn">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download memo (PDF)"}</button>
+          <button onClick={downloadProof} className="btn-ghost" title="The full saved data, for the offline re-check">Proof file (JSON)</button>
         </div>
       </div>
 
