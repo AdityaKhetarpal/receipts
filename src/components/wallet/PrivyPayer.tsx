@@ -3,7 +3,7 @@
 // Privy set up for Solana devnet. Visitors pick any Solana wallet (extension, mobile or email),
 // and the pay buttons sign through it. Loaded only when NEXT_PUBLIC_PRIVY_APP_ID is set.
 
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import bs58 from "bs58";
 import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { toSolanaWalletConnectors, useSignAndSendTransaction, useWallets } from "@privy-io/react-auth/solana";
@@ -51,20 +51,21 @@ function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
   return null;
 }
 
+// Built once. A new config object on every render makes Privy start over, which changed the
+// wallet hooks, which re-rendered this component: an endless loop that crashed the page.
+const CONFIG: React.ComponentProps<typeof PrivyProvider>["config"] = {
+  appearance: { theme: "light", accentColor: "#e8361f", walletChainType: "solana-only", showWalletLoginFirst: true, landingHeader: "Pay from any Solana wallet" },
+  loginMethods: ["wallet", "email"],
+  embeddedWallets: { solana: { createOnLogin: "users-without-wallets" } },
+  externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
+  solana: { rpcs: { "solana:devnet": { rpc: createSolanaRpc(RPC), rpcSubscriptions: createSolanaRpcSubscriptions(WS), blockExplorerUrl: "https://explorer.solana.com/?cluster=devnet" } } },
+};
+
 /** Mounted beside the page (not around it), so every page still renders on the server. */
-export default function PrivyPayer({ onPayer }: { onPayer: (p: Payer) => void }) {
+export default memo(function PrivyPayer({ onPayer }: { onPayer: (p: Payer) => void }) {
   return (
-    <PrivyProvider
-      appId={PRIVY_APP_ID}
-      config={{
-        appearance: { theme: "light", accentColor: "#e8361f", walletChainType: "solana-only", showWalletLoginFirst: true, landingHeader: "Pay from any Solana wallet" },
-        loginMethods: ["wallet", "email"],
-        embeddedWallets: { solana: { createOnLogin: "users-without-wallets" } },
-        externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
-        solana: { rpcs: { "solana:devnet": { rpc: createSolanaRpc(RPC), rpcSubscriptions: createSolanaRpcSubscriptions(WS), blockExplorerUrl: "https://explorer.solana.com/?cluster=devnet" } } },
-      }}
-    >
+    <PrivyProvider appId={PRIVY_APP_ID} config={CONFIG}>
       <Bridge onPayer={onPayer} />
     </PrivyProvider>
   );
-}
+});

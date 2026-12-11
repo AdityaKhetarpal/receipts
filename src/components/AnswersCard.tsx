@@ -15,7 +15,7 @@ import TokenLogo from "./TokenLogo";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-export default function AnswersCard() {
+export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) {
   const [slug, setSlug] = useState<string>("bonk");
   const [bundles, setBundles] = useState<Record<string, ReceiptBundle>>({});
   const [faked, setFaked] = useState<{ memo: Memo; claimId: string; label: string } | null>(null);
@@ -49,7 +49,7 @@ export default function AnswersCard() {
     if (r.claimId) setFaked({ memo: r.memo, claimId: r.claimId, label: r.label ?? "one figure" });
   };
 
-  return (
+  const card = (
     <div className="card-soft p-5 sm:p-6">
       <div role="tablist" aria-label="Saved checks" className="grid grid-cols-4 gap-2 mb-4">
         {SAVED.map((s) => (
@@ -103,6 +103,22 @@ export default function AnswersCard() {
         <Link href={`/e/${slug}`} className="btn-ghost">Open the full memo →</Link>
       </div>
       <p className="mt-3 text-xs text-muted">Data by CoinGecko API · Checked again in your browser just now</p>
+    </div>
+  );
+  if (!frameHost) return card;
+  // A plain browser frame whose address follows the selected token.
+  return (
+    <div>
+      <div className="flex items-center gap-3 px-1 py-3">
+        <span className="flex gap-1.5" aria-hidden>
+          <span className="size-2.5 rounded-full bg-white/20" /><span className="size-2.5 rounded-full bg-white/20" /><span className="size-2.5 rounded-full bg-white/20" />
+        </span>
+        <Link href={`/e/${slug}`} className="mx-auto min-w-0 truncate rounded-full bg-white/[.07] px-4 py-1.5 font-mono text-xs text-band-muted hover:text-white">
+          {frameHost}/e/{slug}
+        </Link>
+        <span className="w-[42px]" aria-hidden />
+      </div>
+      {card}
     </div>
   );
 }

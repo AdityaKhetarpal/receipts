@@ -4,6 +4,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import AnswersCard from "@/components/AnswersCard";
+import FactCheck, { type FactRow } from "@/components/FactCheck";
+import AnswerTiles, { type Tile } from "@/components/AnswerTiles";
 import ProofTable from "@/components/ProofTable";
 import { SAVED, sixAnswers } from "@/components/answers";
 import TokenLogo from "@/components/TokenLogo";
@@ -25,8 +27,6 @@ const bonkLedger = new Ledger(bonk.ledger);
 const bonkReport = verifyMemo(bonk.memo, bonkLedger);
 const bonkAnswers = sixAnswers(bonk.memo, bonkLedger, bonkReport);
 const answer = (key: string) => bonkAnswers.find((a) => a.key === key)?.answer ?? "";
-/** The answer without its leading "Yes." or "No.", for the short side panels. */
-const plain = (key: string) => answer(key).replace(/^(yes|no)\.\s*/i, "").replace(/\.$/, "");
 const claimText = (text: string) => {
   const c = bonk.memo.claims.find((x) => x.text === text);
   return c ? c.value : null;
@@ -41,6 +41,46 @@ const bonkDay = new Date(bonk.createdAt).toLocaleDateString("en-GB", { day: "num
 const holders = claimText("Holder count");
 const liqPct = claimText("Liquidity to market cap");
 const top10 = claimText("Top-10 holder share");
+
+// Raw figures for the fact-check and the answer tiles, straight from the saved BONK data log.
+const derived = (name: string) => {
+  const e = bonkLedger.get(`D:${name}`);
+  return e && e.kind === "derived" && typeof e.value === "number" ? e.value : null;
+};
+const num = (v: unknown) => (typeof v === "number" ? v : null);
+const T10 = num(top10) ?? derived("top10_holder_share_pct");
+const LIQ = num(liqPct) ?? derived("liquidity_to_mcap_ratio");
+const PEER = derived("comparables_median_liquidity_to_mcap");
+const SPREAD = derived("largest_pool_liquidity_share_pct");
+const P7 = derived("price_change_7d_pct");
+const P30 = derived("price_change_30d_pct");
+const HOLDERS = num(holders);
+const pct = (v: number | null, d = 1) => (v === null ? "n/a" : `${v.toFixed(d)}%`);
+const signed = (v: number | null) => (v === null ? "n/a" : `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}%`);
+const isOff = (key: string) => /^no\b/i.test(answer(key));
+
+const FACTS: FactRow[] = [
+  { said: "about a million holders", real: HOLDERS === null ? "n/a" : `${HOLDERS.toLocaleString("en-US")} holders`, source: "CoinGecko",
+    verdict: HOLDERS !== null && Math.abs(HOLDERS - 1e6) / 1e6 <= 0.2 ? "Close" : "Wrong" },
+  { said: "healthy liquidity", real: LIQ === null ? "n/a" : `${pct(LIQ * 100)} of market cap${PEER !== null ? `, similar tokens ${pct(PEER * 100)}` : ""}`, source: "Calculated in code",
+    verdict: LIQ !== null && PEER !== null && LIQ < PEER ? "Wrong" : "Checked" },
+  { said: "roughly 40%", real: T10 === null ? "n/a" : `${pct(T10)} in the 10 largest wallets`, source: "Calculated in code",
+    verdict: T10 !== null && Math.abs(T10 - 40) <= 5 ? "Close" : "Wrong" },
+];
+
+const liqMax = Math.max(LIQ ?? 0, PEER ?? 0) * 1.15 || 1;
+const TILES: Tile[] = [
+  { q: "Who holds it?", big: pct(T10), caption: "held by the 10 largest wallets", source: "Calculated in code",
+    bars: T10 === null ? undefined : [{ label: "10 largest wallets", pct: T10, value: pct(T10), hi: true }, { label: "Everyone else", pct: 100 - T10, value: pct(100 - T10) }] },
+  { q: "Can more be made?", big: isOff("mint") ? "No" : "Yes", tone: isOff("mint") ? "ok" : "bad", caption: isOff("mint") ? "No new tokens can be minted." : "New tokens can still be minted.", source: "CoinGecko", off: isOff("mint") },
+  { q: "Can wallets be frozen?", big: isOff("freeze") ? "No" : "Yes", tone: isOff("freeze") ? "ok" : "bad", caption: isOff("freeze") ? "No wallet can be frozen." : "Wallets can still be frozen.", source: "CoinGecko", off: isOff("freeze") },
+  { q: "Is there enough liquidity?", big: LIQ === null ? "n/a" : pct(LIQ * 100), tone: LIQ !== null && PEER !== null && LIQ < PEER ? "bad" : undefined, caption: "of market cap sits in pools", source: "Calculated in code",
+    bars: LIQ === null ? undefined : [{ label: "BONK", pct: (LIQ / liqMax) * 100, value: pct(LIQ * 100), hi: true }, ...(PEER === null ? [] : [{ label: "Similar tokens", pct: (PEER / liqMax) * 100, value: pct(PEER * 100) }])] },
+  { q: "How spread out is it?", big: pct(SPREAD), caption: "of liquidity is in the largest pool", source: "Calculated in code",
+    bars: SPREAD === null ? undefined : [{ label: "Largest pool", pct: SPREAD, value: pct(SPREAD), hi: true }, { label: "All other pools", pct: 100 - SPREAD, value: pct(100 - SPREAD) }] },
+  { q: "Where is the price heading?", big: signed(P30), tone: P30 !== null && P30 < 0 ? "bad" : P30 !== null ? "ok" : undefined, caption: "price change over 30 days", source: "Calculated in code",
+    pills: [{ label: "7 days", value: signed(P7), bad: (P7 ?? 0) < 0 }, { label: "30 days", value: signed(P30), bad: (P30 ?? 0) < 0 }] },
+];
 
 // ?token=<mint> pre-fills the address (used by the "open in Phantom" link on phones).
 async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
@@ -95,14 +135,6 @@ async function Prices() {
 
 const SHORT_NAME: Record<string, string> = { btc: "Bitcoin (cbBTC)", eth: "Ether (Wormhole)", sol: "Solana (wSOL)", tsla: "Tesla xStock", nvda: "NVIDIA xStock" };
 
-const CHECKS = [
-  { q: "Who holds it?", body: "Top-10 wallet share and holder growth." },
-  { q: "Can more be made?", body: "Is the mint authority still set?" },
-  { q: "Can wallets be frozen?", body: "Is the freeze authority still set?" },
-  { q: "Is there enough liquidity?", body: "Liquidity vs market cap, against similar tokens." },
-  { q: "How spread out is it?", body: "Share of liquidity in the largest pool." },
-  { q: "Where is the price heading?", body: "Price change over 7 and 30 days." },
-];
 
 const HOW = [
   { n: "01", t: "Fetch", b: `About ${PROOF.calls} CoinGecko calls, each saved with its time.` },
@@ -168,31 +200,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </div>
           </div>
 
-          {/* The dashboard: a real saved check you can switch, open and try to break */}
-          <div className="mt-14 mx-auto max-w-[1080px] rounded-t-[22px] bg-night p-3 sm:p-4 grid lg:grid-cols-[180px_minmax(0,1fr)_230px] gap-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)]">
-            <nav aria-label="Saved memo" className="hidden lg:grid gap-1 content-start text-sm">
-              <Link href="/e/bonk" className="rounded-lg bg-[#2a120c] px-3 py-2 text-white">Memo</Link>
-              <Link href="/e/bonk#sources" className="rounded-lg px-3 py-2 text-band-muted hover:text-white">Sources</Link>
-              <Link href="/#break" className="rounded-lg px-3 py-2 text-band-muted hover:text-white">Checks · {PROOF.passed}/{PROOF.total}</Link>
-              <Link href="/e/bonk" className="rounded-lg px-3 py-2 text-band-muted hover:text-white">Proof file</Link>
-            </nav>
-            <div className="[&_.card-soft]:!bg-white">
-              <AnswersCard />
-            </div>
-            <ul className="hidden lg:grid gap-2.5 content-start text-sm" aria-label="From the saved BONK check">
-              <li className="rounded-2xl bg-[#2a120c] p-4">
-                <p className="font-semibold text-white">Liquidity</p>
-                <p className="text-band-muted">{answer("liquidity")}</p>
-              </li>
-              <li className="rounded-2xl bg-[#2a120c] p-4">
-                <p className="font-semibold text-white">Mint and freeze</p>
-                <p className="text-band-muted">{plain("mint")}. {plain("freeze")}.</p>
-              </li>
-              <li className="rounded-2xl bg-[#2a120c] p-4">
-                <p className="font-semibold text-white">Paid on Solana</p>
-                <p className="text-band-muted">Wallet, QR code or Blink. Devnet for now.</p>
-              </li>
-            </ul>
+          {/* The live demo: a real saved check in a browser frame. Switch tokens, open it, try to break it. */}
+          <div className="mt-14 mx-auto max-w-[820px] rounded-t-[22px] bg-night px-3 pb-3 sm:px-4 sm:pb-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)] [&_.card-soft]:!bg-white">
+            <AnswersCard frameHost={new URL(SITE_URL).host} />
           </div>
         </section>
 
@@ -213,37 +223,20 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <h2 className={`mt-2 ${H2}`}>AI sounds sure. Its numbers often aren&apos;t.</h2>
             <p className="mt-4 text-lg text-muted leading-relaxed max-w-[480px]">Here, no number reaches the page until code matches it to its CoinGecko source.</p>
           </div>
-          <div className="grid gap-3">
-            <div className="card p-5">
-              <p className="text-xs font-semibold text-muted">A chatbot</p>
-              <p className="mt-2 text-lg leading-snug">&ldquo;BONK has about a million holders and healthy liquidity. The top wallets hold roughly 40%.&rdquo;</p>
-              <p className="mt-2 text-sm text-acc font-medium">No sources.</p>
-            </div>
-            <div className="card p-5">
-              <p className="text-xs font-semibold text-muted">Proof of Post</p>
-              <table className="mt-2 w-full text-sm">
-                <caption className="sr-only">Three figures from the saved BONK memo and their sources</caption>
-                <tbody>
-                  <tr className="border-t border-line"><th scope="row" className="py-2.5 text-left font-medium">Holders</th><td className="font-mono font-semibold">{typeof holders === "number" ? holders.toLocaleString("en-US") : "n/a"}</td><td className="text-right text-muted text-xs">CoinGecko · holders.count</td></tr>
-                  <tr className="border-t border-line"><th scope="row" className="py-2.5 text-left font-medium">Liquidity vs market cap</th><td className="font-mono font-semibold">{typeof liqPct === "number" ? `${(liqPct * 100).toFixed(1)}%` : "n/a"}</td><td className="text-right text-muted text-xs">calculated in code</td></tr>
-                  <tr className="border-t border-line"><th scope="row" className="py-2.5 text-left font-medium">10 largest wallets</th><td className="font-mono font-semibold">{typeof top10 === "number" ? `${top10.toFixed(1)}%` : "n/a"}</td><td className="text-right text-muted text-xs">calculated in code</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <FactCheck rows={FACTS} />
         </section>
 
-        {/* What you get */}
-        <section id="what" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
-          <Eyebrow>What you get</Eyebrow>
-          <h2 className={`mt-2 ${H2} max-w-[760px]`}>Six answers. One page.</h2>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {CHECKS.map((c) => (
-              <div key={c.q} className="card p-6">
-                <h3 className="text-xl font-semibold tracking-tight">{c.q}</h3>
-                <p className="mt-1.5 text-muted">{c.body}</p>
+        {/* What you get: the six answers as data, from the saved BONK check */}
+        <section id="what" className="bg-night text-white py-20 sm:py-24">
+          <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-acc-2">What you get</p>
+                <h2 className={`mt-2 ${H2} !text-white`}>Six answers. One page.</h2>
               </div>
-            ))}
+              <Link href="/e/bonk" className="text-sm text-band-muted hover:text-white">Shown: the saved BONK check →</Link>
+            </div>
+            <AnswerTiles tiles={TILES} />
           </div>
         </section>
 
