@@ -8,12 +8,8 @@ import RadarRun from "./RadarRun";
 import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
 import type { ReceiptBundle } from "@/lib/run";
+import { EXAMPLES } from "@/lib/examples";
 
-const EXAMPLES = [
-  { label: "BONK", address: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
-  { label: "WIF", address: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" },
-  { label: "POPCAT", address: "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr" },
-];
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 type Step = { message: string; kind: "step" | "ok" | "bad" };
@@ -330,7 +326,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       <div className={`mt-4 flex flex-wrap items-center gap-2 text-sm text-muted ${props.center ? "justify-center" : ""}`}>
         <span>Try one:</span>
         {EXAMPLES.map((ex) => (
-          <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address}
+          <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
             onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip">
             {ex.label}
           </button>

@@ -1,0 +1,91 @@
+# Saves receipts for example tokens that don't have one yet, then pushes them to main
+# (Vercel redeploys the live site from main).
+# Needs a repository secret COINGECKO_API_KEY. For a free Demo key, also add a
+# repository variable COINGECKO_API_PLAN=demo (default is pro, for Analyst/Pro keys).
+# Run it from the Actions tab (Save example receipts > Run workflow). It also runs
+# when src/lib/examples.json changes on main, e.g. after adding a new example token.
+name: Save example receipts
+
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "Example slugs to (re)run, space-separated. Leave empty for every example without a saved receipt."
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: [src/lib/examples.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: save-examples
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      COINGECKO_API_PLAN: ${{ vars.COINGECKO_API_PLAN || 'pro' }}
+      MEMO_WRITER: template
+    steps:
+      - name: Check for the CoinGecko key
+        id: key
+        run: |
+          if [ -z "$COINGECKO_API_KEY" ]; then
+            echo "::warning::Add a repository secret COINGECKO_API_KEY, then run this workflow again."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.key.outputs.ok == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the agent for each example
+        if: steps.key.outputs.ok == 'true'
+        id: run
+        env:
+          SLUGS: ${{ github.event.inputs.slugs }}
+        run: |
+          set +e
+          # shellcheck disable=SC2086
+          npx tsx scripts/save-examples.mts $SLUGS
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Check the saved receipts
+        if: steps.key.outputs.ok == 'true'
+        run: npm test
+
+      - name: Commit and push
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          if git diff --quiet -- public/examples src/lib/examples.json && [ -z "$(git ls-files --others --exclude-standard public/examples)" ]; then
+            echo "No new receipts to commit."
+          else
+            git config user.name "Aditya Khetarpal"
+            git config user.email "80028073+AdityaKhetarpal@users.noreply.github.com"
+            git add public/examples src/lib/examples.json
+            git commit -m "Save example receipts"
+            git push
+          fi
+
+      - name: Report examples that weren't saved
+        if: steps.key.outputs.ok == 'true' && steps.run.outputs.status != '0'
+        run: |
+          echo "::error::Some examples were not saved. See the 'Run the agent for each example' step."
+          exit 1

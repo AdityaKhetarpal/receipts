@@ -275,7 +275,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
           <Eyebrow>No wallet needed</Eyebrow>
           <h2 className={`mt-2 ${H2}`}>See a finished memo</h2>
-          <p className="mt-4 text-lg text-muted max-w-[640px]">Real checks saved on {bonkDay}, checked again in your browser when you open them.</p>
+          <p className="mt-4 text-lg text-muted max-w-[640px]">Real saved checks, checked again in your browser when you open them.</p>
           <div className="mt-8 grid sm:grid-cols-3 gap-4">
             {SAVED.map((s) => (
               <Link key={s.slug} href={`/e/${s.slug}`} className="card p-6 hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">

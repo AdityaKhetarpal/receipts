@@ -1,7 +1,7 @@
 "use client";
 
 // The hero card: six plain answers from a real saved check, re-checked in your browser.
-// Tabs switch between the saved BONK, WIF and POPCAT checks. "Try to fake a number" raises one
+// Tabs switch between the saved example checks. "Try to fake a number" raises one
 // figure by 25% right here, and the same check that guards every paid memo catches it.
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,7 +50,7 @@ export default function AnswersCard() {
 
   return (
     <div className="card-soft p-5 sm:p-6">
-      <div role="tablist" aria-label="Saved checks" className="flex gap-2 mb-4">
+      <div role="tablist" aria-label="Saved checks" className="flex flex-wrap gap-2 mb-4">
         {SAVED.map((s) => (
           <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip">
             {s.label}

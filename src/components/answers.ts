@@ -6,14 +6,11 @@
 import { Ledger, resolvePath } from "@/lib/ledger";
 import type { Claim, Memo } from "@/lib/memo-schema";
 import type { VerificationReport } from "@/lib/verifier";
+import { SAVED_EXAMPLES } from "@/lib/examples";
 import { formatValue } from "@/lib/format";
 
 /** The saved checks that ship with the site, in public/examples. */
-export const SAVED = [
-  { slug: "bonk", label: "BONK", name: "Bonk" },
-  { slug: "wif", label: "WIF", name: "dogwifhat" },
-  { slug: "popcat", label: "POPCAT", name: "Popcat" },
-] as const;
+export const SAVED = SAVED_EXAMPLES.map((e) => ({ slug: e.slug, label: e.label, name: e.name }));
 
 export type Answer = {
   key: string;

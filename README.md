@@ -79,7 +79,10 @@ npm run check:claim -- "<post text>" [x.com link | ISO time] [mint]   # check a 
 npm run eval:claims                                        # run the hand-labelled claim test set
 npx tsx --env-file=.env scripts/run-cli.mts <mint>         # run the agent in the terminal, save receipt-<mint>.json
 npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt offline
+npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
+
+Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It saves the new receipts and pushes them to main.
 
 ## How CoinGecko API is used
 
