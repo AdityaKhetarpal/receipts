@@ -54,7 +54,7 @@ function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
 // Built once. A new config object on every render makes Privy start over, which changed the
 // wallet hooks, which re-rendered this component: an endless loop that crashed the page.
 const CONFIG: React.ComponentProps<typeof PrivyProvider>["config"] = {
-  appearance: { theme: "light", accentColor: "#e8361f", walletChainType: "solana-only", showWalletLoginFirst: true, landingHeader: "Pay from any Solana wallet" },
+  appearance: { theme: "light", accentColor: "#e8361f", walletChainType: "solana-only", walletList: ["detected_solana_wallets", "phantom", "solflare", "backpack", "jupiter", "wallet_connect"], showWalletLoginFirst: true, landingHeader: "Pay from any Solana wallet" },
   loginMethods: ["wallet", "email"],
   embeddedWallets: { solana: { createOnLogin: "users-without-wallets" } },
   externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
