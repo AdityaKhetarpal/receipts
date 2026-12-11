@@ -82,7 +82,7 @@ npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt
 npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
 
-Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It saves the new receipts and pushes them to main.
+Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It commits the new receipts to a review branch (the branch you ran it from, or `example-receipts` when run from main), so you can check them in the Vercel preview before merging.
 
 ## How CoinGecko API is used
 
