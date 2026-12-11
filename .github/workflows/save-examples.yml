@@ -1,5 +1,7 @@
-# Saves receipts for example tokens that don't have one yet, then pushes them to main
-# (Vercel redeploys the live site from main).
+# Saves receipts for example tokens that don't have one yet and commits them for review,
+# never straight to main. Run from a pull request's branch (Run workflow > "Use workflow
+# from"), the receipts land on that branch and show up in its Vercel preview. Run from main,
+# they land on the branch example-receipts, ready for a pull request.
 # Needs a repository secret COINGECKO_API_KEY. For a free Demo key, also add a
 # repository variable COINGECKO_API_PLAN=demo (default is pro, for Analyst/Pro keys).
 # Run it from the Actions tab (Save example receipts > Run workflow). It also runs
@@ -81,7 +83,9 @@ jobs:
             git config user.email "80028073+AdityaKhetarpal@users.noreply.github.com"
             git add public/examples src/lib/examples.json
             git commit -m "Save example receipts"
-            git push
+            if [ "$GITHUB_REF_NAME" = "main" ]; then target=example-receipts; else target="$GITHUB_REF_NAME"; fi
+            git push origin "HEAD:refs/heads/$target"
+            echo "::notice::Receipts pushed to branch $target. Open its Vercel preview to check them before merging."
           fi
 
       - name: Report examples that weren't saved
