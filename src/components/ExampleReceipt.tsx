@@ -3,8 +3,10 @@
 // Shows a saved memo from /public/examples. These are real past runs
 // (real CoinGecko responses, real timestamps), re-verified live in the browser.
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import MemoView from "./MemoView";
 import type { ReceiptBundle } from "@/lib/run";
+import { exampleBySlug } from "@/lib/examples";
 
 export default function ExampleReceipt({ name }: { name: string }) {
   const [bundle, setBundle] = useState<ReceiptBundle | null>(null);
@@ -15,7 +17,17 @@ export default function ExampleReceipt({ name }: { name: string }) {
       .then(setBundle)
       .catch((e) => setError(e.message));
   }, [name]);
-  if (error) return <p className="rounded-xl bg-bad-bg text-bad px-4 py-3">{error}</p>;
+  if (error) {
+    // An example token with no saved memo yet: offer a live run instead of a dead end.
+    const ex = exampleBySlug(name);
+    if (ex) return (
+      <div className="card p-5 sm:p-6">
+        <p className="text-muted">No saved memo for {ex.name} ({ex.symbol}) yet.</p>
+        <Link href={`/?token=${ex.address}`} className="btn mt-4">Run it live</Link>
+      </div>
+    );
+    return <p className="rounded-xl bg-bad-bg text-bad px-4 py-3">{error}</p>;
+  }
   if (!bundle) return <div className="card-soft h-40 animate-pulse" />;
   return (
     <>

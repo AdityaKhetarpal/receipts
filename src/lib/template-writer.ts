@@ -86,7 +86,12 @@ export function templateMemo(ledger: Ledger): Memo {
     `Against ${n} same-category Solana tokens,`,
     pLr ? `its liquidity-to-cap ratio sits at the ${pLr} mark${med ? ` (peer median ${med})` : ""},` : "liquidity could not be ranked,",
     pVol ? `and its daily volume at the ${pVol} mark.` : "and volume could not be ranked.",
-  ] : ["CoinGecko lists too few same-category Solana tokens with real liquidity to compare against."]);
+  ] : [(() => {
+    const cats = resolvePath(ledger.byRole("info")?.response, "data.attributes.gt_category_ids");
+    return Array.isArray(cats) && cats.length === 0
+      ? "CoinGecko gives this token no category, so there is no fair peer group to compare it with."
+      : "CoinGecko lists too few same-category Solana tokens with real liquidity to compare against.";
+  })()]);
 
   // Risks and verdict: plain rules over the same figures.
   const flags: string[] = [];

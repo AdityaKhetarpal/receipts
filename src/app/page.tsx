@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import AnswersCard from "@/components/AnswersCard";
 import ProofTable from "@/components/ProofTable";
-import { SAVED, sixAnswers } from "@/components/answers";
+import { sixAnswers } from "@/components/answers";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
 import { Ledger } from "@/lib/ledger";
@@ -12,6 +12,7 @@ import { verifyMemo } from "@/lib/verifier";
 import { SECTION_KEYS, SECTION_TITLES } from "@/lib/memo-schema";
 import type { ReceiptBundle } from "@/lib/run";
 import bonkJson from "../../public/examples/bonk.json";
+import { SAVED_EXAMPLES } from "@/lib/examples";
 
 // Every figure on this page comes from the saved BONK check (public/examples/bonk.json),
 // computed at build time with the same code that checks paid memos.
@@ -253,7 +254,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <h2 className={`mt-2 ${H2}`}>See a finished memo</h2>
           <p className="mt-4 text-lg text-muted max-w-[640px]">Real checks saved on {bonkDay}, checked again in your browser when you open them.</p>
           <div className="mt-8 grid sm:grid-cols-3 gap-4">
-            {SAVED.map((s) => (
+            {SAVED_EXAMPLES.map((s) => (
               <Link key={s.slug} href={`/e/${s.slug}`} className="card p-6 hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
                 <p className="font-mono text-sm text-muted">{s.label}</p>
                 <p className="mt-1 text-xl font-semibold">{s.name}</p>
