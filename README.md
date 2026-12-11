@@ -45,6 +45,7 @@ Other commands:
 npm test                                                   # verifier unit tests
 npx tsx --env-file=.env scripts/run-cli.mts <mint>         # run the agent in the terminal, save receipt-<mint>.json
 npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt offline
+npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
 
 ## How CoinGecko API is used

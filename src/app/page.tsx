@@ -6,6 +6,7 @@ import HeroPreview from "@/components/HeroPreview";
 import NetBackground from "@/components/NetBackground";
 import { Nav, Footer } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
+import { SAVED_EXAMPLES } from "@/lib/examples";
 
 // ?token=<mint> pre-fills the address (used by the "open in Phantom app" link on phones).
 async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
@@ -29,11 +30,6 @@ const HOW = [
   { n: "04", title: "A verifier signs off", body: "Code re-checks every claim against the ledger. Anything that doesn't match is rewritten, or the memo is labelled NOT VERIFIED." },
 ];
 
-const EXAMPLES = [
-  { slug: "bonk", name: "Bonk", symbol: "BONK" },
-  { slug: "wif", name: "dogwifhat", symbol: "WIF" },
-  { slug: "popcat", name: "Popcat", symbol: "POPCAT" },
-];
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -82,7 +78,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <p className="text-xs uppercase tracking-[0.25em] text-brand">No wallet handy?</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">Open a saved receipt</h2>
           <div className="mt-8 grid sm:grid-cols-3 gap-4">
-            {EXAMPLES.map((e) => (
+            {SAVED_EXAMPLES.map((e) => (
               <Link key={e.slug} href={`/e/${e.slug}`} className="group panel p-5 hover:border-brand/60 transition-colors">
                 <p className="font-mono text-xs text-muted">{e.symbol}</p>
                 <p className="mt-1 text-lg font-semibold">{e.name}</p>
