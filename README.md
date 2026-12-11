@@ -67,7 +67,7 @@ cp .env.example .env      # then add your COINGECKO_API_KEY (and set COINGECKO_A
 npm run dev               # open http://localhost:3000
 ```
 
-With only a CoinGecko key, the app runs end to end using the **template writer**: deterministic rules write the memo, and it goes through the same verifier. Optionally, set `MEMO_WRITER=gemini` with a `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey), or `MEMO_WRITER=claude` with an `ANTHROPIC_API_KEY`, to have an LLM write the prose.
+With only a CoinGecko key, the app runs end to end using the **template writer**: deterministic rules write the memo, and it goes through the same verifier. Optionally, set `MEMO_WRITER=gemini` with a `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey), or `MEMO_WRITER=claude` with an `ANTHROPIC_API_KEY`, to have an LLM write the prose. If the chosen model errors (busy, rate-limited, broken JSON), the next writer takes over: Groq's free tier (`GROQ_API_KEY` from [console.groq.com](https://console.groq.com/keys), model `openai/gpt-oss-120b`), then the template. The memo records which writer produced it, and every writer goes through the same verifier.
 
 `PAYMENT_MODE=off` (the default in `.env.example`) skips payment for local judging. Set `PAYMENT_MODE=devnet` and `RECEIPTS_RECIPIENT=<your devnet wallet>` to require a devnet USDC payment per memo.
 
@@ -79,6 +79,7 @@ npm run check:claim -- "<post text>" [x.com link | ISO time] [mint]   # check a 
 npm run eval:claims                                        # run the hand-labelled claim test set
 npx tsx --env-file=.env scripts/run-cli.mts <mint>         # run the agent in the terminal, save receipt-<mint>.json
 npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt offline
+npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
 
 ## How CoinGecko API is used

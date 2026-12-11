@@ -1,18 +1,18 @@
 import { notFound } from "next/navigation";
 import ExampleReceipt from "@/components/ExampleReceipt";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
-import { SAVED } from "@/components/answers";
+import { EXAMPLES } from "@/lib/examples";
 
-// Saved checks that ship with the site (public/examples). Anything else is a 404.
+// Example tokens (src/lib/examples.json): a saved memo, or a "run it live" link if none is saved yet. Anything else is a 404.
 export function generateStaticParams() {
-  return SAVED.map((s) => ({ name: s.slug }));
+  return EXAMPLES.map((s) => ({ name: s.slug }));
 }
 
 export default async function ExamplePage({ params }: PageProps<"/e/[name]">) {
   const { name } = await params;
-  const saved = SAVED.find((s) => s.slug === name);
+  const saved = EXAMPLES.find((s) => s.slug === name);
   if (!saved) notFound();
-  const title = `${saved.name} (${saved.label})`;
+  const title = `${saved.name} (${saved.symbol})`;
   return (
     <>
       <Nav />
