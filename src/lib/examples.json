@@ -45,8 +45,9 @@
     "symbol": "PUMP",
     "name": "Pump.fun",
     "address": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
-    "saved": false,
-    "group": "hero"
+    "saved": true,
+    "group": "hero",
+    "logo": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376"
   },
   {
     "slug": "btc",
