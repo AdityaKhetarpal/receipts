@@ -54,7 +54,7 @@ export default function NavBar() {
   const close = () => setOpen(false);
 
   return (
-    <header className={`hdr ${scrolled || open ? "is-scrolled" : ""}`}>
+    <header className={`hdr ${open ? "is-open" : scrolled ? "is-scrolled" : ""}`}>
       <div className="mx-auto max-w-[1180px] h-16 px-5 sm:px-8 flex items-center gap-8">
         <Link href="/" onClick={close} className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] text-fg">
           <BrandMark /> Proof of Post

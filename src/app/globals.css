@@ -229,6 +229,8 @@ html.lenis, html.lenis body { height: auto; }
 /* Header: quiet and solid. Transparent at the top, a hairline and blur once you scroll. */
 .hdr { position: sticky; top: 0; z-index: 50; background: transparent; transition: background .2s ease, box-shadow .2s ease; }
 .hdr.is-scrolled { background: rgba(245, 241, 236, .82); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); box-shadow: 0 1px 0 var(--line); }
+/* Open menu: a solid bar with no blur, because a blurred header would trap the fixed menu panel inside its own 64px. */
+.hdr.is-open { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 .hdr-link { font-size: 14px; font-weight: 500; color: var(--muted); transition: color .15s ease; }
 .hdr-link:hover { color: var(--fg); }
 .hdr-icon { place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--muted); transition: background .15s ease, color .15s ease; }
