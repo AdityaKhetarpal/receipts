@@ -49,14 +49,13 @@ export default function FactCheck({ rows }: { rows: FactRow[] }) {
         </p>
         <ol className="mt-3 grid gap-2">
           {rows.map((r) => (
-            <li key={r.said} className="fc-row grid grid-cols-[64px_minmax(0,1fr)] sm:grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-xl bg-white px-3.5 py-3 shadow-[0_0_0_1px_var(--line)]">
+            <li key={r.said} className="fc-row grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_0_0_1px_var(--line)]">
               <span className={`tag justify-center ${r.verdict === "Wrong" ? "tag-bad" : r.verdict === "Close" ? "tag-warn" : "tag-ok"}`}>{r.verdict}</span>
-              <p className="min-w-0 text-sm">
-                <span className="relative text-muted whitespace-nowrap">{r.said}<span className="fc-strike absolute left-0 right-0 top-1/2 h-px bg-current origin-left" aria-hidden /></span>
-                <span className="mx-1.5 text-muted" aria-hidden>→</span>
-                <span className="font-semibold">{r.real}</span>
-              </p>
-              <span className="col-start-2 sm:col-start-auto text-xs text-muted sm:text-right">{r.source}</span>
+              <div className="min-w-0">
+                <p className="text-xs text-muted"><span className="relative">{r.said}<span className="fc-strike absolute left-0 right-0 top-1/2 h-px bg-current origin-left" aria-hidden /></span></p>
+                <p className="text-sm font-semibold">{r.real}</p>
+              </div>
+              <span className="hidden sm:block text-xs text-muted text-right">{r.source}</span>
             </li>
           ))}
         </ol>

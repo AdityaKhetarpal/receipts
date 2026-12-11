@@ -254,3 +254,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Anchored sections clear the sticky header. */
 section[id] { scroll-margin-top: 88px; }
+
+/* Fact-check highlighter: an ember marker under the chatbot's vague phrases. */
+.fc-mark { color: inherit; background: linear-gradient(transparent 56%, rgba(255, 90, 31, .26) 56%) no-repeat; background-size: 100% 100%; padding: 0 .06em; border-radius: 2px; }
