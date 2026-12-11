@@ -7,7 +7,7 @@ import AnswersCard from "@/components/AnswersCard";
 import FactCheck, { type FactRow } from "@/components/FactCheck";
 import AnswerTiles, { type Tile } from "@/components/AnswerTiles";
 import ProofTable from "@/components/ProofTable";
-import { SAVED, sixAnswers } from "@/components/answers";
+import { SHOWCASE_SAVED, sixAnswers } from "@/components/answers";
 import TokenLogo from "@/components/TokenLogo";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import HowTimeline from "@/components/HowTimeline";
@@ -258,9 +258,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
           <Eyebrow>Examples</Eyebrow>
           <h2 className={`mt-2 ${H2}`}>See a finished memo</h2>
-          <p className="mt-4 text-lg text-muted">Eight real checks. Free, no wallet.</p>
+          <p className="mt-4 text-lg text-muted">Bitcoin, ether and two stocks, all on Solana. Free, no wallet.</p>
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {SAVED.map((s) => (
+            {SHOWCASE_SAVED.map((s) => (
               <Link key={s.slug} href={`/e/${s.slug}`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
                 <div className="flex items-center gap-3 min-w-0">
                   <TokenLogo src={s.logo} symbol={s.label} size={40} className="shrink-0" />

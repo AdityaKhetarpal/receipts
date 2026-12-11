@@ -10,7 +10,10 @@ import { SAVED_EXAMPLES } from "@/lib/examples";
 import { formatValue } from "@/lib/format";
 
 /** The saved checks that ship with the site, in public/examples. */
-export const SAVED = SAVED_EXAMPLES.map((e) => ({ slug: e.slug, label: e.label, name: e.name, logo: e.logo }));
+export const SAVED = SAVED_EXAMPLES.map((e) => ({ slug: e.slug, label: e.label, name: e.name, logo: e.logo, group: e.group }));
+/** Saved checks shown as tabs in the first section, and as cards under "See a finished memo". */
+export const HERO_SAVED = SAVED.filter((s) => s.group === "hero");
+export const SHOWCASE_SAVED = SAVED.filter((s) => s.group === "showcase");
 
 export type Answer = {
   key: string;

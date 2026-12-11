@@ -9,7 +9,7 @@ import TokenLogo from "./TokenLogo";
 import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
 import type { ReceiptBundle } from "@/lib/run";
-import { EXAMPLES } from "@/lib/examples";
+import { EXAMPLES, HERO_EXAMPLES } from "@/lib/examples";
 import { fromBase64, usePayer } from "./wallet/payer";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -317,10 +317,10 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
       <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Try one</p>
-      <div className={`mt-2 grid grid-cols-4 gap-2 max-w-[520px] ${props.center ? "mx-auto" : ""}`}>
-        {EXAMPLES.map((ex) => (
+      <div className={`mt-2 flex flex-wrap gap-2 max-w-[560px] ${props.center ? "mx-auto justify-center" : ""}`}>
+        {HERO_EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
-            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip justify-center">
+            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip justify-center flex-1 min-w-[92px]">
             <TokenLogo src={ex.logo} symbol={ex.label} size={20} />
             {ex.label}
           </button>

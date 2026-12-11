@@ -10,7 +10,7 @@ import { Ledger } from "@/lib/ledger";
 import { verifyMemo } from "@/lib/verifier";
 import type { Memo } from "@/lib/memo-schema";
 import type { ReceiptBundle } from "@/lib/run";
-import { RATING, SAVED, fakeOne, sixAnswers } from "./answers";
+import { HERO_SAVED, RATING, SAVED, fakeOne, sixAnswers } from "./answers";
 import TokenLogo from "./TokenLogo";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -51,9 +51,9 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
 
   const card = (
     <div className="card-soft p-5 sm:p-6">
-      <div role="tablist" aria-label="Saved checks" className="grid grid-cols-4 gap-2 mb-4">
-        {SAVED.map((s) => (
-          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip justify-center">
+      <div role="tablist" aria-label="Saved checks" className="flex flex-wrap gap-2 mb-4">
+        {HERO_SAVED.map((s) => (
+          <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip justify-center flex-1 min-w-[92px]">
             <TokenLogo src={s.logo} symbol={s.label} size={20} />
             {s.label}
           </button>
