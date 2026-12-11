@@ -11,6 +11,7 @@ import { verifyMemo } from "@/lib/verifier";
 import type { Memo } from "@/lib/memo-schema";
 import type { ReceiptBundle } from "@/lib/run";
 import { RATING, SAVED, fakeOne, sixAnswers } from "./answers";
+import TokenLogo from "./TokenLogo";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -53,6 +54,7 @@ export default function AnswersCard() {
       <div role="tablist" aria-label="Saved checks" className="flex flex-wrap gap-2 mb-4">
         {SAVED.map((s) => (
           <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip">
+            <TokenLogo src={s.logo} symbol={s.label} size={20} />
             {s.label}
           </button>
         ))}
@@ -60,7 +62,7 @@ export default function AnswersCard() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{meta.name} ({meta.label}){rating && <> · {rating.label}</>}</h2>
+          <h2 className="flex items-center gap-2.5 text-lg font-semibold"><TokenLogo src={meta.logo} symbol={meta.label} size={26} /><span>{meta.name} ({meta.label}){rating && <> · {rating.label}</>}</span></h2>
           <p className="text-sm text-muted">
             {bundle ? <>Saved check · {day(bundle.createdAt)} · {passed} of {total} figures match CoinGecko</> : "Loading the saved check…"}
           </p>

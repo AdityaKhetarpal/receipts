@@ -10,7 +10,7 @@ import { SAVED_EXAMPLES } from "@/lib/examples";
 import { formatValue } from "@/lib/format";
 
 /** The saved checks that ship with the site, in public/examples. */
-export const SAVED = SAVED_EXAMPLES.map((e) => ({ slug: e.slug, label: e.label, name: e.name }));
+export const SAVED = SAVED_EXAMPLES.map((e) => ({ slug: e.slug, label: e.label, name: e.name, logo: e.logo }));
 
 export type Answer = {
   key: string;

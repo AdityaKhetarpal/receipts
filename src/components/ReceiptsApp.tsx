@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import MemoView from "./MemoView";
 import FlowSteps from "./FlowSteps";
 import RadarRun from "./RadarRun";
+import TokenLogo from "./TokenLogo";
 import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
 import type { ReceiptBundle } from "@/lib/run";
@@ -328,6 +329,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         {EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
             onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip">
+            <TokenLogo src={ex.logo} symbol={ex.label} size={20} />
             {ex.label}
           </button>
         ))}

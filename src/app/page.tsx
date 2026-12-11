@@ -6,6 +6,7 @@ import ReceiptsApp from "@/components/ReceiptsApp";
 import AnswersCard from "@/components/AnswersCard";
 import ProofTable from "@/components/ProofTable";
 import { SAVED, sixAnswers } from "@/components/answers";
+import TokenLogo from "@/components/TokenLogo";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
 import { Ledger } from "@/lib/ledger";
@@ -279,8 +280,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div className="mt-8 grid sm:grid-cols-3 gap-4">
             {SAVED.map((s) => (
               <Link key={s.slug} href={`/e/${s.slug}`} className="card p-6 hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
-                <p className="font-mono text-sm text-muted">{s.label}</p>
-                <p className="mt-1 text-xl font-semibold">{s.name}</p>
+                <div className="flex items-center gap-3">
+                  <TokenLogo src={s.logo} symbol={s.label} size={40} />
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm text-muted">{s.label}</p>
+                    <p className="text-xl font-semibold leading-tight">{s.name}</p>
+                  </div>
+                </div>
                 <p className="mt-6 font-semibold text-acc">Open the {s.label} memo →</p>
               </Link>
             ))}

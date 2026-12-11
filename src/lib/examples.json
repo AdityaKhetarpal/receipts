@@ -5,7 +5,8 @@
     "symbol": "BONK",
     "name": "Bonk",
     "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587"
   },
   {
     "slug": "wif",
@@ -13,7 +14,8 @@
     "symbol": "WIF",
     "name": "dogwifhat",
     "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428"
   },
   {
     "slug": "popcat",
@@ -21,7 +23,8 @@
     "symbol": "POPCAT",
     "name": "Popcat",
     "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/33760/large/image.jpg?1702964227"
   },
   {
     "slug": "sol",
@@ -29,7 +32,8 @@
     "symbol": "SOL",
     "name": "Wrapped SOL",
     "address": "So11111111111111111111111111111111111111112",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989"
   },
   {
     "slug": "btc",
@@ -37,7 +41,8 @@
     "symbol": "cbBTC",
     "name": "Coinbase Wrapped BTC",
     "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/40143/large/cbbtc.webp?1726136727"
   },
   {
     "slug": "eth",
@@ -45,7 +50,8 @@
     "symbol": "WETH",
     "name": "Wrapped Ether (Wormhole)",
     "address": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/22990/large/ETH_wh_small.png?1696522286"
   },
   {
     "slug": "tsla",
@@ -53,7 +59,8 @@
     "symbol": "TSLAx",
     "name": "Tesla xStock",
     "address": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299"
   },
   {
     "slug": "nvda",
@@ -61,6 +68,7 @@
     "symbol": "NVDAx",
     "name": "NVIDIA xStock",
     "address": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
-    "saved": true
+    "saved": true,
+    "logo": "https://coin-images.coingecko.com/coins/images/55633/large/Ticker_NVDA__Company_Name_NVIDIA_Corp__size_200x200_2x.png?1746862704"
   }
 ]

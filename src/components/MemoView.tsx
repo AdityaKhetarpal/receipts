@@ -10,6 +10,7 @@ import { verifyMemo } from "@/lib/verifier";
 import { formatValue, shortAddr } from "@/lib/format";
 import type { ReceiptBundle } from "@/lib/run";
 import { RATING, fakeOne, sixAnswers } from "./answers";
+import TokenLogo from "./TokenLogo";
 
 const utc = (iso: string) => `${iso.replace("T", " ").slice(0, 16)} UTC`;
 
@@ -62,7 +63,11 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
   const num = (id: string) => order.indexOf(id) + 1;
   const claimById = new Map(memo.claims.map((c) => [c.id, c]));
 
-  const info = ledger.byRole("info")?.response as { data?: { attributes?: { name?: string; symbol?: string } } } | undefined;
+  const info = ledger.byRole("info")?.response as { data?: { attributes?: { name?: string; symbol?: string; image_url?: string } } } | undefined;
+  const tokenData = ledger.byRole("token")?.response as { data?: { attributes?: { image_url?: string } } } | undefined;
+  const rawLogo = info?.data?.attributes?.image_url ?? tokenData?.data?.attributes?.image_url;
+  // Only CoinGecko's own image hosts; GeckoTerminal answers "missing.png" when a token has no logo.
+  const logo = rawLogo && /^https:\/\/(coin-images\.coingecko\.com|assets\.geckoterminal\.com)\//.test(rawLogo) && !rawLogo.includes("missing") ? rawLogo : undefined;
   const name = info?.data?.attributes?.name ?? "Token";
   const symbol = (info?.data?.attributes?.symbol ?? "").toUpperCase();
   const failed = report.claimChecks.filter((c) => c.status === "fail").length + report.proseIssues.length;
@@ -131,7 +136,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       <article className="card overflow-hidden">
         <header className="bg-surface px-5 sm:px-8 pt-6 pb-5">
           <p className="text-sm font-semibold text-acc">Token memo</p>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">{name} {symbol && <span className="text-muted font-medium">({symbol})</span>}</h2>
+          <h2 className="mt-1 flex items-center gap-3 text-2xl sm:text-3xl font-bold tracking-tight"><TokenLogo src={logo} symbol={symbol || name} size={36} /><span>{name} {symbol && <span className="text-muted font-medium">({symbol})</span>}</span></h2>
           <p className="font-mono text-xs text-muted break-all mt-1">{bundle.address}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className={`tag ${TONE[rating.tone]}`}>{rating.label}</span>

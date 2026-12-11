@@ -38,4 +38,11 @@ describe("example tokens", () => {
     expect(bundle.status).toBe("verified");
     expect(verifyMemo(bundle.memo, new Ledger(bundle.ledger)).passed).toBe(true);
   });
+
+  it.each(SAVED_EXAMPLES.map((e) => [e.slug, e] as const))("saved example %s shows the logo CoinGecko gave for it", (_slug, e) => {
+    const bundle: ReceiptBundle = JSON.parse(readFileSync(file(e.slug), "utf8"));
+    const token = new Ledger(bundle.ledger).byRole("token")?.response as { data?: { attributes?: { image_url?: string } } };
+    expect(e.logo).toMatch(/^https:\/\/(coin-images\.coingecko\.com|assets\.geckoterminal\.com)\//);
+    expect(e.logo).toBe(token?.data?.attributes?.image_url);
+  });
 });
