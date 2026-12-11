@@ -1,7 +1,7 @@
 "use client";
 
-// A token's CoinGecko logo in a round frame with a thin ember ring, sized to sit beside its name.
-// If the image can't load, the ring shows the symbol's first letter on the ember gradient instead.
+// A token's CoinGecko logo in a round frame with a hairline edge, sized to sit beside its name.
+// If the image can't load, the frame shows the symbol's first letter on the ember gradient instead.
 
 import { useState } from "react";
 

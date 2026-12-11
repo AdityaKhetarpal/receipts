@@ -157,10 +157,14 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Token logos: round, with a thin ember ring so third-party colours sit inside the palette */
 .token-logo { display: inline-block; flex: none; border-radius: 999px; object-fit: cover; background: #fff;
-  box-shadow: 0 0 0 1.5px var(--acc-2), 0 0 0 3px rgba(255, 90, 31, .18); }
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, .10); }
+.on-dark .token-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
+.on-dark :is(.card, .card-soft) .token-logo { box-shadow: 0 0 0 1px rgba(20, 20, 20, .10); }
 .token-logo-fallback { display: inline-grid; place-items: center; color: #fff; font-weight: 700; line-height: 1;
   background: linear-gradient(135deg, #ff9a3d, #e8361f 60%, #1a0905); }
-.chip .token-logo { margin-right: 8px; margin-left: -4px; }
+/* A chip with a logo: the logo sits the same distance from the chip's edge on every side, with an even gap to the label. */
+.chip:has(.token-logo) { padding-left: 6px; gap: 8px; }
+@media (max-width: 639px) { .token-row .chip:has(.token-logo) { padding-left: 5px; gap: 6px; } }
 
 /* How it works: an animated timeline. */
 .how-timeline { position: relative; }

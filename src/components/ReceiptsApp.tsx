@@ -320,8 +320,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       <div className={`mt-2 token-row max-w-[560px] ${props.center ? "mx-auto" : "is-start"}`}>
         {HERO_EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
-            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip shrink-0 gap-1.5">
-            <TokenLogo src={ex.logo} symbol={ex.label} size={20} />
+            onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip shrink-0">
+            <TokenLogo src={ex.logo} symbol={ex.label} size={22} />
             {ex.label}
           </button>
         ))}
