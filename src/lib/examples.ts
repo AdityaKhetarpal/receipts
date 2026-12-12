@@ -5,8 +5,13 @@
 // Wormhole-bridged ETH, and the xStocks tokenized shares (TSLAx, NVDAx).
 import list from "./examples.json";
 
-export type Example = { slug: string; label: string; symbol: string; name: string; address: string; saved: boolean };
+// logo: the token's image_url from CoinGecko's onchain token endpoint, as logged in its saved receipt.
+// group: "hero" tokens are the quick picks and demo tabs in the first section;
+// "showcase" tokens are the finished memos under "See a finished memo".
+export type Example = { slug: string; label: string; symbol: string; name: string; address: string; saved: boolean; group: "hero" | "showcase"; logo?: string };
 
-export const EXAMPLES: Example[] = list;
+export const EXAMPLES = list as Example[];
+export const HERO_EXAMPLES = EXAMPLES.filter((e) => e.group === "hero");
 export const SAVED_EXAMPLES = EXAMPLES.filter((e) => e.saved);
+export const exampleByAddress = (address: string) => EXAMPLES.find((e) => e.address === address);
 export const exampleBySlug = (slug: string) => EXAMPLES.find((e) => e.slug === slug);

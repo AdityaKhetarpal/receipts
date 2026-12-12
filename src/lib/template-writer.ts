@@ -60,7 +60,7 @@ export function templateMemo(ledger: Ledger): Memo {
   // Holder concentration
   const t10 = add("Top-10 holder share", "pct", d("top10_holder_share_pct"));
   const hc = add("Holder count", "count", info, "data.attributes.holders.count");
-  const hch = add("Holder count change over the chart window", "pct", d("holder_count_change_pct"));
+  const hch = add("Holder count change over 30 days", "pct", d("holder_count_change_pct"));
   say("holder_concentration", [
     t10 && `The ten largest wallets hold ${t10} of supply.`,
     hc && `CoinGecko counts ${hc} holders${hch ? `, a change of ${hch} over the past month` : ""}.`,
@@ -77,14 +77,14 @@ export function templateMemo(ledger: Ledger): Memo {
     honey && `CoinGecko's honeypot flag reads ${honey}.`,
   ]);
 
-  // Versus comparables
-  const n = add("Comparables used", "count", d("comparables_count"));
-  const pLr = add("Liquidity-to-cap percentile vs comparables", "percentile", d("percentile_liquidity_to_mcap_vs_comparables"));
-  const med = add("Comparables' median liquidity-to-cap", "ratio", d("comparables_median_liquidity_to_mcap"));
-  const pVol = add("24h volume percentile vs comparables", "percentile", d("percentile_volume_24h_vs_comparables"));
+  // Compared with similar tokens
+  const n = add("Similar tokens compared", "count", d("comparables_count"));
+  const pLr = add("Liquidity-to-cap rank among similar tokens", "percentile", d("percentile_liquidity_to_mcap_vs_comparables"));
+  const med = add("Similar tokens' median liquidity-to-cap", "ratio", d("comparables_median_liquidity_to_mcap"));
+  const pVol = add("24h volume rank among similar tokens", "percentile", d("percentile_volume_24h_vs_comparables"));
   say("versus_comparables", n ? [
     `Against ${n} same-category Solana tokens,`,
-    pLr ? `its liquidity-to-cap ratio sits at the ${pLr} mark${med ? ` (peer median ${med})` : ""},` : "liquidity could not be ranked,",
+    pLr ? `its liquidity-to-cap ratio sits at the ${pLr} mark${med ? ` (similar tokens' median ${med})` : ""},` : "liquidity could not be ranked,",
     pVol ? `and its daily volume at the ${pVol} mark.` : "and volume could not be ranked.",
   ] : [(() => {
     const cats = resolvePath(ledger.byRole("info")?.response, "data.attributes.gt_category_ids");

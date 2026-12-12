@@ -1,28 +1,32 @@
 @import "tailwindcss";
 
-/* Receipts design tokens.
-   The app is a dark "ledger" surface; the memo itself is printed on light receipt paper,
-   so the one thing that matters (the checked figures) is the brightest object on screen. */
+/* Proof of Post design tokens: "Ember".
+   A warm off-white page, black ink and black buttons, and one ember gradient (orange to red to
+   near-black) for the hero frame and the closing band. Orange is the accent; signal colours are
+   used only where they carry meaning. All text colours pass WCAG AA on their backgrounds. */
 :root {
-  --bg: #070b16;
-  --surface: #0d1425;
-  --surface-2: #121b31;
-  --line: #1f2a44;
-  --fg: #e7ecf7;
-  --muted: #8b96b0;
-  --brand: #7c96ff;
-  --brand-strong: #5b78f5;
-  --ok: #34d399;
-  --bad: #f87171;
-  --warn: #fbbf24;
+  --bg: #f5f1ec;           /* warm off-white page */
+  --surface: #ede6de;      /* soft card surface */
+  --surface-2: #ffffff;    /* card */
+  --line: #e4dad0;
+  --line-2: #d3c4b6;
+  --fg: #141414;           /* ink: 17:1 on --bg */
+  --muted: #5c524b;        /* secondary text: 6.9:1 on --bg, 7.6:1 on white */
+  --brand: #141414;        /* buttons and selected states */
+  --brand-hover: #2e2a27;
+  --brand-fg: #ffffff;
+  --acc: #b3260f;          /* ember accent for text: 6.3:1 on white, 5.2:1 on --surface */
+  --acc-2: #ff5a1f;        /* bright ember for fills and icons */
+  --acc-bg: #ffe3d3;
+  --night: #140806;        /* the dark dashboard and run screen */
+  --mint: #ffd2b8;         /* peach accent on dark (name kept for the shared classes) */
+  --band-fg: #fff3ec;
+  --band-muted: #e8bfa9;   /* 9.6:1 on --night */
 
-  /* receipt paper */
-  --paper: #f5f2ea;
-  --paper-ink: #16181d;
-  --paper-muted: #686760;
-  --paper-rule: #d9d4c7;
-  --paper-ok: #0f7a43;
-  --paper-bad: #b42318;
+  --ok: #0b6b34;  --ok-bg: #dcf3e3;
+  --warn: #8a4b00; --warn-bg: #fdecd6;
+  --bad: #b42318;  --bad-bg: #fde4e1;
+  --ember: radial-gradient(1500px 900px at 50% 0, #ff9a3d, #e8361f 42%, #1a0905 88%) #1a0905;
 }
 
 @theme inline {
@@ -30,66 +34,106 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
-  --color-brand-strong: var(--brand-strong);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-mint: var(--mint);
+  --color-acc: var(--acc);
+  --color-acc-2: var(--acc-2);
+  --color-acc-bg: var(--acc-bg);
+  --color-night: var(--night);
+  --color-band-fg: var(--band-fg);
+  --color-band-muted: var(--band-muted);
   --color-ok: var(--ok);
-  --color-bad: var(--bad);
+  --color-ok-bg: var(--ok-bg);
   --color-warn: var(--warn);
-  --color-paper: var(--paper);
-  --color-paper-ink: var(--paper-ink);
-  --color-paper-muted: var(--paper-muted);
-  --color-paper-rule: var(--paper-rule);
-  --color-paper-ok: var(--paper-ok);
-  --color-paper-bad: var(--paper-bad);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html { background: var(--bg); }
+html { background: var(--bg); scroll-padding-top: 84px; }
 body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-::selection { background: color-mix(in oklab, var(--brand) 40%, transparent); }
+::selection { background: var(--mint); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
 
 /* Lenis smooth scroll */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
-/* Cards on the dark surface */
-.panel {
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.glow { box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 25%, transparent), 0 20px 60px -20px color-mix(in oklab, var(--brand) 45%, transparent); }
+/* A card: white on white with a hairline, or white on the pale surface */
+.card { background: var(--surface-2); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 10, .04); }
+.card-soft { background: var(--surface); border-radius: 22px; }
 
-/* Zig-zag torn edge for receipt paper (top and bottom) */
-.receipt { position: relative; background: var(--paper); color: var(--paper-ink); }
-.receipt::before, .receipt::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 10px;
-  background: linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
-              linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
-}
-.receipt::before { top: -10px; transform: scaleY(-1); }
-.receipt::after { bottom: -10px; }
-.dash { border-top: 1px dashed var(--paper-rule); }
+/* The ember frame (hero) and band (closing call to action) */
+.ember { background: var(--ember); color: #fff; }
+@media (max-width: 640px) { .ember { background: radial-gradient(900px 1100px at 50% 0, #ff9a3d, #e8361f 45%, #1a0905 90%) #1a0905; } }
+.ember-band { background: linear-gradient(120deg, #ff8a1f, #e8361f 50%, #2a0c06); color: #fff; }
 
-/* The rubber stamp */
-.stamp {
-  display: inline-flex; align-items: center; gap: .4em;
-  border: 3px solid currentColor; border-radius: 10px;
-  padding: .2em .7em; font-weight: 800; letter-spacing: .12em;
-  text-transform: uppercase; transform: rotate(-6deg);
-  mix-blend-mode: multiply;
+/* Text sitting straight on the ember or the night surface: light ink. Cards inside go back to dark ink. */
+.on-dark { --fg: #ffffff; --muted: #ffe1cf; --line-2: rgba(255, 255, 255, .38); --surface: rgba(255, 255, 255, .12); color: var(--fg); }
+.on-dark .card, .on-dark .card-soft, .on-dark [role="dialog"] {
+  --fg: #141414; --muted: #5c524b; --line-2: #d3c4b6; --surface: #ede6de; color: var(--fg);
 }
+.on-dark form { --fg: #141414; --muted: #6b5f57; color: var(--fg); }
+.on-dark .chip { background: rgba(255, 255, 255, .14); box-shadow: none; }
+.on-dark .chip:hover { background: rgba(255, 255, 255, .24); }
+.on-dark .chip[aria-pressed="true"], .on-dark .chip:has(:checked) { background: #fff; color: #141414; }
+/* Chips inside a light card on the dark hero: back to the light look, and the selected tab stays dark on hover. */
+.on-dark :is(.card, .card-soft) .chip { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.on-dark :is(.card, .card-soft) .chip:hover { background: var(--surface); }
+.on-dark :is(.card, .card-soft) .chip[aria-selected="true"] { background: var(--brand); color: #fff; box-shadow: none; }
 
-@keyframes pulse-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+/* Buttons: verb + object, 44px tall minimum */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: 0 20px; border-radius: 999px;
+  background: var(--brand); color: var(--brand-fg); font-weight: 600;
+  transition: background-color .15s, transform .15s; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { background: var(--brand-hover); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--fg); font-weight: 600;
+  transition: background-color .15s; cursor: pointer;
+}
+.btn-ghost:hover { background: var(--surface); }
+
+.chip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-2); color: var(--fg); font-weight: 500; font-size: 14px;
+}
+.chip:hover { background: var(--surface); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"], .chip:has(:checked) { background: var(--brand); color: var(--brand-fg); box-shadow: none; }
+
+/* Token chips: one centred row when they fit, otherwise they wrap and stay centred, so none is hidden. */
+.token-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.token-row.is-start { justify-content: flex-start; }
+@media (max-width: 639px) { .token-row { gap: 6px; } .token-row .chip { padding: 0 10px; font-size: 13px; } }
+
+.tag { display: inline-flex; align-items: center; gap: .35em; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+.tag-ok { background: var(--ok-bg); color: var(--ok); }
+.tag-warn { background: var(--warn-bg); color: var(--warn); }
+.tag-bad { background: var(--bad-bg); color: var(--bad); }
+.tag-mute { background: var(--surface); color: var(--muted); }
+
+/* The tick in a black disc, used for checked answers */
+.tick { width: 24px; height: 24px; border-radius: 999px; background: var(--brand); display: grid; place-items: center; flex: none; }
+.tick::after { content: ""; width: 10px; height: 6px; border: solid var(--mint); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
 
 .spinner {
   display: inline-block; width: .95em; height: .95em;
@@ -97,13 +141,147 @@ html.lenis, html.lenis body { height: auto; }
   vertical-align: -.12em; animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
 
-@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
-.bar-live {
-  background: linear-gradient(90deg, var(--brand-strong), var(--brand), #a5b8ff, var(--brand));
-  background-size: 200% 100%; animation: shimmer 2.2s linear infinite;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-dot, .spinner, .bar-live { animation: none; }
+  .pulse-dot, .spinner, .receipt-line, .receipt-stamp { animation: none; }
+  html { scroll-behavior: auto; }
 }
+
+/* Token logos: round, with a thin ember ring so third-party colours sit inside the palette */
+.token-logo { display: inline-block; flex: none; border-radius: 999px; object-fit: cover; background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, .10); }
+.on-dark .token-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
+.on-dark :is(.card, .card-soft) .token-logo { box-shadow: 0 0 0 1px rgba(20, 20, 20, .10); }
+.token-logo-fallback { display: inline-grid; place-items: center; color: #fff; font-weight: 700; line-height: 1;
+  background: linear-gradient(135deg, #ff9a3d, #e8361f 60%, #1a0905); }
+/* A chip with a logo: the logo sits the same distance from the chip's edge on every side, with an even gap to the label. */
+.chip:has(.token-logo) { padding-left: 6px; gap: 8px; }
+@media (max-width: 639px) { .token-row .chip:has(.token-logo) { padding-left: 5px; gap: 6px; } }
+
+/* How it works: an animated timeline. */
+.how-timeline { position: relative; }
+.how-track { position: absolute; left: 0; right: 0; top: 17px; height: 3px; border-radius: 3px; background: var(--line); }
+.how-progress { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ff9a3d, #e8361f); transform-origin: left center; box-shadow: 0 0 12px rgba(255, 90, 31, .55); }
+.how-step { position: relative; }
+.how-node {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 37px; height: 37px; border-radius: 99px;
+  font: 600 12px/1 ui-monospace, monospace; color: var(--muted); background: #fff; box-shadow: inset 0 0 0 2px var(--line-2);
+  transition: background .4s ease, color .4s ease, box-shadow .4s ease;
+}
+.how-step.is-on .how-node, .is-static .how-node { background: linear-gradient(135deg, #ff9a3d, #e8361f); color: #fff; box-shadow: 0 0 0 5px rgba(255, 90, 31, .16); }
+.how-body { margin-top: 20px; }
+.how-scene { display: block; width: 100%; max-width: 200px; height: auto; overflow: visible; }
+@media (max-width: 767px) {
+  .how-track { left: 17px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+  .how-progress { transform-origin: center top; background: linear-gradient(180deg, #ff9a3d, #e8361f); }
+  .how-step { display: grid; grid-template-columns: 37px minmax(0, 1fr); column-gap: 20px; }
+  .how-body { margin-top: 0; }
+  .how-scene { max-width: 170px; }
+}
+/* The looping pictures only move once their step is in view. */
+.how-step.is-on .how-packet { animation: how-drop 1.8s cubic-bezier(.5, 0, .7, .4) infinite both; }
+@keyframes how-drop { 0% { transform: translate(var(--x, 0), -10px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x, 0), 72px) scale(.6); opacity: 0; } }
+.how-packet:nth-child(1) { --x: 44px; } .how-packet:nth-child(2) { --x: 70px; } .how-packet:nth-child(3) { --x: 96px; }
+.how-step.is-on .how-bar { animation: how-grow 2.4s ease-in-out infinite alternate both; }
+@keyframes how-grow { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.how-trend { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how-step.is-on .how-trend { animation: how-draw 2.4s ease-in-out .4s infinite alternate both; }
+@keyframes how-draw { to { stroke-dashoffset: 0; } }
+.how-step.is-on .how-line { transform-box: fill-box; transform-origin: left center; animation: how-type 3.2s ease-out infinite both; }
+@keyframes how-type { 0% { transform: scaleX(0); } 30%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .2; } }
+.how-step.is-on .how-ref { transform-box: fill-box; transform-origin: center; animation: how-pulse 1.6s ease-in-out infinite; }
+@keyframes how-pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(255, 90, 31, .6)); } }
+.how-step.is-on .how-caret { animation: how-blink 1s steps(1) infinite; }
+@keyframes how-blink { 50% { opacity: 0; } }
+.how-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how-step.is-on .how-tick { animation: how-tickdraw 3s ease-out infinite both; }
+@keyframes how-tickdraw { 0% { stroke-dashoffset: 1; } 20%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: .3; } }
+.how-step.is-on .how-stamp { transform-box: fill-box; transform-origin: center; animation: how-stamp 3s ease-out infinite both; }
+@keyframes how-stamp { 0%, 45% { transform: scale(0); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 62%, 92% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+/* Reduced motion: the finished pictures, still. */
+.is-static .how-trend, .is-static .how-tick { stroke-dashoffset: 0; }
+.is-static .how-packet { transform: translate(var(--x, 0), 30px); }
+
+/* The address bar: one rounded shape, the button inside it, an ember glow on focus. */
+.addr-bar {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 22px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, .06), 0 18px 40px -18px rgba(26, 9, 5, .55);
+  transition: box-shadow .2s ease;
+}
+@media (min-width: 640px) { .addr-bar { flex-direction: row; align-items: center; border-radius: 999px; padding: 6px 6px 6px 8px; } }
+.addr-bar:focus-within { box-shadow: 0 0 0 3px rgba(255, 154, 61, .55), 0 18px 40px -18px rgba(26, 9, 5, .55); }
+.addr-bar.is-error { box-shadow: 0 0 0 2px var(--bad), 0 18px 40px -18px rgba(26, 9, 5, .55); }
+.addr-input {
+  flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent;
+  font: 500 14px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #141414;
+}
+.addr-input::placeholder { color: #8a7d74; font-family: var(--font-sans, inherit); font-size: 15px; }
+.addr-input:focus, .addr-input:focus-visible { outline: none; }
+.addr-input:disabled { opacity: .6; }
+.addr-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50px; padding: 0 22px; border-radius: 999px;
+  font-weight: 600; color: #fff; white-space: nowrap; cursor: pointer;
+  background: linear-gradient(135deg, #2a120c, #141414); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: transform .15s ease, background .2s ease;
+}
+.addr-go:hover { background: linear-gradient(135deg, #ff7a2f, #e8361f 55%, #c22a12); }
+.addr-go:active { transform: scale(.98); }
+.addr-go:disabled { opacity: .6; cursor: wait; }
+.addr-go:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* Header: quiet and solid. Transparent at the top, a hairline and blur once you scroll. */
+.hdr { position: sticky; top: 0; z-index: 50; background: transparent; transition: background .2s ease, box-shadow .2s ease; }
+.hdr.is-scrolled { background: rgba(245, 241, 236, .82); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); box-shadow: 0 1px 0 var(--line); }
+/* Open menu: a solid bar with no blur, because a blurred header would trap the fixed menu panel inside its own 64px. */
+.hdr.is-open { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.hdr-link { font-size: 14px; font-weight: 500; color: var(--muted); transition: color .15s ease; }
+.hdr-link:hover { color: var(--fg); }
+.hdr-icon { place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--muted); transition: background .15s ease, color .15s ease; }
+.hdr-icon:not(.hidden) { display: grid; }
+@media (min-width: 1024px) { .hdr-menu-btn { display: none !important; } }
+.hdr-icon:hover { color: var(--fg); background: rgba(20, 20, 20, .05); }
+.hdr-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 500; color: #fff; background: #141414; transition: background .15s ease; white-space: nowrap; }
+.hdr-btn:hover { background: #2c211c; }
+.hdr-btn-outline { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; transition: background .15s ease; }
+.hdr-btn-outline:hover { background: rgba(20, 20, 20, .04); }
+.hdr-burger { position: relative; display: block; width: 16px; height: 10px; }
+.hdr-burger i { position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .2s ease, top .2s ease; }
+.hdr-burger i:first-child { top: 1px; } .hdr-burger i:last-child { top: 7.5px; }
+.hdr-burger.is-open i:first-child { top: 4.5px; transform: rotate(45deg); }
+.hdr-burger.is-open i:last-child { top: 4.5px; transform: rotate(-45deg); }
+
+/* Footer: an oversized wordmark fading into the page edge. */
+.footer-word {
+  overflow: hidden; height: clamp(56px, 11vw, 150px); text-align: center; white-space: nowrap; user-select: none;
+  font-weight: 700; letter-spacing: -0.06em; line-height: .8; font-size: clamp(72px, 15vw, 210px);
+  background: linear-gradient(180deg, rgba(20, 20, 20, .09), rgba(20, 20, 20, 0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Anchored sections clear the sticky header. */
+section[id] { scroll-margin-top: 88px; }
+
+/* Fact-check highlighter: an ember marker under the chatbot's vague phrases. */
+.fc-mark { color: inherit; background: linear-gradient(transparent 56%, rgba(255, 90, 31, .26) 56%) no-repeat; background-size: 100% 100%; padding: 0 .06em; border-radius: 2px; }
+
+/* The receipt that prints while the agent works */
+.receipt-paper {
+  background: #fbf7f1;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 10px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 10px repeat-x;
+  padding-bottom: 10px;
+}
+.receipt-line { animation: print-in .45s ease-out both; }
+@keyframes print-in { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+.receipt-stamp {
+  display: inline-block; padding: 4px 14px; border: 2.5px solid #168c50; border-radius: 6px;
+  color: #168c50; font-weight: 800; letter-spacing: .2em; transform: rotate(-6deg);
+  animation: stamp .35s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@keyframes stamp { from { opacity: 0; transform: rotate(-6deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }

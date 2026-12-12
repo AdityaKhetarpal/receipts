@@ -1,4 +1,4 @@
-// GET /api/pay/balance -> { usdc, recipient }: the Receipts wallet's devnet USDC balance.
+// GET /api/pay/balance -> { usdc, recipient }: the Proof of Post wallet's devnet USDC balance.
 
 import { payConfig, recipientBalance } from "@/lib/solana";
 

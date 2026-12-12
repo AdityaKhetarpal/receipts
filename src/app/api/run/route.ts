@@ -66,6 +66,7 @@ export async function POST(req: Request) {
           const check = await verifyPayment(sig);
           send({ type: "payment", ok: check.ok, token: check.token, kind: check.kind, reason: check.reason, amount: check.amount, payer: check.payer, signature: sig, blockTime: check.blockTime });
           if (!check.ok) return fail(check.reason ?? "Payment could not be verified.");
+          if (check.kind === "check") return fail("This payment was for a claim check, not a memo.");
           if (address && address !== check.token) return fail("This payment was for a different token.");
           address = check.token!;
           payment = { signature: sig, cluster: cfg.cluster };

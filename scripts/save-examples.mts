@@ -25,6 +25,10 @@ for (const ex of todo) {
     if (bundle.status !== "verified") { console.log(`✗ ${ex.label}: memo NOT VERIFIED, not saved`); failed++; continue; }
     writeFileSync(path.join(root, "public/examples", `${ex.slug}.json`), JSON.stringify(bundle, null, 2) + "\n");
     ex.saved = true;
+    // Keep CoinGecko's logo for the token, so the site can show it beside the name.
+    const token = bundle.ledger.find((e) => e.kind === "api" && e.role === "token") as { response?: { data?: { attributes?: { image_url?: string } } } } | undefined;
+    const logo = token?.response?.data?.attributes?.image_url;
+    if (logo && /^https:\/\/(coin-images\.coingecko\.com|assets\.geckoterminal\.com)\//.test(logo)) ex.logo = logo;
     writeFileSync(listFile, JSON.stringify(list, null, 2) + "\n");
     console.log(`✓ ${ex.label}: VERIFIED · ${bundle.memo.claims.length} claims · saved public/examples/${ex.slug}.json`);
   } catch (err) {

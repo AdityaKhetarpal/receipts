@@ -1,25 +1,21 @@
 // The five stages of a run, always visible, so a user knows where they are.
-export const FLOW = [
-  { title: "Pick a token", hint: "Paste a mint address" },
-  { title: "Pay", hint: "USDC on Solana devnet" },
-  { title: "Collect data", hint: "CoinGecko → ledger" },
-  { title: "Verify", hint: "Code checks each figure" },
-  { title: "Memo", hint: "With receipts" },
-];
+// Labels are short enough to fit at 320px without being cut off.
+export const FLOW = ["Token", "Pay", "Fetch data", "Check", "Memo"];
 
 export default function FlowSteps({ current, done, free }: { current: number; done: boolean; free?: boolean }) {
   return (
     <ol className="grid grid-cols-5 gap-1.5 sm:gap-2" aria-label="Progress">
-      {FLOW.map((s, i) => {
+      {FLOW.map((title, i) => {
         const complete = done || i < current;
         const active = !done && i === current;
+        const label = i === 1 && free ? "Free" : title;
         return (
-          <li key={s.title} aria-current={active ? "step" : undefined} className="min-w-0">
-            <div className={`h-1 rounded-full transition-colors duration-500 ${complete ? "bg-ok" : active ? "bar-live" : "bg-line"}`} />
-            <p className={`mt-2 text-[11px] sm:text-xs font-semibold truncate ${complete ? "text-ok" : active ? "text-fg" : "text-muted"}`}>
-              {complete ? "✓ " : `${i + 1}. `}{i === 1 && free ? "Free run" : s.title}
+          <li key={title} aria-current={active ? "step" : undefined} className="min-w-0">
+            <div className={`h-1.5 rounded-full transition-colors duration-500 ${complete ? "bg-acc-2" : active ? "bg-acc-2/40 pulse-dot" : "bg-line"}`} />
+            <p className={`mt-2 text-xs sm:text-sm font-semibold leading-tight ${complete || active ? "text-fg" : "text-muted"}`}>
+              <span className="sr-only">{complete ? "Done: " : active ? "Now: " : "Next: "}</span>
+              {complete ? "✓ " : `${i + 1} `}{label}
             </p>
-            <p className="hidden sm:block text-[11px] text-muted truncate">{i === 1 && free ? "Payments off here" : s.hint}</p>
           </li>
         );
       })}

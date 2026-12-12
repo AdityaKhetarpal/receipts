@@ -1,8 +1,8 @@
-# Receipts
+# Proof of Post
 
-**Token due diligence where every number has a receipt.**
+**Is that post about a Solana token true? Check it against CoinGecko data from the moment it was posted.**
 
-Paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent gathers live CoinGecko data and writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
+Proof of Post does two things. **Check a claim:** paste a post about a Solana token (with its X link if you have one), and every number in it is checked against CoinGecko data from when it was posted, with a source for each verdict (see [Check a claim](#check-a-claim)). **Token memo:** paste a Solana token address, pay a small USDC fee with Solana Pay or a Blink, and an agent gathers live CoinGecko data and writes a short research memo on the token. Every figure in the memo is footnoted to the exact CoinGecko API call and timestamp it came from. A deterministic verifier, not the LLM, checks every figure against the logged API responses before the memo can be shown as **verified**.
 
 Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (Superteam Earn).
 
@@ -10,7 +10,7 @@ Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (S
 
 ## What makes it different
 
-Most AI research tools ask you to trust the model. Receipts doesn't.
+Most AI research tools ask you to trust the model. Proof of Post doesn't.
 
 1. **Every API response is logged** to a ledger with its endpoint, parameters, timestamp and raw JSON.
 2. **All arithmetic happens in code.** Top-10 holder share, liquidity-to-market-cap, 7-day and 30-day change, and percentiles against same-category tokens are computed in TypeScript, and each metric records its formula and inputs.
@@ -22,6 +22,38 @@ Most AI research tools ask you to trust the model. Receipts doesn't.
 7. **It remembers you without an account.** Your wallet is the login. Every memo it paid for is saved, and when you check the same token again the memo opens with "What changed since your last memo".
 
 ![Tamper test](docs/screenshot-tamper.png)
+
+## Check a claim
+
+Most people meet a token through a post on X, not a token address: "10k holders, top 10 hold only 12%, mint revoked, $2M liquidity". **Check a claim** (`/check`) takes that post and checks every factual claim in it against CoinGecko data **from the moment it was posted**.
+
+1. **Paste the post**, and optionally its X link. The link alone gives the exact post time: X post ids encode their creation time ("snowflake" ids), so no X API is needed. Without a link you can enter the time, or check against today's data.
+2. **Claims are found** by built-in rules (no LLM, no key). With a `GEMINI_API_KEY`, Gemini adds claims the rules miss, but only if its quote appears in the post word for word and its number is in that quote. The model never decides a verdict.
+3. **The token** comes from the address in the post. A ticker alone isn't trusted, because tickers aren't unique on Solana: the user picks from CoinGecko's matches or pastes the address.
+4. **Every claim is judged in code** as **True**, **False** or **Can't check**, with the exact CoinGecko response and JSON path behind it:
+
+| Claim | Judged with | At the post's time? |
+|---|---|---|
+| Holder count | `holders_chart` snapshots | Yes: the last snapshot before the post |
+| Price, market cap, FDV | hourly `ohlcv` (price × today's supply) | Yes: the hour of the post, low to high |
+| Price move ("up 300% this week") | hourly and daily `ohlcv` | Yes |
+| 24h volume | hourly `ohlcv` (most liquid pool) | Yes; a bigger claimed figure is "Can't check", since other pools may add volume |
+| Mint / freeze authority revoked | `info` | Partly: still active today proves it wasn't revoked at the post (revoking can't be undone) |
+| Top 10 share, liquidity, LP locked, dev holding, listed on CoinGecko | `info`, `pools`, pool `locked_liquidity_percentage` | No history exists, so only judged when the post is under two hours old; otherwise "Can't check" with today's value |
+| Doxxed team, audit, KYC, exchange listing, partnership | none | Always "Can't check" |
+
+People round, so a number is True within its own rounding (at most 15%, at least 5%), or 2 percentage points for shares. A figure with no history is **never** marked False across a time gap.
+
+5. **Pay per check** with 0.25 USDC on devnet. The payment's SPL Memo is `receipts-check:<post fingerprint>`, so the payment says on-chain which post it paid for, and the server refuses to run it for any other text.
+6. **Share it.** Each result is saved at `/c/<id>` with a share image, and **Reply on X** opens a reply to the original post with the counts and the link.
+
+Try it from the terminal with only a CoinGecko key:
+
+```bash
+npm run check:claim -- "10k holders, mint revoked, MC 500k CA: <mint>" "https://x.com/<handle>/status/<id>"
+```
+
+**Test set.** `npm run eval:claims` runs real posts with hand-worked verdicts from `evals/claims/cases/` and reports how many claims were found and how many verdicts match. See [evals/claims/README.md](evals/claims/README.md): cases must be real posts with their links, never written for the test.
 
 ## Quick start
 
@@ -42,13 +74,15 @@ With only a CoinGecko key, the app runs end to end using the **template writer**
 Other commands:
 
 ```bash
-npm test                                                   # verifier unit tests
+npm test                                                   # verifier and claim-check unit tests
+npm run check:claim -- "<post text>" [x.com link | ISO time] [mint]   # check a post's claims in the terminal
+npm run eval:claims                                        # run the hand-labelled claim test set
 npx tsx --env-file=.env scripts/run-cli.mts <mint>         # run the agent in the terminal, save receipt-<mint>.json
 npx tsx scripts/verify-bundle.mts receipt-<mint>.json      # re-verify a receipt offline
 npx tsx --env-file=.env scripts/save-examples.mts          # save receipts for example tokens that have none yet
 ```
 
-Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It saves the new receipts and pushes them to main.
+Or run it in GitHub: add a repository secret `COINGECKO_API_KEY`, then Actions > **Save example receipts** > Run workflow. It commits the new receipts to a review branch (the branch you ran it from, or `example-receipts` when run from main), so you can check them in the Vercel preview before merging.
 
 ## How CoinGecko API is used
 
@@ -64,6 +98,10 @@ CoinGecko is the only data source. All calls use the onchain (GeckoTerminal) end
 | `ohlcv_day` | `GET /onchain/networks/solana/tokens/{address}/ohlcv/day?limit=31` | 7-day and 30-day price change |
 | `category_pools:*` | `GET /onchain/categories/{category_id}/pools` | Finding same-category Solana peers |
 | `comparables` | `GET /onchain/networks/solana/tokens/multi/{addresses}` | Peer liquidity, volume and FDV for percentiles |
+| `ohlcv_hour` (Check a claim) | `GET /onchain/networks/solana/tokens/{address}/ohlcv/hour?before_timestamp=<post time>&limit=25` | Price, market cap and 24h volume at the time of a post |
+| `ohlcv_day` (Check a claim) | `GET /onchain/networks/solana/tokens/{address}/ohlcv/day?before_timestamp=<post time>&limit=8` | "Up X% this week" claims |
+| `top_pool` (Check a claim) | `GET /onchain/networks/solana/pools/{pool}` | Locked or burned share of the main pool's liquidity |
+| `search` (Check a claim) | `GET /onchain/search/pools?query=<ticker>&network=solana` | Suggesting tokens when a post has a ticker but no address |
 
 The agent decides on its own which category to use for comparables, drops peers with under $10k of liquidity, and logs failed calls too, so a missing source shows up as "data unavailable" instead of a guess. "Data by CoinGecko API" attribution appears wherever data is shown.
 
@@ -71,7 +109,7 @@ The agent decides on its own which category to use for comparables, drops peers 
 
 - **Solana Pay:** each memo is unlocked by a small USDC transfer request (`solana:` URL and QR code) with a unique reference key and an SPL Memo `receipts:<token mint>`.
 - **Blink (Solana Action):** `GET/POST /api/actions/receipts` builds the same USDC transfer for any Blink client, with `actions.json` and action chaining to a "Open memo" link after signing.
-- **Two products, one payment rail:** the SPL Memo says what was bought. `receipts:<mint>` is one memo (0.5 USDC). `receipts-watch:<mint>` is a memo now plus a daily re-check for 7 days (2 USDC). The Blink offers both.
+- **Three products, one payment rail:** the SPL Memo says what was bought. `receipts:<mint>` is one memo (0.5 USDC). `receipts-watch:<mint>` is a memo now plus a daily re-check for 7 days (2 USDC). The Blink offers both. `receipts-check:<post fingerprint>` is one "Check a claim" run (0.25 USDC), tied to the exact post text.
 - **Wallet as identity:** the payer's address, read from the confirmed transaction, keys the memo history at `/wallet/<address>`. Nothing is stored that is not already public on-chain.
 - **On-chain payment check:** before running, the server reads the confirmed transaction from Solana and checks the recipient, the USDC mint, the amount received, the memo (which says which token was paid for) and that the payment is less than 24 hours old.
 - **Token data:** every token analysed is an SPL token on Solana, including its mint and freeze authorities.

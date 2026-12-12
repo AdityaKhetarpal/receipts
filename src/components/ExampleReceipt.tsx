@@ -1,6 +1,6 @@
 "use client";
 
-// Shows a saved receipt bundle from /public/examples. These are real past runs
+// Shows a saved memo from /public/examples. These are real past runs
 // (real CoinGecko responses, real timestamps), re-verified live in the browser.
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -21,18 +21,18 @@ export default function ExampleReceipt({ name }: { name: string }) {
     // An example token with no saved receipt yet: offer a live run instead of a dead end.
     const ex = exampleBySlug(name);
     if (ex) return (
-      <p className="text-sm text-muted">
+      <p className="text-muted">
         No saved receipt for {ex.name} ({ex.symbol}) yet.{" "}
-        <Link href={`/?token=${ex.address}`} className="text-brand hover:underline">Run it live</Link>.
+        <Link href={`/?token=${ex.address}`} className="font-semibold text-acc hover:underline">Run it live</Link>.
       </p>
     );
-    return <p className="text-bad">{error}</p>;
+    return <p className="rounded-xl bg-bad-bg text-bad px-4 py-3">{error}</p>;
   }
-  if (!bundle) return <div className="panel h-40 animate-pulse" />;
+  if (!bundle) return <div className="card-soft h-40 animate-pulse" />;
   return (
     <>
       <p className="text-sm text-muted">
-        Saved run from {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC. The data is as CoinGecko returned it then; the verifier re-runs in your browser now.
+        Saved check from {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC. The data is what CoinGecko returned then. The check runs again in your browser now.
       </p>
       <MemoView bundle={bundle} />
     </>

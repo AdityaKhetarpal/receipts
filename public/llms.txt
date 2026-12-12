@@ -1,0 +1,14 @@
+# Proof of Post
+
+> Solana token research where every number is checked. Paste a Solana token address and get a short memo built from live CoinGecko onchain data. An agent fetches the data, works out the figures in code, has a language model write the memo with each figure as a pointer to its source, and checks every figure before you see it. A memo that fails the check is marked Not verified, never shown as verified. Payments are 0.5 USDC per memo on Solana devnet (test money). Not financial advice.
+
+## Pages
+
+- [Home](/): what a memo contains, how each number is checked, and a "Try to fake a number" demo
+- [Check a claim](/check): paste a post about a Solana token; each number in it is checked against CoinGecko data from the time it was posted (True, False or Can't check, with the source)
+- [BONK memo](/e/bonk), [WIF memo](/e/wif), [POPCAT memo](/e/popcat): saved example memos with every source shown
+
+## Data
+
+- Data by CoinGecko API (onchain endpoints: token, info, top holders, holder chart, pools, daily OHLCV, category pools for similar tokens)
+- Source code: https://github.com/AdityaKhetarpal/receipts

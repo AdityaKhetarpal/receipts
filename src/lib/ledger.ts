@@ -1,4 +1,4 @@
-// The ledger is the single source of truth for a Receipts run.
+// The ledger is the single source of truth for a Proof of Post run.
 // Every CoinGecko response is logged here verbatim, and every derived metric
 // records its formula and the exact ledger inputs it was computed from.
 // The LLM only ever sees (a digest of) this ledger, and the verifier only

@@ -18,9 +18,9 @@ export const SECTION_KEYS = [
 export const SECTION_TITLES: Record<(typeof SECTION_KEYS)[number], string> = {
   snapshot: "Snapshot",
   liquidity: "Liquidity",
-  holder_concentration: "Holder concentration",
+  holder_concentration: "Who holds it",
   security_flags: "Security flags",
-  versus_comparables: "Versus comparables",
+  versus_comparables: "Compared with similar tokens",
   risks: "Risks",
   verdict: "Verdict",
 };

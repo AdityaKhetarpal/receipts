@@ -1,0 +1,11 @@
+{
+  "source": "https://x.com/<handle>/status/<id>  (the real post: required)",
+  "url": "https://x.com/<handle>/status/<id>",
+  "token": "<the token's Solana mint address>",
+  "text": "<the post's text, copied exactly>",
+  "expected": [
+    { "kind": "holders", "quote": "<the words in the post>", "verdict": "true | false | cant_check" }
+  ],
+  "labelledBy": "<who worked out the verdicts>",
+  "labelledAt": "<YYYY-MM-DD>"
+}

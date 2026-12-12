@@ -10,7 +10,7 @@ export default function WatchTimeline({ meta, checks, now }: { meta: WatchMeta; 
   const left = Math.max(0, meta.days - checks.length);
   return (
     <div className="space-y-5" data-watch>
-      <section className="panel p-5 space-y-1">
+      <section className="card-soft p-5 sm:p-6 space-y-1">
         <p className="text-sm text-muted">Token</p>
         <p className="font-mono break-all">{meta.token}</p>
         <p className="text-sm">
