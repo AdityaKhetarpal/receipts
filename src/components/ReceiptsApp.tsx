@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import MemoView from "./MemoView";
 import FlowSteps from "./FlowSteps";
-import RadarRun from "./RadarRun";
+import ReceiptRun from "./ReceiptRun";
 import TokenLogo from "./TokenLogo";
 import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
@@ -69,16 +69,6 @@ function plainStep(m: string): string {
   if ((x = m.match(/^Rewriting the memo to fix (\d+)/))) return `${plural(+x[1], "figure", "figures")} didn't match. Rewriting the memo`;
   if (/^Verifying every figure/.test(m)) return "Checking every figure against its source";
   return m;
-}
-
-/** How many of the radar's six checks have their data, from real server events only. */
-function litFrom(steps: Step[]): number {
-  const has = (re: RegExp) => steps.some((s) => re.test(s.message));
-  if (has(/^Calculated \d+ figures/)) return 6;
-  if (has(/^Saved \d+ answers/)) return 4;
-  if (has(/similar tokens|to compare/)) return 3;
-  if (has(/^Fetching holders/)) return 1;
-  return 0;
 }
 
 type Kind = "memo" | "watch";
@@ -275,7 +265,6 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const stopped = phase === "error";
   const started = phase !== "idle" || stage !== "none" || !!props.initialSignature;
   const tokenLabel = EXAMPLES.find((e) => e.address === (pay?.address ?? address.trim()))?.label;
-  const lit = litFrom(steps);
   const subject = tokenLabel ?? (bundle?.address ? short(bundle.address) : address.trim() ? short(address.trim()) : "your token");
 
   const inputPanel = (
@@ -429,11 +418,13 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       )}
 
       {phase === "running" && (
-        <section className="rounded-[22px] bg-night text-band-fg p-5 sm:p-6 grid sm:grid-cols-[260px_1fr] gap-6 items-center">
-          <div className="justify-self-center"><RadarRun lit={lit} checked={false} /></div>
+        <section className="rounded-[22px] bg-night text-band-fg p-5 sm:p-6 grid sm:grid-cols-[300px_1fr] gap-6 items-start">
+          <div className="justify-self-center"><ReceiptRun steps={steps} subject={subject} amount={receipt?.amount} /></div>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold flex items-center gap-2"><span className="spinner text-mint" aria-hidden /> The agent is checking {subject}</h2>
-            <ol className="mt-3 space-y-1.5 text-sm" aria-live="polite">
+            <p className="mt-1 text-sm text-band-muted">Your receipt prints one line per stage. Every figure in the memo comes from CoinGecko and is checked before you see it.</p>
+            <p className="mt-4 text-xs uppercase tracking-wider text-band-muted">Live log</p>
+            <ol className="mt-2 space-y-1 text-[13px] text-band-muted" aria-live="polite">
               {steps.map((x, i) => (
                 <li key={i} className={x.kind === "ok" ? "text-mint" : x.kind === "bad" ? "text-[#ffc9c3]" : "text-band-fg"}>
                   {x.kind === "ok" ? "✓" : x.kind === "bad" ? "✗" : "›"} {x.message}
