@@ -73,11 +73,10 @@ function plainStep(m: string): string {
 
 type Kind = "memo" | "watch";
 
-export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string; center?: boolean }) {
+export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string; initialKind?: Kind; center?: boolean }) {
   const payer = usePayer();
-  const [kind, setKind] = useState<Kind>("memo");
-  // The pricing page's watch button links here with ?plan=watch, so that option starts selected.
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan") === "watch") setKind("watch"); }, []);
+  // The pricing page's watch button links to /?plan=watch, so that option starts selected.
+  const [kind, setKind] = useState<Kind>(props.initialKind ?? "memo");
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
   const watchPrice = props.watchPriceUsdc;

@@ -12,10 +12,10 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
 // ?token=<mint> pre-fills the address (used by the "open in Phantom" link on phones).
-async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
+async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[]; plan?: string | string[] }> }) {
   await connection();
   const { mode, priceUsdc, watchPriceUsdc, watchDays } = payConfig();
-  const token = (await searchParams).token;
+  const { token, plan } = await searchParams;
   return (
     <ReceiptsApp
       paymentMode={mode}
@@ -23,6 +23,7 @@ async function App({ searchParams }: { searchParams: Promise<{ token?: string | 
       watchPriceUsdc={watchPriceUsdc}
       watchDays={watchDays}
       initialAddress={typeof token === "string" ? token : ""}
+      initialKind={plan === "watch" ? "watch" : "memo"}
       center
     />
   );
