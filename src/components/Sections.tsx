@@ -232,12 +232,9 @@ export function ExamplesSection() {
         ))}
         <Link href="/#top" className="group relative overflow-hidden rounded-[20px] bg-night p-4 sm:p-5 h-full flex flex-col text-white shadow-[0_18px_40px_-24px_rgba(26,9,5,.7)]">
           <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-[radial-gradient(circle,rgba(255,122,47,.55),transparent_65%)]" />
-          <span className="relative inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-[#ffd2b8]">
-            <span className="size-1.5 rounded-full bg-[#ff7a2f]" aria-hidden />Coming soon
-          </span>
-          <p className="relative mt-3 text-base sm:text-lg font-semibold leading-tight">Many more tokens</p>
-          <p className="relative mt-1 text-sm text-[#ffd2b8] leading-snug">Can&apos;t wait? Any Solana token works today.</p>
-          <p className="relative mt-auto pt-4 text-[15px] font-semibold text-white group-hover:underline underline-offset-4">Check any token →</p>
+          <p className="relative font-mono text-sm text-[#ffd2b8]">Coming soon</p>
+          <p className="relative text-base sm:text-lg font-semibold leading-tight">Many more tokens</p>
+          <p className="relative mt-auto pt-5 text-[15px] font-semibold text-white group-hover:underline underline-offset-4">Check any token →</p>
         </Link>
       </div>
 

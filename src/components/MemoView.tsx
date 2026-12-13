@@ -211,11 +211,11 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
             ? <>All {memo.claims.length} figures match CoinGecko, re-checked in your browser. <button onClick={() => showSource()} className="underline underline-offset-2 hover:text-fg">See sources</button></>
             : <>{failed} {failed === 1 ? "figure doesn't" : "figures don't"} match CoinGecko. Don&apos;t rely on {failed === 1 ? "it" : "them"}.</>}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
           {faked
             ? <button onClick={() => { setMemo(bundle.memo); setFaked(null); }} className="btn-ghost">Undo the fake</button>
             : <FakeButton onClick={fake} align="right" />}
-          <button onClick={downloadPdf} disabled={pdfBusy} className="btn">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
+          <button onClick={downloadPdf} disabled={pdfBusy} className="btn w-full sm:w-auto">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
         </div>
       </div>
 
