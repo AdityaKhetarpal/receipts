@@ -77,16 +77,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const payer = usePayer();
   // The pricing page's watch button links to /?plan=watch, so that option starts selected.
   const [kind, setKind] = useState<Kind>(props.initialKind ?? "memo");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const away = (e: PointerEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
-  }, [menuOpen]);
+
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
   const watchPrice = props.watchPriceUsdc;
@@ -281,50 +272,48 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
 
   const inputPanel = (
     <div>
+      {/* The composer: the address on top, the plan and the pay button underneath, all in one card. */}
       <form
         onSubmit={(e) => { e.preventDefault(); start(); }}
-        className={`addr-bar w-full max-w-[600px] ${props.center ? "mx-auto" : ""} ${fieldError ? "is-error" : ""}`}
+        className={`composer w-full max-w-[640px] ${props.center ? "mx-auto" : ""} ${fieldError ? "is-error" : ""}`}
       >
-        <label htmlFor="addr" className="sr-only">Token address</label>
-        <input
-          id="addr"
-          value={address}
-          onChange={(e) => { setAddress(e.target.value); setFieldError(null); }}
-          placeholder="Paste a Solana token address"
-          spellCheck={false}
-          autoComplete="off"
-          aria-invalid={!!fieldError}
-          aria-describedby={fieldError ? "addr-err" : undefined}
-          className="addr-input"
-          disabled={busy}
-        />
-        {/* One button, two plans: the main part pays for the chosen plan, the arrow opens the choice. */}
-        <div ref={menuRef} className="addr-split">
-          <button type="submit" disabled={busy} className={`addr-go ${!free && watchPrice ? "addr-go-main" : ""}`}>
-            {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</>
-              : free ? "Get the memo (free)" : kind === "watch" ? `Memo + watch · ${price} USDC` : `Get the memo · ${price} USDC`}
-          </button>
+        <div className="composer-field">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden className="shrink-0 text-[#a39589]"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          <label htmlFor="addr" className="sr-only">Token address</label>
+          <input
+            id="addr"
+            value={address}
+            onChange={(e) => { setAddress(e.target.value); setFieldError(null); }}
+            placeholder="Paste a Solana token address"
+            spellCheck={false}
+            autoComplete="off"
+            aria-invalid={!!fieldError}
+            aria-describedby={fieldError ? "addr-err" : undefined}
+            className="composer-input"
+            disabled={busy}
+          />
+        </div>
+        <div className="composer-bar">
           {!free && watchPrice ? (
-            <button type="button" disabled={busy} className="addr-go addr-go-more" aria-haspopup="menu" aria-expanded={menuOpen}
-              aria-label="Choose a plan: one memo, or a memo with a daily watch" onClick={() => setMenuOpen((o) => !o)}>
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className={`transition-transform ${menuOpen ? "rotate-180" : ""}`}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-          ) : null}
-          {menuOpen && !free && watchPrice ? (
-            <div role="menu" aria-label="Choose a plan" className="addr-menu">
-              {([
-                ["memo", "One memo", props.priceUsdc, "A one-page memo with a source for every figure."],
-                ["watch", `Memo + ${watchDays}-day watch`, watchPrice, `The memo, then a re-check every day for ${watchDays} days. Changes are flagged.`],
-              ] as const).map(([k, title, usdc, line]) => (
-                <button key={k} type="button" role="menuitemradio" aria-checked={kind === k}
-                  onClick={() => { setKind(k); setMenuOpen(false); }} className={`addr-opt ${kind === k ? "is-on" : ""}`}>
-                  <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{title}</span><span className="font-semibold tabular-nums">{usdc} USDC</span></span>
-                  <span className="block mt-0.5 text-[13px] text-[#6b5f57] leading-snug">{line}</span>
-                </button>
-              ))}
-              <p className="px-3 pt-2 pb-1 text-[12px] text-[#6b5f57]">Paid in devnet test USDC. <a className="underline underline-offset-2" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get some free</a></p>
+            <div role="radiogroup" aria-label="Choose a plan" className={`seg ${kind === "watch" ? "is-watch" : ""}`}>
+              <span className="seg-thumb" aria-hidden />
+              <button type="button" role="radio" aria-checked={kind === "memo"} disabled={busy} onClick={() => setKind("memo")}
+                title="A one-page memo with a source for every figure">One memo</button>
+              <button type="button" role="radio" aria-checked={kind === "watch"} disabled={busy} onClick={() => setKind("watch")}
+                title={`The memo, then a re-check every day for ${watchDays} days`}>+ {watchDays}-day watch</button>
             </div>
-          ) : null}
+          ) : <span />}
+          <button type="submit" disabled={busy} className="composer-go">
+            {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</> : (
+              <>
+                <span>{free ? "Get the memo" : kind === "watch" ? "Get memo + watch" : "Get the memo"}</span>
+                {!free && <span className="composer-price">{price} USDC</span>}
+                <span className="composer-arrow" aria-hidden>
+                  <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7h8m-3.5-3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+              </>
+            )}
+          </button>
         </div>
       </form>
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
@@ -384,6 +373,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
               {phantomUrl && <p>On a phone? <a className="underline underline-offset-2 text-fg py-1" href={phantomUrl}>Open this page in Phantom</a> and pay there.</p>}
               {blinkUrl && <p>Or pay with the <a className="underline underline-offset-2 text-fg py-1" href={blinkUrl} target="_blank" rel="noreferrer">Solana Blink</a>.</p>}
               {!phone && <p>Or scan the QR code with a wallet set to devnet (<a className="underline underline-offset-2 text-fg py-1" href={pay.url}>payment link</a>).</p>}
+              <p>Paid in devnet test USDC. <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get some free</a>.</p>
               <p className="flex items-center gap-2"><span className="pulse-dot text-acc-2" aria-hidden>●</span> Waiting for your payment on Solana devnet…</p>
             </div>
           </div>

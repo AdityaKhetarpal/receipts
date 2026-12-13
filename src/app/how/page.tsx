@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nav, Footer } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { WhySection, WhatSection, HowSection, BreakSection, DataSection } from "@/components/Sections";
 
 const TITLE = "How it works: every number matched to CoinGecko";
@@ -16,8 +16,11 @@ export default function Page() {
   return (
     <>
       <Nav />
-      <main className="flex-1 pt-10">
-        <h1 className="sr-only">How it works</h1>
+      <main className="flex-1">
+        <PageHero eyebrow="How it works" title="Why you can trust the numbers">
+          Where the data comes from, how each figure is checked, and how to test it yourself.
+        </PageHero>
+        <div className="h-10 sm:h-14" />
         <WhySection />
         <WhatSection />
         <HowSection />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nav, Footer } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { FaqSection, FAQ } from "@/components/Sections";
 
 const TITLE = "FAQ";
@@ -24,8 +24,10 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <Nav />
-      <main className="flex-1 pt-10">
-        <h1 className="sr-only">Questions</h1>
+      <main className="flex-1">
+        <PageHero eyebrow="FAQ" title="Questions, answered">
+          Something else? <a className="underline underline-offset-4 text-white" href="https://github.com/AdityaKhetarpal/receipts/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a>.
+        </PageHero>
         <FaqSection />
       </main>
       <Footer />

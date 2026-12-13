@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PRIVATE_ROBOTS } from "@/lib/site";
 import MemoView from "@/components/MemoView";
-import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { loadMemo } from "@/lib/records";
 
 // Any saved memo: a paid memo (id = payment signature) or a watch's daily check.
@@ -15,10 +15,10 @@ async function Saved({ params }: { params: PageProps<"/m/[id]">["params"] }) {
   if (!bundle) notFound();
   return (
     <>
+      <MemoView bundle={bundle} />
       <p className="text-sm text-muted">
         A saved check. The figures are what CoinGecko returned at {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC.
       </p>
-      <MemoView bundle={bundle} />
     </>
   );
 }
@@ -29,11 +29,8 @@ export default function SavedMemoPage({ params }: PageProps<"/m/[id]">) {
   return (
     <>
       <Nav />
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <div>
-          <Eyebrow>Saved memo</Eyebrow>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-tight">Token memo</h1>
-        </div>
+      <PageHero eyebrow="Saved memo" title="Token memo" compact>Every figure re-verified in your browser.</PageHero>
+      <main className="relative flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 -mt-14 pb-10 space-y-6">
         <Suspense fallback={<div className="card-soft h-40 animate-pulse" />}>
           <Saved params={params} />
         </Suspense>

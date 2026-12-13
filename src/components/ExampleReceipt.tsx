@@ -31,10 +31,10 @@ export default function ExampleReceipt({ name }: { name: string }) {
   if (!bundle) return <div className="card-soft h-40 animate-pulse" />;
   return (
     <>
+      <MemoView bundle={bundle} />
       <p className="text-sm text-muted">
         A saved check. The figures are what CoinGecko returned at {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC.
       </p>
-      <MemoView bundle={bundle} />
     </>
   );
 }

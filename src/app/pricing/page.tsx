@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nav, Footer } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { PricingSection } from "@/components/Sections";
 
 const TITLE = "Pricing";
@@ -16,8 +16,10 @@ export default function Page() {
   return (
     <>
       <Nav />
-      <main className="flex-1 pt-10">
-        <h1 className="sr-only">Pricing</h1>
+      <main className="flex-1">
+        <PageHero eyebrow="Pricing" title="Pay per memo" compact>
+          No account, no subscription. Pay with any Solana wallet, a Solana Pay QR code or a Blink. Test USDC on devnet for now.
+        </PageHero>
         <PricingSection />
       </main>
       <Footer />

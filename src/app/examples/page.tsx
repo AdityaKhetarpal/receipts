@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nav, Footer } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { ExamplesSection } from "@/components/Sections";
 
 const TITLE = "Example memos";
@@ -16,8 +16,8 @@ export default function Page() {
   return (
     <>
       <Nav />
-      <main className="flex-1 pt-10">
-        <h1 className="sr-only">Example memos</h1>
+      <main className="flex-1">
+        <PageHero eyebrow="Examples" title="Open a finished memo">Real saved checks of memecoins, majors and tokenized stocks on Solana.</PageHero>
         <ExamplesSection />
       </main>
       <Footer />

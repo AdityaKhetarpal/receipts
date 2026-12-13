@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ClaimChecker from "@/components/ClaimChecker";
-import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
 
 const TITLE = "Check a claim: is that Solana shill post true?";
@@ -20,15 +20,10 @@ export default function CheckPage() {
   return (
     <>
       <Nav />
+      <PageHero eyebrow="Check a claim" title="Is that post about a Solana token true?">
+        Someone posts &ldquo;200k holders, dev holds 0%, LP burned&rdquo;. Paste it here and see which claims are real, using CoinGecko data from the moment it was posted.
+      </PageHero>
       <main className="flex-1 mx-auto w-full max-w-[880px] px-5 sm:px-8 py-12 space-y-8">
-        <header className="space-y-3">
-          <Eyebrow>Check a claim</Eyebrow>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05]">Is that post about a Solana token true?</h1>
-          <p className="text-lg text-muted max-w-2xl">
-            Someone posts &ldquo;200k holders, dev holds 0%, LP burned&rdquo;. Paste that post here and find out which of its claims are real, using CoinGecko data from the moment it was posted.
-          </p>
-        </header>
-
         {/* What happens, and what you walk away with */}
         <section aria-label="How it works" className="grid gap-6 sm:grid-cols-[1fr_1.1fr]">
           <ol className="space-y-3 text-[15px]">

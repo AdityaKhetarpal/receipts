@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ExampleReceipt from "@/components/ExampleReceipt";
-import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
+import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { SAVED } from "@/components/answers";
 
 // Saved checks that ship with the site (public/examples). Anything else is a 404.
@@ -26,11 +26,8 @@ export default async function ExamplePage({ params }: PageProps<"/e/[name]">) {
   return (
     <>
       <Nav />
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <div>
-          <Eyebrow>Saved memo</Eyebrow>
-          <h1 className="sr-only">{title}</h1>
-        </div>
+      <PageHero eyebrow="Saved memo" title={title} compact>A real past check, re-verified in your browser.</PageHero>
+      <main className="relative flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 -mt-14 pb-10 space-y-6">
         <ExampleReceipt name={name} />
       </main>
       <Footer />

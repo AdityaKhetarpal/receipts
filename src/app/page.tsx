@@ -17,9 +17,12 @@ function InputShell() {
   const { priceUsdc } = payConfig();
   return (
     <div aria-hidden>
-      <div className="addr-bar w-full max-w-[600px] mx-auto">
-        <span className="addr-input flex items-center !text-[15px] !font-sans text-[#8a7d74]">Paste a Solana token address</span>
-        <span className="addr-go opacity-90">Get the memo · {priceUsdc} USDC</span>
+      <div className="composer w-full max-w-[640px] mx-auto">
+        <div className="composer-field"><span className="composer-input text-[#8a7d74] !font-sans !text-[16px]">Paste a Solana token address</span></div>
+        <div className="composer-bar">
+          <span className="seg"><span className="seg-thumb" /><span className="h-9 px-3.5 grid place-items-center text-sm font-semibold relative">One memo</span><span className="h-9 px-3.5 grid place-items-center text-sm font-semibold text-[#6b5f57] relative">+ 7-day watch</span></span>
+          <span className="composer-go">Get the memo<span className="composer-price">{priceUsdc} USDC</span><span className="composer-arrow" /></span>
+        </div>
       </div>
       <div className="mt-5 h-[34px]" />
     </div>
@@ -78,7 +81,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <p className="mt-6 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[560px] text-balance">
               A one-page memo from live CoinGecko data. Every number shows its source.
             </p>
-            <div className="mt-10 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none">
+            <div className="mt-10 w-full max-w-[640px] text-left">
               <Suspense fallback={<InputShell />}>
                 <App searchParams={searchParams} />
               </Suspense>

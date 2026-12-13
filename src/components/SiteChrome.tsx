@@ -61,3 +61,16 @@ export function Footer() {
 export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
   return <p className={`text-sm font-semibold ${dark ? "text-mint" : "text-acc"}`}>{children}</p>;
 }
+
+/** The ember band every page opens with, so inner pages carry the home page's look. */
+export function PageHero({ eyebrow, title, children, compact }: { eyebrow: string; title: React.ReactNode; children?: React.ReactNode; compact?: boolean }) {
+  return (
+    <section className={`ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] ${compact ? "pt-12 pb-20 sm:pt-16 sm:pb-24" : "pt-14 pb-16 sm:pt-20 sm:pb-20"} overflow-hidden`}>
+      <div className="mx-auto max-w-[880px] text-center flex flex-col items-center">
+        <p className="text-sm font-semibold text-[#ffe1cf] tracking-wide">{eyebrow}</p>
+        <h1 className="mt-3 text-[38px] sm:text-6xl font-bold leading-[1] tracking-[-0.045em] text-balance">{title}</h1>
+        {children ? <div className="mt-5 text-lg text-[#ffe1cf] leading-relaxed max-w-[620px] text-balance">{children}</div> : null}
+      </div>
+    </section>
+  );
+}

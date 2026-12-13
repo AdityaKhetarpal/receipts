@@ -214,11 +214,10 @@ export function ExamplesSection() {
   return (
     <>
     {/* Saved memos: no wallet needed */}
-    <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
-      <Eyebrow>Examples</Eyebrow>
-      <h2 className={`mt-2 ${H2}`}>Open a finished memo</h2>
-      <p className="mt-4 text-lg text-muted">Real saved checks: memecoins, majors and tokenized stocks on Solana. Free to open, no wallet needed.</p>
-      <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+    <section id="example" className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-14 pb-20 sm:pb-24">
+      <h2 className="text-2xl font-semibold tracking-tight">Saved memos</h2>
+      <p className="mt-2 text-muted">Free to open, no wallet needed.</p>
+      <div className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {SAVED.map((s) => (
           <Link key={s.slug} href={`/e/${s.slug}`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
             <div className="flex items-center gap-3 min-w-0">
@@ -249,9 +248,15 @@ export function ExamplesSection() {
             <p className="mt-auto pt-5 text-[15px] font-semibold text-acc">Run it live →</p>
           </Link>
         ))}
-        <div className="rounded-[20px] border border-dashed border-line-2 p-4 sm:p-5 grid place-items-center text-center text-muted font-medium">
-          Many more coming soon
-        </div>
+        <Link href="/#top" className="group relative overflow-hidden rounded-[20px] bg-night p-4 sm:p-5 h-full flex flex-col text-white shadow-[0_18px_40px_-24px_rgba(26,9,5,.7)]">
+          <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-[radial-gradient(circle,rgba(255,122,47,.55),transparent_65%)]" />
+          <span className="relative inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-[#ffd2b8]">
+            <span className="size-1.5 rounded-full bg-[#ff7a2f]" aria-hidden />Coming soon
+          </span>
+          <p className="relative mt-3 text-base sm:text-lg font-semibold leading-tight">Many more tokens</p>
+          <p className="relative mt-1 text-sm text-[#ffd2b8] leading-snug">Can&apos;t wait? Any Solana token works today.</p>
+          <p className="relative mt-auto pt-4 text-[15px] font-semibold text-white group-hover:underline underline-offset-4">Check any token →</p>
+        </Link>
       </div>
     </section>
     </>
@@ -262,15 +267,7 @@ export function PricingSection() {
   return (
     <>
     {/* Pricing */}
-    <section id="pricing" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-10 items-start">
-      <div>
-        <Eyebrow>Pricing</Eyebrow>
-        <h2 className={`mt-2 ${H2}`}>Pay per memo</h2>
-        <p className="mt-4 text-lg text-muted">No account, no subscription. Test USDC on Solana devnet for now.</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className="chip bg-white">Any Solana wallet</span><span className="chip bg-white">Solana Pay QR</span><span className="chip bg-white">Blink</span>
-        </div>
-      </div>
+    <section id="pricing" className="relative mx-auto max-w-[820px] px-5 sm:px-8 -mt-12 sm:-mt-14 pb-20 sm:pb-24">
       <Suspense fallback={<div className="h-64 rounded-[20px] bg-white animate-pulse" />}><Prices /></Suspense>
     </section>
     </>
@@ -302,12 +299,7 @@ export function FaqSection() {
   return (
     <>
     {/* FAQ */}
-    <section id="faq" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-10">
-      <div>
-        <Eyebrow>FAQ</Eyebrow>
-        <h2 className={`mt-2 ${H2}`}>Questions</h2>
-        <p className="mt-4 text-lg text-muted">Something else? <a className="underline underline-offset-4 hover:text-fg" href="https://github.com/AdityaKhetarpal/receipts/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a>.</p>
-      </div>
+    <section id="faq" className="mx-auto max-w-[820px] px-5 sm:px-8 pt-12 pb-20 sm:pb-24">
       <div>
         {FAQ.map((f) => (
           <details key={f.q} className="group border-t border-line-2 last:border-b py-5">

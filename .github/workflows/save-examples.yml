@@ -1,11 +1,10 @@
-# Saves receipts for example tokens that don't have one yet and commits them for review,
-# never straight to main. Run from a pull request's branch (Run workflow > "Use workflow
-# from"), the receipts land on that branch and show up in its Vercel preview. Run from main,
-# they land on the branch example-receipts, ready for a pull request.
+# Saves receipts for example tokens that don't have one yet and commits them to the same branch,
+# so a new token on the Examples page gets its saved memo with nobody pressing anything.
+# Runs on its own: whenever src/lib/examples.json changes on any branch (e.g. a new token is added),
+# and once a week on main as a backstop. It can still be run by hand from the Actions tab.
+# Only verified memos are saved, and npm test must pass before anything is committed.
 # Needs a repository secret COINGECKO_API_KEY. For a free Demo key, also add a
 # repository variable COINGECKO_API_PLAN=demo (default is pro, for Analyst/Pro keys).
-# Run it from the Actions tab (Save example receipts > Run workflow). It also runs
-# when src/lib/examples.json changes on main, e.g. after adding a new example token.
 name: Save example receipts
 
 on:
@@ -16,8 +15,9 @@ on:
         required: false
         default: ""
   push:
-    branches: [main]
-    paths: [src/lib/examples.json]
+    paths: [src/lib/examples.json, scripts/save-examples.mts, .github/workflows/save-examples.yml]
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: write
@@ -83,8 +83,12 @@ jobs:
             git config user.email "80028073+AdityaKhetarpal@users.noreply.github.com"
             git add public/examples src/lib/examples.json
             git commit -m "Save example receipts"
-            if [ "$GITHUB_REF_NAME" = "main" ]; then target=example-receipts; else target="$GITHUB_REF_NAME"; fi
-            git push origin "HEAD:refs/heads/$target"
+            # Commit to the branch that changed, so its Vercel deployment picks the receipts up.
+            target="$GITHUB_REF_NAME"
+            for i in 1 2 3; do
+              git pull --rebase origin "$target" && git push origin "HEAD:refs/heads/$target" && break
+              sleep 5
+            done
             echo "::notice::Receipts pushed to branch $target. Open its Vercel preview to check them before merging."
           fi
 
