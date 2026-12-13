@@ -3,6 +3,7 @@
 // Renders a finished memo. The check runs again right here in the browser on every render,
 // so "Try to fake a number" shows it catching a changed figure, live.
 
+import FakeButton from "@/components/FakeButton";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Ledger, type ApiEntry, type LedgerEntry } from "@/lib/ledger";
 import { SECTION_KEYS, SECTION_TITLES, type Claim, type Memo } from "@/lib/memo-schema";
@@ -213,7 +214,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
         <div className="flex flex-wrap gap-2">
           {faked
             ? <button onClick={() => { setMemo(bundle.memo); setFaked(null); }} className="btn-ghost">Undo the fake</button>
-            : <button onClick={fake} className="btn-ghost">Try to fake a number</button>}
+            : <FakeButton onClick={fake} align="right" />}
           <button onClick={downloadPdf} disabled={pdfBusy} className="btn">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
         </div>
       </div>

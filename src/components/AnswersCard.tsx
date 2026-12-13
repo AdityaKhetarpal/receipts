@@ -4,6 +4,7 @@
 // Tabs switch between the saved example checks. "Try to fake a number" raises one
 // figure by 25% right here, and the same check that guards every paid memo catches it.
 
+import FakeButton from "@/components/FakeButton";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Ledger } from "@/lib/ledger";
@@ -99,7 +100,7 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {faked
           ? <button onClick={() => setFaked(null)} className="btn-ghost">Undo the fake</button>
-          : <button onClick={fake} disabled={!view} className="btn-ghost">Try to fake a number</button>}
+          : <FakeButton onClick={fake} disabled={!view} />}
         <Link href={`/e/${slug}`} className="btn-ghost">Open the full memo →</Link>
       </div>
       <p className="mt-3 text-xs text-muted">Data by CoinGecko API · Checked again in your browser just now</p>

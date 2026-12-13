@@ -134,7 +134,8 @@ const FAQ = [
   { q: "Why does it exist?", a: "Token numbers get passed around in posts, group chats and chatbot answers with no source, and many are wrong. Here every figure is matched to CoinGecko before you see it, so you can check before you buy." },
   { q: "Does an AI write the memo?", a: "Yes, Gemini (or a backup) writes it, but it can't type numbers. Code fills in and checks every figure." },
   { q: "What if a number doesn't match?", a: "It's rewritten up to twice. If a figure still fails, it's marked in red and the memo says Not verified." },
-  { q: "Can I check it myself?", a: "Yes. Press Try to fake a number on any memo, or re-check the proof file offline." },
+  { q: "What does \"Try to fake a number\" mean?", a: "It's a test you can run on any memo to see the checker work. Press it and one figure, say the holder count, goes up by 25%, only in your browser. The checker compares every figure with the CoinGecko data saved when the memo was made, finds the one that no longer matches, and marks the memo Not verified with that figure in red. This matters because it shows no one can quietly change a number after the fact, not the AI writer and not us. Nothing is saved: press Undo to put the real figure back." },
+  { q: "Can I check it myself?", a: "Yes. Press Try to fake a number on any memo, or download the proof file and re-check it offline." },
   { q: "Is this real money?", a: "Not yet. It runs on Solana devnet with free test USDC." },
   { q: "Is this financial advice?", a: "No. It shows you the data and where it came from." },
 ];

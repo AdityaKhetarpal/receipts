@@ -3,6 +3,7 @@
 // "Try to break it": six figures from the saved BONK memo, each with its source, checked in
 // your browser. "Try to fake a number" raises one by 25% and the same check catches it.
 
+import FakeButton from "@/components/FakeButton";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Ledger } from "@/lib/ledger";
@@ -57,7 +58,7 @@ export default function ProofTable() {
         <div className="mt-6 flex flex-wrap gap-2">
           {faked
             ? <button onClick={() => setFaked(null)} className="btn">Put it back</button>
-            : <button onClick={fake} disabled={!view} className="btn">Try to fake a number</button>}
+            : <FakeButton onClick={fake} disabled={!view} className="btn" />}
           <Link href="/e/bonk" className="btn-ghost">Open the full memo</Link>
         </div>
         {faked && (
