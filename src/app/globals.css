@@ -179,29 +179,20 @@ body {
   .how-body { margin-top: 0; }
   .how-scene { max-width: 170px; }
 }
-/* The looping pictures only move once their step is in view. */
-.how-step.is-on .how-packet { animation: how-drop 1.8s cubic-bezier(.5, 0, .7, .4) infinite both; }
-@keyframes how-drop { 0% { transform: translate(var(--x, 0), -10px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x, 0), 72px) scale(.6); opacity: 0; } }
-.how-packet:nth-child(1) { --x: 44px; } .how-packet:nth-child(2) { --x: 70px; } .how-packet:nth-child(3) { --x: 96px; }
-.how-step.is-on .how-bar { animation: how-grow 2.4s ease-in-out infinite alternate both; }
-@keyframes how-grow { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
-.how-trend { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.how-step.is-on .how-trend { animation: how-draw 2.4s ease-in-out .4s infinite alternate both; }
-@keyframes how-draw { to { stroke-dashoffset: 0; } }
-.how-step.is-on .how-line { transform-box: fill-box; transform-origin: left center; animation: how-type 3.2s ease-out infinite both; }
-@keyframes how-type { 0% { transform: scaleX(0); } 30%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .2; } }
-.how-step.is-on .how-ref { transform-box: fill-box; transform-origin: center; animation: how-pulse 1.6s ease-in-out infinite; }
-@keyframes how-pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(255, 90, 31, .6)); } }
-.how-step.is-on .how-caret { animation: how-blink 1s steps(1) infinite; }
-@keyframes how-blink { 50% { opacity: 0; } }
-.how-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.how-step.is-on .how-tick { animation: how-tickdraw 3s ease-out infinite both; }
-@keyframes how-tickdraw { 0% { stroke-dashoffset: 1; } 20%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: .3; } }
-.how-step.is-on .how-stamp { transform-box: fill-box; transform-origin: center; animation: how-stamp 3s ease-out infinite both; }
-@keyframes how-stamp { 0%, 45% { transform: scale(0); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 62%, 92% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
-/* Reduced motion: the finished pictures, still. */
-.is-static .how-trend, .is-static .how-tick { stroke-dashoffset: 0; }
-.is-static .how-packet { transform: translate(var(--x, 0), 30px); }
+/* Each step plays once, in turn (HowTimeline adds .is-on one step at a time). */
+.how-progress { transform: scaleX(var(--p, 0)); transition: transform .9s ease; }
+.how-chip { opacity: 0; }
+.how-step.is-on .how-chip { animation: how-drop .9s cubic-bezier(.5, 0, .5, 1) both; }
+@keyframes how-drop { 0% { opacity: 0; transform: translateY(-6px); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(40px); } }
+.how-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how-step.is-on .how-draw { transition: stroke-dashoffset .9s ease-out; stroke-dashoffset: var(--to, 0); }
+.how-grow { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.how-step.is-on .how-grow { transition: transform .6s ease-out; transform: scaleX(1); }
+.how-step.is-on .how-late { transition-delay: .35s; }
+.is-static .how-chip { opacity: 1; }
+.is-static .how-draw { stroke-dashoffset: var(--to, 0); }
+.is-static .how-grow { transform: none; }
+@media (max-width: 767px) { .how-progress { transform: scaleY(var(--p, 0)); } }
 
 /* The address bar: one rounded shape, the button inside it, an ember glow on focus. */
 .addr-bar {
