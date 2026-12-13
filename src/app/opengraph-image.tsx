@@ -10,7 +10,7 @@ const Check = ({ color, w }: { color: string; w: number }) => (
   <div style={{ width: w, height: w / 2, borderLeft: `3px solid ${color}`, borderBottom: `3px solid ${color}`, transform: "rotate(-45deg) translate(1px, -2px)" }} />
 );
 
-const ROWS = ["Who holds it?", "Can more be made?", "Can wallets be frozen?", "Is there enough liquidity?", "How spread out is it?", "Where is the price heading?"];
+const ROWS = ["Who holds it?", "Can more be made?", "Can wallets be frozen?", "Is there enough liquidity?", "How spread out is it?", "How has the price moved?"];
 
 export default function OpengraphImage() {
   return new ImageResponse(

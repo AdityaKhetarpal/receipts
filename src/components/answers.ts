@@ -43,7 +43,7 @@ const SPECS: Spec[] = [
       : "Not enough pool data" },
   { key: "spread", question: "How spread out is it?", ref: "D:largest_pool_liquidity_share_pct",
     render: (v) => (typeof v === "number" ? `Largest pool holds ${formatValue(v, "pct")} of liquidity` : "Not enough pool data") },
-  { key: "trend", question: "Where is the price heading?", ref: "D:price_change_30d_pct",
+  { key: "trend", question: "How has the price moved?", ref: "D:price_change_30d_pct",
     render: (v) => (typeof v === "number" ? `${v > 0 ? "+" : ""}${formatValue(v, "pct")} over 30 days` : "Not enough price history") },
 ];
 

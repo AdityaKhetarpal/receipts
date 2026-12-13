@@ -96,10 +96,8 @@ export default function HowTimeline({ steps }: { steps: Step[] }) {
           scrollTrigger: { trigger: el, start: "top 75%", end: vertical ? "bottom 60%" : "center 45%", scrub: 0.6 },
         });
         gsap.utils.toArray<HTMLElement>(".how-step").forEach((step) => {
-          gsap.from(step, {
-            y: 36, opacity: 0, duration: 0.8, ease: "power3.out",
-            scrollTrigger: { trigger: step, start: "top 85%", onEnter: () => step.classList.add("is-on") },
-          });
+          // Steps are always visible (no fade-in on scroll); entering only starts the small picture.
+          ScrollTrigger.create({ trigger: step, start: "top 85%", onEnter: () => step.classList.add("is-on") });
         });
       }, el);
       cleanup = () => ctx.revert();

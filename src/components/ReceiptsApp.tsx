@@ -293,7 +293,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       </form>
       {!free && watchPrice ? (
         <fieldset className={`mt-3 flex flex-wrap gap-2 text-sm ${props.center ? "justify-center" : ""}`}>
-          <legend className="sr-only">What to buy</legend>
+          <legend className="sr-only">Choose what to get</legend>
           <label className="chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2">
             <input type="radio" name="kind" className="sr-only" checked={kind === "memo"} onChange={() => setKind("memo")} disabled={busy} />
             One memo · {props.priceUsdc} USDC

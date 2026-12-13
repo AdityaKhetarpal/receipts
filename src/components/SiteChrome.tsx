@@ -14,8 +14,8 @@ import BrandMark from "./BrandMark";
 import { GITHUB, GitHubIcon } from "./NavBar";
 
 const FOOT = [
-  { title: "Product", links: [{ href: "/#top", label: "Get a memo" }, { href: "/check", label: "Check a claim" }, { href: "/#example", label: "Examples" }, { href: "/#pricing", label: "Pricing" }] },
-  { title: "Trust", links: [{ href: "/#how", label: "How it works" }, { href: "/#break", label: "Try to break it" }, { href: "/#data", label: "Data sources" }, { href: "/#faq", label: "FAQ" }] },
+  { title: "Product", links: [{ href: "/#top", label: "Check a token" }, { href: "/check", label: "Check a claim" }, { href: "/examples", label: "Examples" }, { href: "/pricing", label: "Pricing" }] },
+  { title: "Trust", links: [{ href: "/how", label: "How it works" }, { href: "/how#break", label: "Try to break it" }, { href: "/how#data", label: "Data sources" }, { href: "/faq", label: "FAQ" }] },
   { title: "Built with", links: [{ href: "https://www.coingecko.com/en/api", label: "CoinGecko API", ext: true }, { href: "https://solana.com", label: "Solana", ext: true }, { href: GITHUB, label: "GitHub", ext: true }] },
 ];
 

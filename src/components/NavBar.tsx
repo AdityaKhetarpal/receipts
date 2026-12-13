@@ -7,10 +7,10 @@ import { usePayer } from "./wallet/payer";
 
 const LINKS = [
   { href: "/check", label: "Check a claim" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#example", label: "Examples" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/how", label: "How it works" },
+  { href: "/examples", label: "Examples" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
 ];
 export const GITHUB = "https://github.com/AdityaKhetarpal/receipts";
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -65,7 +65,7 @@ export default function NavBar() {
         <div className="ml-auto flex items-center gap-2">
           <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Source on GitHub" className="hdr-icon hidden sm:grid"><GitHubIcon /></a>
           <span className="hidden md:contents">{wallet}</span>
-          <Link href="/#top" onClick={close} className="hdr-btn">Get a memo</Link>
+          <Link href="/#top" onClick={close} className="hdr-btn">Check a token</Link>
           <button type="button" className="hdr-icon hdr-menu-btn" aria-expanded={open} aria-controls="hdr-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
             <span className={`hdr-burger ${open ? "is-open" : ""}`} aria-hidden><i /><i /></span>
           </button>
