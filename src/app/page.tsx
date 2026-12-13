@@ -12,6 +12,20 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
 // ?token=<mint> pre-fills the address (used by the "open in Phantom" link on phones).
+// Shown while the live form streams in: the same white bar, field and button, so nothing jumps or looks empty.
+function InputShell() {
+  const { priceUsdc } = payConfig();
+  return (
+    <div aria-hidden>
+      <div className="addr-bar w-full max-w-[600px] mx-auto">
+        <span className="addr-input flex items-center !text-[15px] !font-sans text-[#8a7d74]">Paste a Solana token address</span>
+        <span className="addr-go opacity-90">Get the memo · {priceUsdc} USDC</span>
+      </div>
+      <div className="mt-5 h-[34px]" />
+    </div>
+  );
+}
+
 async function App({ searchParams }: { searchParams: Promise<{ token?: string | string[]; plan?: string | string[] }> }) {
   await connection();
   const { mode, priceUsdc, watchPriceUsdc, watchDays } = payConfig();
@@ -56,23 +70,23 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Nav />
       <main className="flex-1">
         {/* Hero: the ember frame, with the input on top and a real saved check below */}
-        <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-12 sm:pt-16 overflow-hidden">
+        <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-16 sm:pt-24 overflow-hidden">
           <div className="mx-auto max-w-[1040px] text-center flex flex-col items-center">
             <h1 className="text-[40px] sm:text-6xl lg:text-[68px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
               Check a Solana token before you buy.
             </h1>
-            <p className="mt-5 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[560px] text-balance">
+            <p className="mt-6 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[560px] text-balance">
               A one-page memo from live CoinGecko data. Every number shows its source.
             </p>
-            <div className="mt-7 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
-              <Suspense fallback={<div className="h-[148px] rounded-full bg-white/15 animate-pulse" />}>
+            <div className="mt-10 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none">
+              <Suspense fallback={<InputShell />}>
                 <App searchParams={searchParams} />
               </Suspense>
             </div>
           </div>
 
           {/* Why it exists, what it does, one hard fact: plain columns on the frame, no cards */}
-          <ul className="mt-12 mx-auto max-w-[900px] grid sm:grid-cols-3 gap-x-10 gap-y-5 text-left">
+          <ul className="mt-20 sm:mt-24 mx-auto max-w-[900px] grid sm:grid-cols-3 gap-x-12 gap-y-7 text-left">
             <li className="border-t border-white/25 pt-4">
               <p className="text-sm font-semibold text-white">The problem</p>
               <p className="mt-1 text-[15px] leading-snug text-[#ffe1cf]">Token numbers get shared with no source.</p>
@@ -88,7 +102,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </ul>
 
           {/* The live demo: a real saved check in a browser frame. Switch tokens, open it, try to break it. */}
-          <div className="mt-14 mx-auto max-w-[820px] rounded-t-[22px] bg-night px-3 pb-3 sm:px-4 sm:pb-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)] [&_.card-soft]:!bg-white">
+          <div className="mt-20 sm:mt-24 mx-auto max-w-[820px] rounded-t-[22px] bg-night px-3 pb-3 sm:px-4 sm:pb-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)] [&_.card-soft]:!bg-white">
             <AnswersCard frameHost={new URL(SITE_URL).host} />
           </div>
         </section>

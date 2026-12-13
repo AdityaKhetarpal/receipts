@@ -50,6 +50,36 @@
     "logo": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376"
   },
   {
+    "slug": "jup",
+    "label": "JUP",
+    "symbol": "JUP",
+    "name": "Jupiter",
+    "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "saved": false,
+    "group": "hero",
+    "logo": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489"
+  },
+  {
+    "slug": "ray",
+    "label": "RAY",
+    "symbol": "RAY",
+    "name": "Raydium",
+    "address": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "saved": false,
+    "group": "hero",
+    "logo": "https://coin-images.coingecko.com/coins/images/13928/large/PSigc4ie_400x400.jpg?1696513668"
+  },
+  {
+    "slug": "jto",
+    "label": "JTO",
+    "symbol": "JTO",
+    "name": "Jito",
+    "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+    "saved": false,
+    "group": "hero",
+    "logo": "https://coin-images.coingecko.com/coins/images/33228/large/jto.png?1701137022"
+  },
+  {
     "slug": "btc",
     "label": "BTC",
     "symbol": "cbBTC",

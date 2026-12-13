@@ -6,7 +6,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { postHash } from "@/lib/claims/post";
 import { MAX_POST_CHARS } from "@/lib/claims/run";
-import { buildPaymentTx, newReference, payConfig, priceFor, transferRequestURL } from "@/lib/solana";
+import { buildPaymentTx, newReference, payConfig, priceFor, transactionRequestURL } from "@/lib/solana";
 
 export async function POST(req: Request) {
   const { text, account } = (await req.json().catch(() => ({}))) as { text?: string; account?: string };
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
         amount: priceFor("check"),
       });
     }
-    return Response.json({ url: transferRequestURL(hash, reference, "check"), reference: reference.toBase58(), amount: priceFor("check") });
+    return Response.json({ url: transactionRequestURL(new URL(req.url).origin, hash, reference, "check"), reference: reference.toBase58(), amount: priceFor("check") });
   } catch (err) {
     return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }

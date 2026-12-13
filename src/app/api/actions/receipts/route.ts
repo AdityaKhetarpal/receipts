@@ -16,9 +16,12 @@ export function OPTIONS() {
 export function GET(req: Request) {
   const origin = new URL(req.url).origin;
   const preset = new URL(req.url).searchParams.get("token") ?? "";
+  // A Blink opened from the page carries the page's payment reference, so the page can see the payment land.
+  const ref = new URL(req.url).searchParams.get("reference") ?? "";
+  const refQ = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ref) ? `&reference=${ref}` : "";
   const { priceUsdc, watchPriceUsdc, watchDays } = payConfig();
   const href = (kind: string) => preset && isSolanaAddress(preset)
-    ? `/api/actions/receipts?token=${preset}&kind=${kind}`
+    ? `/api/actions/receipts?token=${preset}&kind=${kind}${refQ}`
     : `/api/actions/receipts?token={token}&kind=${kind}`;
   const tokenParam = preset ? {} : {
     parameters: [{
@@ -62,7 +65,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { tx } = await buildPaymentTx(account, token, undefined, kind);
+    let reference: PublicKey | undefined;
+    try { reference = q.get("reference") ? new PublicKey(q.get("reference")!) : undefined; } catch { reference = undefined; }
+    const { tx } = await buildPaymentTx(account, token, reference, kind);
     const payload = await createPostResponse({
       fields: {
         type: "transaction",

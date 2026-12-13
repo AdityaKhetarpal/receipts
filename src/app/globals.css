@@ -220,6 +220,18 @@ body {
 .addr-go:active { transform: scale(.98); }
 .addr-go:disabled { opacity: .6; cursor: wait; }
 .addr-go:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+/* Split button: pay on the left, choose the plan on the right. */
+.addr-split { position: relative; display: flex; }
+.addr-go-main { flex: 1; border-radius: 999px 0 0 999px; padding-right: 16px; }
+.addr-go-more { border-radius: 0 999px 999px 0; padding: 0 16px 0 14px; border-left: 1px solid rgba(255, 255, 255, .2); }
+.addr-menu {
+  position: absolute; z-index: 40; top: calc(100% + 10px); right: 0; width: min(340px, calc(100vw - 40px)); padding: 6px;
+  border-radius: 18px; background: #fff; color: #141414; text-align: left; box-shadow: 0 0 0 1px rgba(20, 20, 20, .08), 0 24px 48px -16px rgba(26, 9, 5, .45);
+}
+.addr-opt { display: block; width: 100%; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 15px; cursor: pointer; }
+.addr-opt:hover { background: #f6efe9; }
+.addr-opt.is-on { background: #fff1e8; box-shadow: inset 0 0 0 1.5px #ff7a2f; }
+.chip-soon { background: transparent !important; box-shadow: inset 0 0 0 1px var(--line-2) !important; font-size: 13px; opacity: .85; cursor: default; }
 
 /* Header: quiet and solid. Transparent at the top, a hairline and blur once you scroll. */
 .hdr { position: sticky; top: 0; z-index: 50; background: transparent; transition: background .2s ease, box-shadow .2s ease; }

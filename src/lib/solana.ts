@@ -70,6 +70,12 @@ export function transferRequestURL(token: string, reference: PublicKey, kind: Pa
   return `solana:${cfg.recipient.toBase58()}?${q.toString()}`;
 }
 
+/** Solana Pay transaction request link: the wallet fetches the transaction from /api/pay/request. */
+export function transactionRequestURL(origin: string, token: string, reference: PublicKey, kind: PaymentKind = "memo"): string {
+  const q = new URLSearchParams({ token, reference: reference.toBase58(), kind });
+  return `solana:${encodeURIComponent(`${origin}/api/pay/request?${q.toString()}`)}`;
+}
+
 export const newReference = () => Keypair.generate().publicKey;
 
 /** Find the first confirmed transaction that includes the reference key (Solana Pay pattern). */

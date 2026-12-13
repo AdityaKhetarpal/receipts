@@ -3,7 +3,7 @@
 
 import { PublicKey } from "@solana/web3.js";
 import { isSolanaAddress } from "@/lib/run";
-import { findSignatureByReference, newReference, payConfig, priceFor, transferRequestURL } from "@/lib/solana";
+import { findSignatureByReference, newReference, payConfig, priceFor, transactionRequestURL } from "@/lib/solana";
 
 
 export async function POST(req: Request) {
@@ -14,7 +14,8 @@ export async function POST(req: Request) {
     const reference = newReference();
     const cfg = payConfig();
     return Response.json({
-      url: transferRequestURL(address, reference, kind),
+      // A transaction request, so the wallet signs our transfer with its memo and reference intact.
+      url: transactionRequestURL(new URL(req.url).origin, address, reference, kind),
       reference: reference.toBase58(),
       kind,
       amount: priceFor(kind),

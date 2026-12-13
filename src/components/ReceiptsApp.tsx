@@ -77,6 +77,16 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const payer = usePayer();
   // The pricing page's watch button links to /?plan=watch, so that option starts selected.
   const [kind, setKind] = useState<Kind>(props.initialKind ?? "memo");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const away = (e: PointerEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [menuOpen]);
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
   const watchPrice = props.watchPriceUsdc;
@@ -248,7 +258,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
 
   // Only rendered after a click, so reading window here is safe.
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const blinkUrl = origin && address ? `https://dial.to/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/receipts?token=${address.trim()}&kind=${kind}`)}&cluster=devnet` : "";
+  // The Blink carries this payment's reference, so the page sees a Blink payment land just like a QR one.
+  const blinkUrl = origin && address ? `https://dial.to/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/receipts?token=${address.trim()}&kind=${kind}${pay ? `&reference=${pay.reference}` : ""}`)}&cluster=devnet` : "";
   // Without Privy, a phone can still pay inside Phantom's in-app browser, where the wallet is injected.
   const phantomUrl = payer.kind === "injected" && origin && address ? phantomBrowseUrl(address.trim()) : "";
   const phone = typeof navigator !== "undefined" && isPhone();
@@ -283,30 +294,41 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
           spellCheck={false}
           autoComplete="off"
           aria-invalid={!!fieldError}
-          aria-describedby={fieldError ? "addr-err" : "addr-help"}
+          aria-describedby={fieldError ? "addr-err" : undefined}
           className="addr-input"
           disabled={busy}
         />
-        <button type="submit" disabled={busy} className="addr-go">
-          {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</>
-            : free ? "Get the memo (free)" : kind === "watch" ? `Get memo + watch · ${price} USDC` : `Get the memo · ${price} USDC`}
-        </button>
+        {/* One button, two plans: the main part pays for the chosen plan, the arrow opens the choice. */}
+        <div ref={menuRef} className="addr-split">
+          <button type="submit" disabled={busy} className={`addr-go ${!free && watchPrice ? "addr-go-main" : ""}`}>
+            {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</>
+              : free ? "Get the memo (free)" : kind === "watch" ? `Memo + watch · ${price} USDC` : `Get the memo · ${price} USDC`}
+          </button>
+          {!free && watchPrice ? (
+            <button type="button" disabled={busy} className="addr-go addr-go-more" aria-haspopup="menu" aria-expanded={menuOpen}
+              aria-label="Choose a plan: one memo, or a memo with a daily watch" onClick={() => setMenuOpen((o) => !o)}>
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className={`transition-transform ${menuOpen ? "rotate-180" : ""}`}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          ) : null}
+          {menuOpen && !free && watchPrice ? (
+            <div role="menu" aria-label="Choose a plan" className="addr-menu">
+              {([
+                ["memo", "One memo", props.priceUsdc, "A one-page memo with a source for every figure."],
+                ["watch", `Memo + ${watchDays}-day watch`, watchPrice, `The memo, then a re-check every day for ${watchDays} days. Changes are flagged.`],
+              ] as const).map(([k, title, usdc, line]) => (
+                <button key={k} type="button" role="menuitemradio" aria-checked={kind === k}
+                  onClick={() => { setKind(k); setMenuOpen(false); }} className={`addr-opt ${kind === k ? "is-on" : ""}`}>
+                  <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{title}</span><span className="font-semibold tabular-nums">{usdc} USDC</span></span>
+                  <span className="block mt-0.5 text-[13px] text-[#6b5f57] leading-snug">{line}</span>
+                </button>
+              ))}
+              <p className="px-3 pt-2 pb-1 text-[12px] text-[#6b5f57]">Paid in devnet test USDC. <a className="underline underline-offset-2" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get some free</a></p>
+            </div>
+          ) : null}
+        </div>
       </form>
-      {!free && watchPrice ? (
-        <fieldset className={`mt-3 flex flex-wrap gap-2 text-sm ${props.center ? "justify-center" : ""}`}>
-          <legend className="sr-only">Choose what to get</legend>
-          <label className="chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2">
-            <input type="radio" name="kind" className="sr-only" checked={kind === "memo"} onChange={() => setKind("memo")} disabled={busy} />
-            One memo · {props.priceUsdc} USDC
-          </label>
-          <label className="chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2">
-            <input type="radio" name="kind" className="sr-only" checked={kind === "watch"} onChange={() => setKind("watch")} disabled={busy} />
-            Memo + {watchDays}-day watch · {watchPrice} USDC
-          </label>
-        </fieldset>
-      ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
-      <div className={`mt-4 token-row max-w-[600px] items-center ${props.center ? "mx-auto" : "is-start"}`}>
+      <div className={`mt-5 token-row max-w-[640px] items-center ${props.center ? "mx-auto" : "is-start"}`}>
         <span className="text-sm text-muted shrink-0 pr-1">Try</span>
         {HERO_EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
@@ -315,12 +337,9 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
             {ex.label}
           </button>
         ))}
+        <span className="chip chip-soon shrink-0">Many more coming soon</span>
       </div>
-      <p id="addr-help" className={`mt-3 text-sm text-muted leading-relaxed max-w-[600px] ${props.center ? "mx-auto text-center" : ""}`}>
-        {free
-          ? "Payments are switched off on this copy of the site, so checks are free."
-          : <>Paid in devnet test USDC. <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get some free</a></>}
-      </p>
+      {free && <p className={`mt-3 text-sm text-muted ${props.center ? "text-center" : ""}`}>Payments are switched off on this copy of the site, so checks are free.</p>}
     </div>
   );
 
