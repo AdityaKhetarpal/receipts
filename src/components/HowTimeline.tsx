@@ -72,7 +72,7 @@ export default function HowTimeline({ steps }: { steps: Step[] }) {
         el.style.setProperty("--p", String((i + 1) / steps.length));
       }, 300 + i * 1100)));
     };
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? play() : reset()), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? play() : reset()), { threshold: 0.2 });
     io.observe(el);
     return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);

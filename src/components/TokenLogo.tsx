@@ -3,10 +3,13 @@
 // A token's CoinGecko logo in a round frame with a hairline edge, sized to sit beside its name.
 // If the image can't load, the frame shows the symbol's first letter on the ember gradient instead.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function TokenLogo({ src, symbol, size = 20, className = "" }: { src?: string; symbol: string; size?: number; className?: string }) {
   const [broken, setBroken] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  // An image that failed before the page hydrated never fires onError, so check it once on mount.
+  useEffect(() => { const el = img.current; if (el && el.complete && el.naturalWidth === 0) setBroken(true); }, []);
   const box = { width: size, height: size };
   if (!src || broken) {
     return (
@@ -18,7 +21,7 @@ export default function TokenLogo({ src, symbol, size = 20, className = "" }: { 
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- small remote logo, no optimisation needed
-    <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+    <img ref={img} src={src} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer"
       onError={() => setBroken(true)} style={box} className={`token-logo ${className}`} />
   );
 }

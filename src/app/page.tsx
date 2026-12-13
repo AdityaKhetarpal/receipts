@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import AnswersCard from "@/components/AnswersCard";
 import { Nav, Footer } from "@/components/SiteChrome";
-import { HowSection, PROOF, bonkDay } from "@/components/Sections";
+import { HowSection, PROOF } from "@/components/Sections";
 import { payConfig } from "@/lib/solana";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -57,13 +57,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* Hero: the ember frame, with the input on top and a real saved check below */}
         <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-12 sm:pt-16 overflow-hidden">
           <div className="mx-auto max-w-[1040px] text-center flex flex-col items-center">
-            <p className="text-sm font-semibold text-[#ffe1cf] tracking-wide">Token checks for Solana traders</p>
-            <h1 className="mt-3 text-[38px] sm:text-6xl lg:text-[68px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
-              Know a Solana token before you buy it.
-              <span className="block text-mint">Every number, sourced.</span>
+            <h1 className="text-[40px] sm:text-6xl lg:text-[68px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
+              Check a Solana token before you buy.
             </h1>
-            <p className="mt-5 text-lg text-[#ffe1cf] leading-relaxed max-w-[620px]">
-              Paste a token address. An agent pulls live CoinGecko data and writes a one-page memo on who holds it, whether more can be minted and how deep the liquidity is, with a source for every figure.
+            <p className="mt-5 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[560px] text-balance">
+              A one-page memo from live CoinGecko data. Every number shows its source.
             </p>
             <div className="mt-7 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
               <Suspense fallback={<div className="h-[148px] rounded-full bg-white/15 animate-pulse" />}>
@@ -72,22 +70,21 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </div>
           </div>
 
-          {/* What it is, why it exists, and one hard fact, before the demo */}
-          <ul className="mt-7 mx-auto max-w-[980px] grid sm:grid-cols-3 gap-3 text-left">
-            <li className="rounded-2xl bg-white/10 px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-mint">The problem</p>
-              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]">Posts, group chats and AI chatbots quote token numbers with no source. You can&apos;t tell which ones are real.</p>
+          {/* Why it exists, what it does, one hard fact: plain columns on the frame, no cards */}
+          <ul className="mt-12 mx-auto max-w-[900px] grid sm:grid-cols-3 gap-x-10 gap-y-5 text-left">
+            <li className="border-t border-white/25 pt-4">
+              <p className="text-sm font-semibold text-white">The problem</p>
+              <p className="mt-1 text-[15px] leading-snug text-[#ffe1cf]">Token numbers get shared with no source.</p>
             </li>
-            <li className="rounded-2xl bg-white/10 px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-mint">What it does</p>
-              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]">Makes about {PROOF.calls} CoinGecko calls, works out the risks in code, then writes a memo that can&apos;t type its own numbers.</p>
+            <li className="border-t border-white/25 pt-4">
+              <p className="text-sm font-semibold text-white">What it does</p>
+              <p className="mt-1 text-[15px] leading-snug text-[#ffe1cf]">Pulls CoinGecko data and checks every figure in code.</p>
             </li>
-            <li className="rounded-2xl bg-white/10 px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-mint">The proof</p>
-              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]"><strong className="text-white text-lg">{PROOF.passed} of {PROOF.total}</strong> figures matched CoinGecko in the latest BONK check ({bonkDay}). <Link href="/e/bonk" className="underline underline-offset-2 text-white">Open it</Link></p>
+            <li className="border-t border-white/25 pt-4">
+              <p className="text-sm font-semibold text-white">The proof</p>
+              <p className="mt-1 text-[15px] leading-snug text-[#ffe1cf]">{PROOF.passed} of {PROOF.total} figures matched in the latest <Link href="/e/bonk" className="underline underline-offset-2 text-white">BONK check</Link>.</p>
             </li>
           </ul>
-          <p className="mt-4 text-center text-sm text-[#ffe1cf]">Saw a token shilled on X? <Link href="/check" className="font-semibold underline underline-offset-2 text-white">Check the post&apos;s claims</Link></p>
 
           {/* The live demo: a real saved check in a browser frame. Switch tokens, open it, try to break it. */}
           <div className="mt-14 mx-auto max-w-[820px] rounded-t-[22px] bg-night px-3 pb-3 sm:px-4 sm:pb-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)] [&_.card-soft]:!bg-white">

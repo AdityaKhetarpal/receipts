@@ -76,6 +76,8 @@ type Kind = "memo" | "watch";
 export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; priceUsdc: number; watchPriceUsdc?: number; watchDays?: number; initialSignature?: string; initialAddress?: string; center?: boolean }) {
   const payer = usePayer();
   const [kind, setKind] = useState<Kind>("memo");
+  // The pricing page's watch button links here with ?plan=watch, so that option starts selected.
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan") === "watch") setKind("watch"); }, []);
   const [changes, setChanges] = useState<Changes | null>(null);
   const [watch, setWatch] = useState<{ id: string; endsAt: string; days: number } | null>(null);
   const watchPrice = props.watchPriceUsdc;
@@ -305,8 +307,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
         </fieldset>
       ) : null}
       {fieldError && <p id="addr-err" role="alert" className={`mt-2 text-sm font-medium ${props.center ? "rounded-xl bg-bad-bg text-bad px-3 py-2 text-center" : "text-bad"}`}>{fieldError}</p>}
-      <p className={`mt-4 text-sm text-muted ${props.center ? "text-center" : ""}`}>Try one</p>
-      <div className={`mt-2 token-row max-w-[560px] ${props.center ? "mx-auto" : "is-start"}`}>
+      <div className={`mt-4 token-row max-w-[600px] items-center ${props.center ? "mx-auto" : "is-start"}`}>
+        <span className="text-sm text-muted shrink-0 pr-1">Try</span>
         {HERO_EXAMPLES.map((ex) => (
           <button key={ex.label} type="button" disabled={busy} aria-pressed={address.trim() === ex.address} title={`${ex.name} (${ex.symbol})`}
             onClick={() => { setAddress(ex.address); setFieldError(null); }} className="chip shrink-0">
@@ -318,7 +320,7 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
       <p id="addr-help" className={`mt-3 text-sm text-muted leading-relaxed max-w-[600px] ${props.center ? "mx-auto text-center" : ""}`}>
         {free
           ? "Payments are switched off on this copy of the site, so checks are free."
-          : <>Paid in test USDC on Solana devnet. <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get free test USDC</a></>}
+          : <>Paid in devnet test USDC. <a className="underline underline-offset-2 text-fg py-1" href="https://faucet.circle.com" target="_blank" rel="noreferrer">Get some free</a></>}
       </p>
     </div>
   );

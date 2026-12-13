@@ -92,23 +92,23 @@ async function Prices() {
       <div className="card p-7 flex flex-col">
         <p className="text-sm font-semibold text-muted">One memo</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{priceUsdc}<span className="ml-1.5 text-xl font-semibold text-muted">USDC</span></p>
-        <ul className="mt-6 grid gap-3 text-[15px]">
+        <ul className="mt-6 mb-7 grid gap-3 text-[15px]">
           <Tick>Six key checks and a one-page memo</Tick>
           <Tick>A source for every figure</Tick>
           <Tick>Compared with similar tokens</Tick>
           <Tick>PDF with a Verified stamp</Tick>
         </ul>
-        <Link href="/#top" className="mt-7 inline-flex w-full justify-center items-center h-11 rounded-full bg-[#141414] text-white font-semibold text-[15px] hover:bg-[#2c211c] transition-colors">Check a token</Link>
+        <Link href="/#top" className="mt-auto inline-flex w-full justify-center items-center h-11 rounded-full bg-[#141414] text-white font-semibold text-[15px] hover:bg-[#2c211c] transition-colors">Check a token</Link>
       </div>
       <div className="rounded-[20px] bg-night text-band-fg p-7 on-dark flex flex-col">
         <p className="text-sm font-semibold text-mint">Memo + {watchDays}-day watch</p>
         <p className="mt-1 text-5xl font-bold tracking-[-0.04em]">{watchPriceUsdc}<span className="ml-1.5 text-xl font-semibold text-band-muted">USDC</span></p>
-        <ul className="mt-6 grid gap-3 text-[15px]">
-          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in One memo</li>
+        <ul className="mt-6 mb-7 grid gap-3 text-[15px]">
+          <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Everything in one memo</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Re-checked every day</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Changes flagged for you</li>
         </ul>
-        <Link href="/#top" className="mt-7 inline-flex w-full justify-center items-center h-11 rounded-full bg-white text-[#141414] font-semibold text-[15px] hover:bg-[#ffe1cf] transition-colors">Check and watch a token</Link>
+        <Link href="/?plan=watch#top" className="mt-auto inline-flex w-full justify-center items-center h-11 rounded-full bg-white text-[#141414] font-semibold text-[15px] hover:bg-[#ffe1cf] transition-colors">Check and watch a token</Link>
       </div>
     </div>
   );
@@ -215,7 +215,7 @@ export function ExamplesSection() {
       <Eyebrow>Examples</Eyebrow>
       <h2 className={`mt-2 ${H2}`}>Open a finished memo</h2>
       <p className="mt-4 text-lg text-muted">Real saved checks: memecoins, majors and tokenized stocks on Solana. Free to open, no wallet needed.</p>
-      <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {SAVED.map((s) => (
           <Link key={s.slug} href={`/e/${s.slug}`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
             <div className="flex items-center gap-3 min-w-0">
