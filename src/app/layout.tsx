@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
-import SmoothScroll from "@/components/SmoothScroll";
 import WalletProvider from "@/components/wallet/WalletProvider";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sora.variable} ${GeistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SmoothScroll />
         <WalletProvider>{children}</WalletProvider>
       </body>
     </html>

@@ -98,8 +98,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <HowSection />
 
         {/* Everything else, one link away */}
-        <section aria-label="More" className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-20 sm:pb-24">
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <section aria-label="More" className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-16 sm:pt-20 pb-20 sm:pb-24">
+          <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-tight">More about Proof of Post</h2>
+          <ul className="mt-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {MORE.map((m) => (
               <li key={m.href}>
                 <Link href={m.href} className="card p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">

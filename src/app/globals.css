@@ -69,8 +69,6 @@ body {
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
 
 /* Lenis smooth scroll */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 /* A card: white on white with a hairline, or white on the pale surface */
 .card { background: var(--surface-2); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 10, .04); }
