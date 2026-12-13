@@ -55,7 +55,7 @@
     "symbol": "JUP",
     "name": "Jupiter",
     "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
-    "saved": false,
+    "saved": true,
     "group": "more",
     "logo": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489"
   },
@@ -65,7 +65,7 @@
     "symbol": "RAY",
     "name": "Raydium",
     "address": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
-    "saved": false,
+    "saved": true,
     "group": "more",
     "logo": "https://coin-images.coingecko.com/coins/images/13928/large/PSigc4ie_400x400.jpg?1696513668"
   },
@@ -75,7 +75,7 @@
     "symbol": "JTO",
     "name": "Jito",
     "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
-    "saved": false,
+    "saved": true,
     "group": "more",
     "logo": "https://coin-images.coingecko.com/coins/images/33228/large/jto.png?1701137022"
   },
@@ -125,7 +125,7 @@
     "symbol": "W",
     "name": "Wormhole",
     "address": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
-    "saved": false,
+    "saved": true,
     "group": "more",
     "logo": "https://coin-images.coingecko.com/coins/images/35087/large/W_Token_%283%29.png?1758122686"
   },
@@ -135,7 +135,7 @@
     "symbol": "TRUMP",
     "name": "Official Trump",
     "address": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
-    "saved": false,
+    "saved": true,
     "group": "more",
     "logo": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561"
   }
