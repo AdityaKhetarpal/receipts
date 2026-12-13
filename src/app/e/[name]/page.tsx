@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import ExampleReceipt from "@/components/ExampleReceipt";
 import { Nav, Footer, Eyebrow } from "@/components/SiteChrome";
 import { SAVED } from "@/components/answers";
-import TokenLogo from "@/components/TokenLogo";
 
 // Saved checks that ship with the site (public/examples). Anything else is a 404.
 export function generateStaticParams() {
@@ -30,7 +29,7 @@ export default async function ExamplePage({ params }: PageProps<"/e/[name]">) {
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-10 space-y-6">
         <div>
           <Eyebrow>Saved memo</Eyebrow>
-          <h1 className="mt-1 flex items-center gap-3 text-3xl sm:text-4xl font-bold tracking-tight"><TokenLogo src={saved.logo} symbol={saved.label} size={40} /><span>{title}</span></h1>
+          <h1 className="sr-only">{title}</h1>
         </div>
         <ExampleReceipt name={name} />
       </main>

@@ -16,7 +16,7 @@ async function Saved({ params }: { params: PageProps<"/m/[id]">["params"] }) {
   return (
     <>
       <p className="text-sm text-muted">
-        Saved check from {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC. The data is what CoinGecko returned then. The check runs again in your browser now.
+        A saved check. The figures are what CoinGecko returned at {bundle.createdAt.replace("T", " ").slice(0, 16)} UTC.
       </p>
       <MemoView bundle={bundle} />
     </>

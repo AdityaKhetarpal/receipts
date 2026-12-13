@@ -184,36 +184,44 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Nav />
       <main className="flex-1">
         {/* Hero: the ember frame, with the input on top and a real saved check below */}
-        <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-16 sm:pt-24 overflow-hidden">
+        <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-12 sm:pt-16 overflow-hidden">
           <div className="mx-auto max-w-[1040px] text-center flex flex-col items-center">
-            <h1 className="text-[40px] sm:text-6xl lg:text-[84px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
+            <p className="text-sm font-semibold text-[#ffe1cf] tracking-wide">Token checks for Solana traders</p>
+            <h1 className="mt-3 text-[38px] sm:text-6xl lg:text-[68px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
               Know a Solana token before you buy it.
               <span className="block text-mint">Every number, sourced.</span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-[#ffe1cf] leading-relaxed max-w-[600px]">
-              Paste a token address. Get a short memo where code checks every figure against CoinGecko.
+            <p className="mt-5 text-lg text-[#ffe1cf] leading-relaxed max-w-[620px]">
+              Paste a token address. An agent pulls live CoinGecko data and writes a one-page memo on who holds it, whether more can be minted and how deep the liquidity is, with a source for every figure.
             </p>
-            <div className="mt-9 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
+            <div className="mt-7 w-full max-w-[640px] text-left [&_form]:!rounded-[28px] sm:[&_form]:!rounded-full [&_form]:!max-w-none [&_form_button]:!rounded-full">
               <Suspense fallback={<div className="h-[148px] rounded-full bg-white/15 animate-pulse" />}>
                 <App searchParams={searchParams} />
               </Suspense>
             </div>
           </div>
 
+          {/* What it is, why it exists, and one hard fact, before the demo */}
+          <ul className="mt-7 mx-auto max-w-[980px] grid sm:grid-cols-3 gap-3 text-left">
+            <li className="rounded-2xl bg-white/10 px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-mint">The problem</p>
+              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]">Posts, group chats and AI chatbots quote token numbers with no source. You can&apos;t tell which ones are real.</p>
+            </li>
+            <li className="rounded-2xl bg-white/10 px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-mint">What it does</p>
+              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]">Fetches about {PROOF.calls} CoinGecko answers, works out the risks in code, then writes a memo that can&apos;t type its own numbers.</p>
+            </li>
+            <li className="rounded-2xl bg-white/10 px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-mint">The proof</p>
+              <p className="mt-1.5 text-[15px] leading-snug text-[#ffe1cf]"><strong className="text-white text-lg">{PROOF.passed} of {PROOF.total}</strong> figures matched CoinGecko in the latest BONK check ({bonkDay}). <Link href="/e/bonk" className="underline underline-offset-2 text-white">Open it</Link></p>
+            </li>
+          </ul>
+          <p className="mt-4 text-center text-sm text-[#ffe1cf]">Saw a token shilled on X? <Link href="/check" className="font-semibold underline underline-offset-2 text-white">Check the post&apos;s claims</Link></p>
+
           {/* The live demo: a real saved check in a browser frame. Switch tokens, open it, try to break it. */}
           <div className="mt-14 mx-auto max-w-[820px] rounded-t-[22px] bg-night px-3 pb-3 sm:px-4 sm:pb-4 shadow-[0_-30px_80px_-30px_rgba(0,0,0,.6)] [&_.card-soft]:!bg-white">
             <AnswersCard frameHost={new URL(SITE_URL).host} />
           </div>
-        </section>
-
-        {/* Proof row: real counts from the saved BONK check */}
-        <section aria-label="From the latest BONK check" className="mx-auto max-w-[1080px] px-5 sm:px-8 pt-8 pb-4">
-          <dl className="flex flex-wrap justify-center gap-x-10 gap-y-3 text-center">
-            <div className="flex items-baseline gap-2"><dt className="sr-only">Figures matched</dt><dd className="text-2xl font-bold">{PROOF.passed} / {PROOF.total}</dd><dd className="text-sm text-muted">figures matched CoinGecko</dd></div>
-            <div className="flex items-baseline gap-2"><dt className="sr-only">CoinGecko calls</dt><dd className="text-2xl font-bold">{PROOF.calls}</dd><dd className="text-sm text-muted">API calls, each one saved</dd></div>
-            <div className="flex items-baseline gap-2"><dt className="sr-only">Calculated in code</dt><dd className="text-2xl font-bold">{PROOF.computed}</dd><dd className="text-sm text-muted">numbers calculated in code</dd></div>
-          </dl>
-          <p className="mt-2 text-center text-xs text-muted">Latest BONK check, {bonkDay}</p>
         </section>
 
         {/* The problem, and what a sourced answer looks like */}

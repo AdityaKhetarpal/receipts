@@ -3,7 +3,7 @@
 // Renders a finished memo. The check runs again right here in the browser on every render,
 // so "Try to fake a number" shows it catching a changed figure, live.
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Ledger, type ApiEntry, type LedgerEntry } from "@/lib/ledger";
 import { SECTION_KEYS, SECTION_TITLES, type Claim, type Memo } from "@/lib/memo-schema";
 import { verifyMemo } from "@/lib/verifier";
@@ -42,6 +42,14 @@ export function writerName(model: string): string {
   if (/claude/i.test(model)) return "Claude";
   return model;
 }
+
+// The headline figures shown above the checks, matched by their CoinGecko field.
+const HEADLINE = [
+  { label: "Price", path: "attributes.price_usd" },
+  { label: "Market cap", path: "attributes.market_cap_usd" },
+  { label: "24h volume", path: "attributes.volume_usd.h24" },
+  { label: "Holders", path: "attributes.holders.count" },
+];
 
 const TONE = { ok: "tag-ok", warn: "tag-warn", bad: "tag-bad", mute: "tag-mute" } as const;
 
@@ -83,7 +91,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       if (!c) return <span key={i} className="text-bad font-semibold">[missing figure]</span>;
       const ok = checks.get(m[1])?.status === "pass";
       return (
-        <a key={i} href={`#fn-${c.id}`} title={`Source ${num(c.id)}: ${source(c, ledger).detail}`}
+        <a key={i} href={`#fn-${c.id}`} onClick={(e) => { e.preventDefault(); showSource(c.id); }} title={`Source ${num(c.id)}: ${source(c, ledger).detail}`}
           className={`font-semibold whitespace-nowrap rounded-md px-1 -mx-0.5 no-underline transition-colors ${ok ? "bg-ok-bg text-ok hover:bg-mint" : "bg-bad-bg text-bad underline decoration-wavy"}`}>
           {formatValue(c.value, c.unit)}<sup className="font-normal ml-0.5">{num(c.id)}</sup>
         </a>
@@ -131,144 +139,202 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
     if (r.claimId) { setMemo(r.memo); setFaked(r.label ?? "one figure"); }
   };
 
-  return (
-    <div className="space-y-4">
-      {/* The live check result and the controls that test it */}
-      <div className={`card p-4 sm:p-5 flex flex-wrap items-center gap-4 ${report.passed ? "" : "shadow-[inset_0_0_0_1.5px_var(--bad)]"}`} aria-live="polite">
-        {report.passed
-          ? <span className="tick size-9!" aria-hidden />
-          : <span className="grid place-items-center size-9 rounded-full bg-bad text-white font-bold" aria-hidden>✗</span>}
-        <div className="min-w-0 flex-1 basis-60">
-          <p className={`font-semibold ${report.passed ? "" : "text-bad"}`}>{report.passed ? "Verified." : "Not verified."}</p>
-          <p className="text-sm text-muted">
-            {report.passed
-              ? `All ${memo.claims.length} figures match CoinGecko's data. Checked again in your browser just now.`
-              : `${failed} ${failed === 1 ? "figure doesn't" : "figures don't"} match CoinGecko's data. They're marked in red: don't rely on them.`}
+  // Open the sources panel and jump to one figure's row. Provenance stays one click away.
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const showSource = (id?: string) => {
+    setSourcesOpen(true);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id ? `fn-${id}` : "sources");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (id) history.replaceState(null, "", `#fn-${id}`);
+    });
+  };
+  useEffect(() => {
+    if (/^#(fn-|sources)/.test(window.location.hash)) showSource(window.location.hash.startsWith("#fn-") ? window.location.hash.slice(4) : undefined);
+  }, []);
+
+  // A few headline figures, each a checked claim, so faking one turns it red here too.
+  const headline = HEADLINE.map((h) => ({ ...h, claim: memo.claims.find((c) => c.source.path.endsWith(h.path)) }))
+    .filter((h): h is typeof h & { claim: Claim } => !!h.claim);
+  const verdictProse = memo.sections.find((x) => x.key === "verdict")?.prose;
+  const otherSections = SECTION_KEYS.filter((k) => k !== "verdict").map((k) => memo.sections.find((x) => x.key === k)).filter((x): x is NonNullable<typeof x> => !!x);
+  const fromCoinGecko = order.filter((id) => { const c = claimById.get(id); return c && source(c, ledger).kind !== "Calculated in code"; });
+  const calculated = order.filter((id) => { const c = claimById.get(id); return c && source(c, ledger).kind === "Calculated in code"; });
+
+  const sourceRow = (id: string) => {
+    const c = claimById.get(id);
+    if (!c) return null;
+    const check = checks.get(id);
+    const ok = check?.status === "pass";
+    const src = source(c, ledger);
+    return (
+      <li key={id} id={`fn-${id}`} className="py-2.5 grid grid-cols-[1.75rem_1fr] gap-2 scroll-mt-24 target:bg-ok-bg rounded-lg">
+        <span className="text-muted font-mono text-xs pt-1">{num(id)}</span>
+        <div className="min-w-0">
+          <p className="min-w-0 text-[15px]">
+            <span className={ok ? "text-ok" : "text-bad"} aria-label={ok ? "Matches" : "Doesn't match"}>{ok ? "✓" : "✗"}</span>{" "}
+            <span className="font-medium">{c.text}</span>: <span className="font-semibold">{formatValue(c.value, c.unit)}</span>
           </p>
+          <p className="font-mono text-[11px] text-muted break-all mt-0.5">{src.detail}</p>
+          {!ok && check?.reason && <p className="text-sm text-bad">{check.reason}</p>}
         </div>
+      </li>
+    );
+  };
+
+  return (
+    <article className={`card overflow-hidden ${report.passed ? "" : "shadow-[inset_0_0_0_1.5px_var(--bad)]"}`}>
+      {/* 1. Which token, and the verdict */}
+      <header className="bg-surface px-5 sm:px-7 pt-5 pb-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <h2 className="flex items-center gap-3 text-2xl sm:text-[28px] font-bold tracking-tight min-w-0 flex-1 basis-64">
+            <TokenLogo src={logo} symbol={symbol || name} size={36} />
+            <span className="min-w-0">{name} {symbol && <span className="text-muted font-medium">({symbol})</span>}</span>
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`tag ${TONE[rating.tone]}`}>{rating.label}</span>
+            <span className="tag tag-mute bg-white!">{memo.verdict.confidence.charAt(0).toUpperCase() + memo.verdict.confidence.slice(1)} confidence</span>
+          </div>
+        </div>
+        <p className="mt-1.5 text-xs text-muted"><span className="font-mono">{shortAddr(bundle.address)}</span> · Checked {utc(bundle.createdAt)}</p>
+      </header>
+
+      {/* 2. Is every number real? The check runs again in the browser on every render. */}
+      <div className={`px-5 sm:px-7 py-3 flex flex-wrap items-center gap-3 border-y border-line ${report.passed ? "bg-ok-bg/50" : "bg-bad-bg"}`} aria-live="polite">
+        {report.passed
+          ? <span className="tick" aria-hidden />
+          : <span className="grid place-items-center size-6 rounded-full bg-bad text-white text-sm font-bold" aria-hidden>✗</span>}
+        <p className={`text-sm min-w-0 flex-1 basis-56 ${report.passed ? "" : "text-bad"}`}>
+          <strong>{report.passed ? "Verified." : "Not verified."}</strong>{" "}
+          {report.passed
+            ? <>All {memo.claims.length} figures match CoinGecko, re-checked in your browser. <button onClick={() => showSource()} className="underline underline-offset-2 hover:text-fg">See sources</button></>
+            : <>{failed} {failed === 1 ? "figure doesn't" : "figures don't"} match CoinGecko. Don&apos;t rely on {failed === 1 ? "it" : "them"}.</>}
+        </p>
         <div className="flex flex-wrap gap-2">
           {faked
             ? <button onClick={() => { setMemo(bundle.memo); setFaked(null); }} className="btn-ghost">Undo the fake</button>
             : <button onClick={fake} className="btn-ghost">Try to fake a number</button>}
-          <button onClick={downloadPdf} disabled={pdfBusy} className="btn">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download memo (PDF)"}</button>
-          <button onClick={downloadProof} className="btn-ghost" title="The full saved data, for the offline re-check">Proof file (JSON)</button>
+          <button onClick={downloadPdf} disabled={pdfBusy} className="btn">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
         </div>
       </div>
 
       {faked && (
-        <p className="rounded-xl bg-bad-bg text-bad px-4 py-3 text-sm" role="status">
+        <p className="mx-5 sm:mx-7 mt-4 rounded-xl bg-bad-bg text-bad px-4 py-3 text-sm" role="status">
           You raised <strong>{faked}</strong> by 25% in your browser. The check compared it with the saved CoinGecko data and caught it.
         </p>
       )}
+      {!report.passed && (
+        <ul className="mx-5 sm:mx-7 mt-4 rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad list-disc list-inside space-y-1">
+          {report.failures.map((f, i) => <li key={i}>{f}</li>)}
+        </ul>
+      )}
 
-      <article className="card overflow-hidden">
-        <header className="bg-surface px-5 sm:px-8 pt-6 pb-5">
-          <p className="text-sm font-semibold text-acc">Token memo</p>
-          <h2 className="mt-1 flex items-center gap-3 text-2xl sm:text-3xl font-bold tracking-tight"><TokenLogo src={logo} symbol={symbol || name} size={36} /><span>{name} {symbol && <span className="text-muted font-medium">({symbol})</span>}</span></h2>
-          <p className="font-mono text-xs text-muted break-all mt-1">{bundle.address}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className={`tag ${TONE[rating.tone]}`}>{rating.label}</span>
-            <span className="tag tag-mute bg-white!">{memo.verdict.confidence.charAt(0).toUpperCase() + memo.verdict.confidence.slice(1)} confidence</span>
-            <span className="text-sm text-muted">Checked {utc(bundle.createdAt)}</span>
-          </div>
-        </header>
-
-        {/* The six answers, the same ones the home page shows */}
-        <section className="px-5 sm:px-8 py-6" aria-label="Six answers">
-          <ol className="grid sm:grid-cols-2 gap-2">
-            {answers.map((a) => {
-              const bad = a.status === "fail";
-              return (
-                <li key={a.key} className={`grid grid-cols-[24px_1fr] gap-3 items-start rounded-xl px-3.5 py-3 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
-                  {bad ? <span className="grid place-items-center size-6 rounded-full bg-bad text-white text-sm font-bold" aria-hidden>✗</span> : a.status === "missing" || /^Unknown|^Not enough/.test(a.answer) ? <span className="grid place-items-center size-6 rounded-full bg-surface text-muted text-sm font-bold shadow-[inset_0_0_0_1px_var(--line-2)]" aria-hidden>?</span> : <span className="tick mt-0.5" aria-hidden />}
-                  <div className="min-w-0">
-                    <p className="text-sm text-muted font-medium">{a.question}</p>
-                    <p className={`font-semibold ${bad ? "text-bad" : ""}`}>{a.answer}</p>
-                    <p className="text-xs text-muted mt-0.5">{a.source}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        {!report.passed && (
-          <ul className="mx-5 sm:mx-8 mb-2 rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad list-disc list-inside space-y-1">
-            {report.failures.map((f, i) => <li key={i}>{f}</li>)}
-          </ul>
-        )}
-
-        <div className="px-5 sm:px-8 py-6 space-y-6 border-t border-line">
-          {SECTION_KEYS.map((key) => {
-            const s = memo.sections.find((x) => x.key === key);
-            if (!s) return null;
+      {/* 3. Headline figures: tap one to see where it came from */}
+      {headline.length > 0 && (
+        <dl className="px-5 sm:px-7 pt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {headline.map(({ label, claim }) => {
+            const ok = checks.get(claim.id)?.status === "pass";
             return (
-              <section key={key} className="grid sm:grid-cols-[160px_1fr] gap-1 sm:gap-6">
-                <h3 className="text-sm font-semibold text-acc pt-0.5">{SECTION_TITLES[key]}</h3>
-                <div>
-                  <p className="leading-7 text-[15.5px]">{renderProse(s.prose)}</p>
-                  {key === "verdict" && <p className="text-sm text-muted mt-1">Why this confidence: {memo.verdict.confidence_reason}</p>}
-                </div>
-              </section>
+              <button key={claim.id} type="button" onClick={() => showSource(claim.id)} title="See where this figure came from"
+                className={`text-left rounded-xl px-3.5 py-3 transition-shadow ${ok ? "shadow-[0_0_0_1px_var(--line)] hover:shadow-[0_0_0_1.5px_var(--acc-2)]" : "shadow-[0_0_0_1.5px_var(--bad)]"}`}>
+                <dt className="text-xs text-muted font-medium">{label}</dt>
+                <dd className={`mt-0.5 text-lg font-bold tracking-tight ${ok ? "" : "text-bad"}`}>{formatValue(claim.value, claim.unit)}</dd>
+              </button>
             );
           })}
-        </div>
+        </dl>
+      )}
 
-        <section id="sources" className="px-5 sm:px-8 py-6 border-t border-line scroll-mt-24">
-          <h3 className="text-lg font-semibold">Sources: where every figure came from</h3>
-          <p className="text-sm text-muted">Tap a figure in the memo to jump to its row.</p>
-          <ol className="mt-4 divide-y divide-line">
-            {order.map((id) => {
-              const c = claimById.get(id);
-              if (!c) return null;
-              const check = checks.get(id);
-              const ok = check?.status === "pass";
-              const src = source(c, ledger);
-              return (
-                <li key={id} id={`fn-${id}`} className="py-3 grid grid-cols-[2rem_1fr] gap-2 scroll-mt-24 target:bg-ok-bg rounded-lg">
-                  <span className="text-muted font-mono text-sm pt-0.5">{num(id)}</span>
-                  <div className="min-w-0 grid sm:grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-                    <p className="min-w-0">
-                      <span className={ok ? "text-ok" : "text-bad"} aria-label={ok ? "Matches" : "Doesn't match"}>{ok ? "✓" : "✗"}</span>{" "}
-                      <span className="font-medium">{c.text}</span>: <span className="font-semibold">{formatValue(c.value, c.unit)}</span>
-                    </p>
-                    <span className={`tag justify-self-start ${src.kind === "CoinGecko" ? "tag-ok" : src.kind === "Missing" ? "tag-bad" : "tag-mute"}`}>{src.kind}</span>
-                    <p className="sm:col-span-2 font-mono text-xs text-muted break-all">{src.detail}</p>
-                    {!ok && check?.reason && <p className="sm:col-span-2 text-sm text-bad">{check.reason}</p>}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+      {/* 4. The key checks: six plain answers */}
+      <section className="px-5 sm:px-7 py-5" aria-label="Key checks">
+        <ol className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {answers.map((a) => {
+            const bad = a.status === "fail";
+            return (
+              <li key={a.key} className={`grid grid-cols-[22px_1fr] gap-2.5 items-start rounded-xl px-3 py-2.5 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
+                {bad ? <span className="grid place-items-center size-[22px] rounded-full bg-bad text-white text-xs font-bold" aria-hidden>✗</span> : a.status === "missing" || /^Unknown|^Not enough/.test(a.answer) ? <span className="grid place-items-center size-[22px] rounded-full bg-surface text-muted text-xs font-bold shadow-[inset_0_0_0_1px_var(--line-2)]" aria-hidden>?</span> : <span className="tick size-[22px]! mt-0.5" aria-hidden />}
+                <div className="min-w-0">
+                  <p className="text-xs text-muted font-medium">{a.question}</p>
+                  <p className={`text-[15px] font-semibold leading-snug ${bad ? "text-bad" : ""}`}>{a.answer}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {/* 5. The verdict in words. The rest of the write-up is one tap away. */}
+      {verdictProse && (
+        <section className="px-5 sm:px-7 pb-5">
+          <h3 className="text-sm font-semibold text-acc">Verdict</h3>
+          <p className="mt-1 leading-7 text-[15.5px]">{renderProse(verdictProse)}</p>
+          <p className="text-sm text-muted mt-1">Why this confidence: {memo.verdict.confidence_reason}</p>
         </section>
+      )}
 
-        {firstDraftMisses > 0 && (
-          <p className="mx-5 sm:mx-8 mb-6 rounded-xl bg-warn-bg text-warn px-4 py-3 text-sm">
-            The first draft had {firstDraftMisses} {firstDraftMisses === 1 ? "figure" : "figures"} that didn&apos;t match CoinGecko&apos;s data, so the agent rewrote it. This is draft {bundle.attempts.length}.
-          </p>
+      <div className="border-t border-line">
+        {otherSections.length > 0 && (
+          <details className="group px-5 sm:px-7 py-3.5 border-b border-line">
+            <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <span>Read the full memo <span className="font-normal text-muted text-sm">({otherSections.map((x) => SECTION_TITLES[x.key].toLowerCase()).join(", ")})</span></span>
+              <span aria-hidden className="text-muted text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <div className="mt-4 space-y-5">
+              {otherSections.map((s) => (
+                <section key={s.key} className="grid sm:grid-cols-[150px_1fr] gap-1 sm:gap-6">
+                  <h4 className="text-sm font-semibold text-acc pt-0.5">{SECTION_TITLES[s.key]}</h4>
+                  <p className="leading-7 text-[15px]">{renderProse(s.prose)}</p>
+                </section>
+              ))}
+            </div>
+          </details>
         )}
 
-        <DataLog entries={bundle.ledger} />
+        <details id="sources" open={sourcesOpen} onToggle={(e) => setSourcesOpen(e.currentTarget.open)} className="group px-5 sm:px-7 py-3.5 scroll-mt-24">
+          <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <span>Where every figure came from <span className="font-normal text-muted text-sm">({report.passed ? `${memo.claims.length} of ${memo.claims.length} match` : `${failed} don't match`}, {calculated.length} calculated in code)</span></span>
+            <span aria-hidden className="text-muted text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <div className="mt-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">From the CoinGecko API</h4>
+            <ol className="mt-1 divide-y divide-line">{fromCoinGecko.map(sourceRow)}</ol>
+            {calculated.length > 0 && (
+              <>
+                <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">Calculated in code from that data</h4>
+                <ol className="mt-1 divide-y divide-line">{calculated.map(sourceRow)}</ol>
+              </>
+            )}
+            {firstDraftMisses > 0 && (
+              <p className="mt-3 rounded-xl bg-warn-bg text-warn px-4 py-2.5 text-sm">
+                The first draft had {firstDraftMisses} {firstDraftMisses === 1 ? "figure" : "figures"} that didn&apos;t match, so the agent rewrote it. This is draft {bundle.attempts.length}.
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button onClick={downloadProof} className="btn-ghost" title="The full saved data, for the offline re-check">Download proof file (JSON)</button>
+            </div>
+            <DataLog entries={bundle.ledger} />
+          </div>
+        </details>
+      </div>
 
-        <footer className="px-5 sm:px-8 py-4 bg-surface text-xs text-muted flex flex-wrap gap-x-4 gap-y-1">
-          <span>Data by <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
-          <span>Written by {writer}, every figure checked by code</span>
-          {bundle.payment && (
-            <a className="underline" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${bundle.payment.signature}?cluster=${bundle.payment.cluster}`}>
-              Paid in transaction {shortAddr(bundle.payment.signature)}
-            </a>
-          )}
-          <span>Not financial advice.</span>
-        </footer>
-      </article>
-    </div>
+      <footer className="px-5 sm:px-7 py-3.5 bg-surface text-xs text-muted flex flex-wrap gap-x-4 gap-y-1 border-t border-line">
+        <span>Data by <a className="underline" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
+        <span>Written by {writer}, every figure checked by code</span>
+        {bundle.payment && (
+          <a className="underline" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${bundle.payment.signature}?cluster=${bundle.payment.cluster}`}>
+            Paid in transaction {shortAddr(bundle.payment.signature)}
+          </a>
+        )}
+        <span>Not financial advice.</span>
+      </footer>
+    </article>
   );
 }
 
 function DataLog({ entries }: { entries: LedgerEntry[] }) {
   const api = entries.filter((e): e is ApiEntry => e.kind === "api");
   return (
-    <details className="mx-5 sm:mx-8 mb-6 rounded-xl bg-surface px-4 py-3">
+    <details className="mt-4 rounded-xl bg-surface px-4 py-3">
       <summary className="cursor-pointer text-sm font-semibold min-h-6">Raw data: {api.length} CoinGecko calls and {entries.length - api.length} calculations</summary>
       <ul className="mt-3 space-y-2 text-xs font-mono">
         {entries.map((e) => (
