@@ -337,7 +337,6 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
             {ex.label}
           </button>
         ))}
-        <span className="chip chip-soon shrink-0">Many more coming soon</span>
       </div>
       {free && <p className={`mt-3 text-sm text-muted ${props.center ? "text-center" : ""}`}>Payments are switched off on this copy of the site, so checks are free.</p>}
     </div>

@@ -8,6 +8,9 @@ import FactCheck, { type FactRow } from "@/components/FactCheck";
 import AnswerTiles, { type Tile } from "@/components/AnswerTiles";
 import ProofTable from "@/components/ProofTable";
 import { SAVED, sixAnswers } from "@/components/answers";
+import { EXAMPLES } from "@/lib/examples";
+
+const LIVE = EXAMPLES.filter((e) => !e.saved);
 import TokenLogo from "@/components/TokenLogo";
 import { Eyebrow } from "@/components/SiteChrome";
 import HowTimeline from "@/components/HowTimeline";
@@ -228,6 +231,27 @@ export function ExamplesSection() {
             <p className="mt-auto pt-5 text-[15px] font-semibold text-acc">Open the memo →</p>
           </Link>
         ))}
+      </div>
+
+      {/* More tokens: no saved memo yet, so these run a live check (paid) on the home page */}
+      <h3 className="mt-14 text-2xl font-semibold tracking-tight">Run a live check</h3>
+      <p className="mt-2 text-muted">No saved memo yet. Pick one and get a fresh memo from live CoinGecko data.</p>
+      <div className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {LIVE.map((e) => (
+          <Link key={e.slug} href={`/?token=${e.address}#top`} className="card p-4 sm:p-5 h-full flex flex-col hover:shadow-[inset_0_0_0_1.5px_var(--acc-2)] transition-shadow">
+            <div className="flex items-center gap-3 min-w-0">
+              <TokenLogo src={e.logo} symbol={e.label} size={40} className="shrink-0" />
+              <div className="min-w-0">
+                <p className="font-mono text-sm text-muted">{e.label}</p>
+                <p className="text-base sm:text-lg font-semibold leading-tight truncate" title={e.name}>{e.name}</p>
+              </div>
+            </div>
+            <p className="mt-auto pt-5 text-[15px] font-semibold text-acc">Run it live →</p>
+          </Link>
+        ))}
+        <div className="rounded-[20px] border border-dashed border-line-2 p-4 sm:p-5 grid place-items-center text-center text-muted font-medium">
+          Many more coming soon
+        </div>
       </div>
     </section>
     </>
