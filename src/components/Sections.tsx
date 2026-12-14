@@ -281,9 +281,9 @@ export function DataSection() {
       <Eyebrow>The data</Eyebrow>
       <h2 className={`mt-2 ${H2}`}>Built on CoinGecko&apos;s onchain data</h2>
       <p className="mt-4 text-lg text-muted">Seven kinds of data. Every response saved.</p>
-      <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-3">
         {DATA.map((d, i) => (
-          <li key={d} className={`card px-4 py-3.5 flex items-center gap-3 ${i === DATA.length - 1 && DATA.length % 2 ? "sm:col-span-2" : ""}`}>
+          <li key={d} className="card px-4 py-3.5 min-h-[72px] flex items-center gap-3">
             <span className="grid place-items-center size-7 shrink-0 rounded-lg bg-bg font-mono text-xs font-semibold">{i + 1}</span>
             <span className="font-medium">{d}</span>
           </li>

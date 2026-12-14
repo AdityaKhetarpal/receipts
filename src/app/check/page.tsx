@@ -25,19 +25,22 @@ export default function CheckPage() {
       </PageHero>
       <main className="flex-1 mx-auto w-full max-w-[880px] px-5 sm:px-8 py-12 space-y-8">
         {/* What happens, and what you walk away with */}
-        <section aria-label="How it works" className="grid gap-6 sm:grid-cols-[1fr_1.1fr]">
-          <ol className="space-y-3 text-[15px]">
+        <section aria-label="How it works" className="grid gap-4 sm:grid-cols-2 items-stretch">
+          <div className="card p-5">
+            <p className="text-sm font-semibold">How it works</p>
+            <ol className="mt-3 space-y-2.5 text-[15px]">
             {[
               ["Paste the post", "Add the link to the post on X if you have it, so we know when it was posted."],
               ["We pick out every claim", "Holder counts, dev holdings, volume, liquidity: anything that can be checked."],
               [`Pay ${checkPriceUsdc} USDC and get the answers`, "Each claim is checked against CoinGecko, with the source shown."],
             ].map(([t, b], i) => (
-              <li key={t} className="flex gap-3">
-                <span className="grid place-items-center size-7 shrink-0 rounded-full bg-[#141414] text-white text-xs font-semibold">{i + 1}</span>
+              <li key={t} className="flex gap-3 items-start">
+                <span className="grid place-items-center size-6 shrink-0 rounded-md bg-[#141414] text-white font-mono text-xs font-semibold">{i + 1}</span>
                 <span><strong className="font-semibold">{t}.</strong> <span className="text-muted">{b}</span></span>
               </li>
             ))}
-          </ol>
+            </ol>
+          </div>
           <div className="card p-5">
             <p className="text-sm font-semibold">What you get for each claim</p>
             <ul className="mt-3 space-y-2.5 text-[15px]">
