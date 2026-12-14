@@ -4,6 +4,7 @@
 // Everything sits on one grid: 20 mm margins and a 170 mm column.
 
 import type { jsPDF as JsPDF } from "jspdf";
+import { APERTURE_PNG } from "./brand-png";
 
 export type PdfMemo = {
   name: string;
@@ -93,8 +94,9 @@ export async function memoPdf(m: PdfMemo): Promise<Blob> {
   // Brand bar and name
   doc.setFillColor(...EMBER);
   doc.rect(0, 0, W, 2.2, "F");
+  doc.addImage(APERTURE_PNG, "PNG", M, 11.3, 6, 6);
   font(doc, 9, "bold", EMBER);
-  doc.text("PROOF OF POST", M, 16, { charSpace: 0.4 });
+  doc.text("PROOF OF POST", M + 8, 16, { charSpace: 0.4 });
 
   // Token, left; stamp, right
   stamp(doc, m, R - 17, 32);

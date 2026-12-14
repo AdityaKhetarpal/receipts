@@ -8,6 +8,8 @@
 //   sharePng  - draws the six answers onto a canvas and downloads a PNG.
 // Everything respects prefers-reduced-motion.
 
+import { APERTURE_BLADES } from "./brandSvg";
+
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function writeIn(els: HTMLElement[]) {
@@ -97,14 +99,25 @@ export async function sharePng(o: { title: string; sub: string; rows: ShareRow[]
     g.fillStyle = "#5c524b"; g.font = `500 15px ${font}`; g.fillText(r.question, 116, y + 25);
     g.fillStyle = "#141414"; g.font = `650 20px ${font}`; g.fillText(r.answer, 116, y + 51);
   });
+  drawMark(g, 56, H - 66, 26);
   g.fillStyle = "#8a7d74"; g.font = `500 14px ${font}`;
-  g.fillText(`Proof of Post · Data by CoinGecko API · ${o.link}`, 56, H - 46);
+  g.fillText(`Proof of Post · Data by CoinGecko API · ${o.link}`, 92, H - 48);
   const blob: Blob | null = await new Promise((res) => cv.toBlob(res, "image/png"));
   if (!blob) return;
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = o.filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/** The receipt-aperture logo, drawn at (x, y) with the given size in px. */
+function drawMark(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  g.save();
+  g.translate(x, y); g.scale(size / 64, size / 64);
+  g.fillStyle = "#141414"; g.beginPath(); g.arc(32, 30.6, 30.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ff5a1f"; g.beginPath(); g.arc(32, 32.4, 27.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ffffff"; g.fill(new Path2D(APERTURE_BLADES), "evenodd");
+  g.restore();
 }
 
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

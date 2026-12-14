@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { loadCheck } from "@/lib/claims/run";
+import { APERTURE_DATA_URL } from "@/components/brandSvg";
 
 // The share card for a checked post: the real counts and the first claims with their verdicts.
 export const alt = "A post about a Solana token, each claim checked against CoinGecko data";
@@ -16,7 +17,11 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f5f1ec", padding: "56px 64px", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 700, color: "#b3260f" }}>Proof of Post · Check a claim</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 700, color: "#b3260f" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={APERTURE_DATA_URL} width={46} height={46} alt="" />
+            Proof of Post · Check a claim
+          </div>
           {b && <div style={{ fontSize: 26, color: "#5c524b" }}>{b.tokenSymbol ?? ""}{b.post.postedAt ? ` · data from ${b.post.postedAt.slice(0, 10)}` : ""}</div>}
         </div>
         <div style={{ display: "flex", gap: 16, marginTop: 30 }}>
