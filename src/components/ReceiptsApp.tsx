@@ -6,6 +6,7 @@ import MemoView from "./MemoView";
 import FlowSteps from "./FlowSteps";
 import ReceiptRun from "./ReceiptRun";
 import TokenLogo from "./TokenLogo";
+import { magnetic } from "./fx";
 import ChangesCard from "./ChangesCard";
 import type { Changes } from "@/lib/changes";
 import type { ReceiptBundle } from "@/lib/run";
@@ -100,6 +101,8 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
   const walletBusy = useRef(false);
   const statusRef = useRef<HTMLElement>(null);
   const memoRef = useRef<HTMLDivElement>(null);
+  // The pay button leans towards the cursor (Motion springs); the whole bar is the pull zone.
+  const goRef = useCallback((el: HTMLButtonElement | null) => (el ? magnetic(el, el.closest<HTMLElement>(".composer")) : undefined), []);
   const fail = useCallback((raw: string) => {
     const text = friendlyError(raw, props.priceUsdc);
     setError({ text, detail: text === raw ? undefined : raw });
@@ -303,14 +306,11 @@ export default function ReceiptsApp(props: { paymentMode: "devnet" | "off"; pric
                 title={`The memo, then a re-check every day for ${watchDays} days`}>+ {watchDays}-day watch</button>
             </div>
           ) : <span />}
-          <button type="submit" disabled={busy} className="composer-go">
+          <button ref={goRef} type="submit" disabled={busy} className="composer-go">
             {stage === "opening" ? <><span className="spinner" /> Opening your wallet…</> : (
               <>
                 <span>{free ? "Get the memo" : kind === "watch" ? "Get memo + watch" : "Get the memo"}</span>
                 {!free && <span className="composer-price">{price} USDC</span>}
-                <span className="composer-arrow" aria-hidden>
-                  <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7h8m-3.5-3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </span>
               </>
             )}
           </button>

@@ -101,7 +101,7 @@ async function Prices() {
           <Tick>Compared with similar tokens</Tick>
           <Tick>PDF with a Verified stamp</Tick>
         </ul>
-        <Link href="/#top" className="mt-auto inline-flex w-full justify-center items-center h-11 rounded-full bg-[#141414] text-white font-semibold text-[15px] hover:bg-[#2c211c] transition-colors">Check a token</Link>
+        <Link href="/#top" className="mt-auto inline-flex w-full justify-center items-center h-10 rounded-md bg-[#141414] text-white font-semibold text-[15px] hover:bg-[#2c211c] transition-colors">Check a token</Link>
       </div>
       <div className="rounded-[20px] bg-night text-band-fg p-7 on-dark flex flex-col">
         <p className="text-sm font-semibold text-mint">Memo + {watchDays}-day watch</p>
@@ -111,7 +111,7 @@ async function Prices() {
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Re-checked every day</li>
           <li className="flex gap-3 items-center"><span className="tick !bg-mint after:!border-night" aria-hidden />Changes flagged for you</li>
         </ul>
-        <Link href="/?plan=watch#top" className="mt-auto inline-flex w-full justify-center items-center h-11 rounded-full bg-white text-[#141414] font-semibold text-[15px] hover:bg-[#ffe1cf] transition-colors">Check and watch a token</Link>
+        <Link href="/?plan=watch#top" className="mt-auto inline-flex w-full justify-center items-center h-10 rounded-md bg-white text-[#141414] font-semibold text-[15px] hover:bg-[#ffe1cf] transition-colors">Check and watch a token</Link>
       </div>
     </div>
   );

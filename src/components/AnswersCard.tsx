@@ -5,7 +5,8 @@
 // figure by 25% right here, and the same check that guards every paid memo catches it.
 
 import FakeButton from "@/components/FakeButton";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { fakeOut, proofBar, sharePng, writeIn } from "./fx";
 import Link from "next/link";
 import { Ledger } from "@/lib/ledger";
 import { verifyMemo } from "@/lib/verifier";
@@ -43,6 +44,36 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
   const rating = bundle ? RATING[bundle.memo.verdict.rating] : null;
 
   const choose = (s: string) => { setSlug(s); setFaked(null); };
+
+  // Motion: the proof bar and the "Write" reveal play when the card first comes into view and on every tab switch.
+  const root = useRef<HTMLDivElement>(null);
+  const seen = useRef(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !bundle) return;
+    const play = () => {
+      proofBar({ line: el.querySelector<HTMLElement>("[data-proof-line]"), count: el.querySelector<HTMLElement>("[data-proof-count]"), badge: el.querySelector<HTMLElement>("[data-badge]"), total: bundle.memo.claims.length });
+      writeIn([...el.querySelectorAll<HTMLElement>("[data-answer]")]);
+    };
+    if (seen.current) { play(); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.current = true; io.disconnect(); play(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [bundle]);
+  useEffect(() => {
+    if (!faked || !root.current) return;
+    fakeOut(root.current.querySelector<HTMLElement>("[data-bad]"), root.current.querySelector<HTMLElement>("[data-badge]"));
+  }, [faked]);
+  const share = () => {
+    if (!view || !bundle || faked) return;
+    sharePng({
+      title: `${meta.name} (${meta.label})${rating ? ` · ${rating.label}` : ""}`,
+      sub: `Saved check · ${day(bundle.createdAt)} · ${passed} of ${total} figures match CoinGecko`,
+      rows: view.answers.map((a) => ({ question: a.question, answer: a.answer, status: a.status })),
+      link: `${window.location.host}/e/${slug}`,
+      filename: `proof-of-post-${slug}.png`,
+    });
+  };
   const fake = () => {
     if (!view || !bundle) return;
     const target = view.answers.find((a) => a.claimId && a.key === "holders")?.claimId ?? view.answers.find((a) => a.claimId)?.claimId;
@@ -51,7 +82,7 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
   };
 
   const card = (
-    <div className="card-soft p-5 sm:p-6">
+    <div ref={root} className="card-soft p-5 sm:p-6">
       <div role="tablist" aria-label="Saved checks" className="token-row mb-4">
         {HERO_SAVED.map((s) => (
           <button key={s.slug} role="tab" aria-selected={slug === s.slug} onClick={() => choose(s.slug)} className="chip shrink-0">
@@ -65,25 +96,27 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
         <div className="min-w-0">
           <h2 className="flex items-center gap-2.5 text-lg font-semibold"><TokenLogo src={meta.logo} symbol={meta.label} size={26} /><span>{meta.name} ({meta.label}){rating && <> · {rating.label}</>}</span></h2>
           <p className="text-sm text-muted">
-            {bundle ? <>Saved check · {day(bundle.createdAt)} · {passed} of {total} figures match CoinGecko</> : "Loading the saved check…"}
+            {bundle ? <>Saved check · {day(bundle.createdAt)} · <span data-proof-count className="tabular-nums">{passed}</span> of {total} figures match CoinGecko</> : "Loading the saved check…"}
           </p>
         </div>
         {view && (
-          <span className={`tag ${view.report.passed ? "tag-ok" : "tag-bad"}`} aria-live="polite">
+          <span data-badge className={`tag ${view.report.passed ? "tag-ok" : "tag-bad"}`} aria-live="polite">
             {view.report.passed ? "✓ Verified" : "✗ Not verified"}
           </span>
         )}
       </div>
 
-      <ol className="mt-4 grid gap-2 min-h-[372px]" aria-label="Six answers">
+      <div className={`proof-line mt-3 ${view && !view.report.passed ? "is-bad" : ""}`} aria-hidden><i data-proof-line /></div>
+
+      <ol className="mt-3 grid gap-2 min-h-[372px]" aria-label="Six answers">
         {view?.answers.map((a) => {
           const bad = a.status === "fail";
           return (
-            <li key={a.key} className={`grid grid-cols-[24px_1fr] gap-3 items-center rounded-xl bg-white px-3.5 py-3 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
+            <li key={a.key} data-bad={bad || undefined} className={`grid grid-cols-[24px_1fr] gap-3 items-center rounded-md bg-white px-3.5 py-3 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
               {bad ? <span className="grid place-items-center size-6 rounded-full bg-bad text-white text-sm font-bold" aria-hidden>✗</span> : a.status === "missing" || /^Unknown|^Not enough/.test(a.answer) ? <span className="grid place-items-center size-6 rounded-full bg-surface text-muted text-sm font-bold shadow-[inset_0_0_0_1px_var(--line-2)]" aria-hidden>?</span> : <span className="tick" aria-hidden />}
               <div className="min-w-0">
                 <p className="text-sm text-muted font-medium">{a.question}</p>
-                <p className={`font-semibold ${bad ? "text-bad" : ""}`}>{a.answer}</p>
+                <p data-answer className={`font-semibold ${bad ? "text-bad" : ""}`}>{a.answer}</p>
                 {bad && <p className="text-sm text-bad">Doesn&apos;t match CoinGecko&apos;s data, so it&apos;s flagged.</p>}
               </div>
             </li>
@@ -102,6 +135,7 @@ export default function AnswersCard({ frameHost }: { frameHost?: string } = {}) 
           ? <button onClick={() => setFaked(null)} className="btn-ghost">Undo the fake</button>
           : <FakeButton onClick={fake} disabled={!view} />}
         <Link href={`/e/${slug}`} className="btn-ghost">Open the full memo →</Link>
+        {!faked && <button type="button" onClick={share} disabled={!view} className="btn-ghost">Share as PNG</button>}
       </div>
       <p className="mt-3 text-xs text-muted">Data by CoinGecko API · Checked again in your browser just now</p>
     </div>

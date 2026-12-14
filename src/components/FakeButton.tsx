@@ -35,7 +35,7 @@ export default function FakeButton({
         aria-label="What does Try to fake a number mean?"
         aria-expanded={open}
         aria-controls={id}
-        className="grid place-items-center size-7 shrink-0 rounded-full border border-black/15 bg-white text-[13px] font-semibold text-neutral-700 hover:border-black/40"
+        className="help-btn grid place-items-center shrink-0 border border-black/15 bg-white text-[13px] font-semibold text-neutral-700 hover:border-black/40"
       >?</button>
       <span
         id={id}

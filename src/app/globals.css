@@ -312,3 +312,26 @@ section[id] { scroll-margin-top: 88px; }
   animation: stamp .35s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 @keyframes stamp { from { opacity: 0; transform: rotate(-6deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+
+/* Component set "Write" (picked 14 Dec): 6px corners, flat ink buttons, mono for prices, tabs and tags.
+   Motion lives in src/components/fx.ts: Write reveal, proof bar, fake-out, magnetic pay button. */
+.composer { border-radius: 14px; }
+.composer-go { height: 40px; padding: 0 14px; border-radius: 6px; background: #141414; box-shadow: none; font-size: 14px; will-change: transform; }
+.composer-go:hover { filter: none; background: #2a2522; }
+.composer-price { font-family: var(--font-mono); font-size: 13px; color: #b8b0a9; border-left-color: #3a3a3a; letter-spacing: .02em; }
+.seg { border-radius: 8px; padding: 3px; }
+.seg button { height: 32px; border-radius: 5px; font-size: 13px; }
+.seg-thumb { border-radius: 5px; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); }
+.chip { min-height: 30px; border-radius: 6px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .02em; }
+.btn, .btn-ghost { min-height: 40px; border-radius: 6px; font-size: 14px; padding: 0 14px; }
+.btn-ghost { box-shadow: inset 0 0 0 1px var(--line-2); }
+.help-btn { width: 40px; height: 40px; border-radius: 6px; background: #fff; font-size: 13px; font-weight: 600; color: #4a413b; }
+.tag { border-radius: 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.hdr-btn, .hdr-btn-outline { border-radius: 6px; }
+.card { border-radius: 14px; }
+@media (max-width: 639px) { .token-row .chip { font-size: 12px; } }
+/* The proof bar: a thin line that fills while "N of N figures match" counts up. */
+.proof-line { display: block; height: 3px; border-radius: 3px; background: rgba(11, 107, 52, .12); overflow: hidden; }
+.proof-line > i { display: block; height: 100%; background: var(--ok); transform-origin: left; }
+.proof-line.is-bad { background: rgba(180, 35, 24, .14); }
+.proof-line.is-bad > i { background: var(--bad); }

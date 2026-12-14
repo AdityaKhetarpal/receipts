@@ -4,7 +4,8 @@
 // so "Try to fake a number" shows it catching a changed figure, live.
 
 import FakeButton from "@/components/FakeButton";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { fakeOut, proofBar, sharePng, writeIn } from "./fx";
 import { Ledger, type ApiEntry, type LedgerEntry } from "@/lib/ledger";
 import { SECTION_KEYS, SECTION_TITLES, type Claim, type Memo } from "@/lib/memo-schema";
 import { verifyMemo } from "@/lib/verifier";
@@ -60,6 +61,16 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
   const [faked, setFaked] = useState<string | null>(null);
   const report = useMemo(() => verifyMemo(memo, ledger), [memo, ledger]);
   const checks = new Map(report.claimChecks.map((c) => [c.id, c]));
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    proofBar({ line: el.querySelector<HTMLElement>("[data-proof-line]"), count: el.querySelector<HTMLElement>("[data-proof-count]"), badge: el.querySelector<HTMLElement>("[data-badge]"), total: bundle.memo.claims.length });
+    writeIn([...el.querySelectorAll<HTMLElement>("[data-answer]")]);
+  }, [bundle]);
+  useEffect(() => {
+    if (faked && root.current) fakeOut(root.current.querySelector<HTMLElement>("[data-bad]"), root.current.querySelector<HTMLElement>("[data-badge]"));
+  }, [faked]);
   const answers = useMemo(() => sixAnswers(memo, ledger, report), [memo, ledger, report]);
 
   // Footnote numbers follow first appearance in the prose.
@@ -134,6 +145,16 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
     }
   };
 
+  const share = () => {
+    if (faked) return;
+    sharePng({
+      title: `${name}${symbol ? ` (${symbol})` : ""} · ${rating.label}`,
+      sub: `Checked ${utc(bundle.createdAt)} · ${report.claimChecks.filter((c) => c.status === "pass").length} of ${memo.claims.length} figures match CoinGecko`,
+      rows: answers.map((a) => ({ question: a.question, answer: a.answer, status: a.status })),
+      link: window.location.host + window.location.pathname,
+      filename: `proof-of-post-${(symbol || "memo").toLowerCase()}.png`,
+    });
+  };
   const fake = () => {
     const prefer = answers.find((a) => a.key === "holders" && a.claimId)?.claimId;
     const r = fakeOne(memo, prefer);
@@ -184,7 +205,7 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
   };
 
   return (
-    <article className={`card overflow-hidden ${report.passed ? "" : "shadow-[inset_0_0_0_1.5px_var(--bad)]"}`}>
+    <article ref={root} className={`card overflow-hidden ${report.passed ? "" : "shadow-[inset_0_0_0_1.5px_var(--bad)]"}`}>
       {/* 1. Which token, and the verdict */}
       <header className="bg-surface px-5 sm:px-7 pt-5 pb-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -201,21 +222,23 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       </header>
 
       {/* 2. Is every number real? The check runs again in the browser on every render. */}
-      <div className={`px-5 sm:px-7 py-3 flex flex-wrap items-center gap-3 border-y border-line ${report.passed ? "bg-ok-bg/50" : "bg-bad-bg"}`} aria-live="polite">
+      <div className={`relative px-5 sm:px-7 py-3 flex flex-wrap items-center gap-3 border-y border-line ${report.passed ? "bg-ok-bg/50" : "bg-bad-bg"}`} aria-live="polite">
+        <span className={`proof-line absolute inset-x-0 bottom-0 rounded-none! ${report.passed ? "" : "is-bad"}`} aria-hidden><i data-proof-line /></span>
         {report.passed
-          ? <span className="tick" aria-hidden />
-          : <span className="grid place-items-center size-6 rounded-full bg-bad text-white text-sm font-bold" aria-hidden>✗</span>}
-        <p className={`text-sm min-w-0 flex-1 basis-56 ${report.passed ? "" : "text-bad"}`}>
+          ? <span data-badge className="tick" aria-hidden />
+          : <span data-badge className="grid place-items-center size-6 rounded-full bg-bad text-white text-sm font-bold" aria-hidden>✗</span>}
+        <p className={`text-sm min-w-0 flex-1 basis-0 sm:basis-[420px] ${report.passed ? "" : "text-bad"}`}>
           <strong>{report.passed ? "Verified." : "Not verified."}</strong>{" "}
           {report.passed
-            ? <>All {memo.claims.length} figures match CoinGecko, re-checked in your browser. <button onClick={() => showSource()} className="underline underline-offset-2 hover:text-fg">See sources</button></>
+            ? <>All <span data-proof-count className="tabular-nums">{memo.claims.length}</span> figures match CoinGecko, re-checked in your browser. <button onClick={() => showSource()} className="underline underline-offset-2 hover:text-fg">See sources</button></>
             : <>{failed} {failed === 1 ? "figure doesn't" : "figures don't"} match CoinGecko. Don&apos;t rely on {failed === 1 ? "it" : "them"}.</>}
         </p>
         <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
           {faked
             ? <button onClick={() => { setMemo(bundle.memo); setFaked(null); }} className="btn-ghost">Undo the fake</button>
             : <FakeButton onClick={fake} align="right" />}
-          <button onClick={downloadPdf} disabled={pdfBusy} className="btn w-full sm:w-auto">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
+          {!faked && <button type="button" onClick={share} className="btn-ghost flex-1 sm:flex-none">Share as PNG</button>}
+          <button onClick={downloadPdf} disabled={pdfBusy} className="btn flex-1 sm:flex-none">{pdfBusy ? <><span className="spinner" /> Making the PDF…</> : "Download PDF"}</button>
         </div>
       </div>
 
@@ -252,11 +275,11 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
           {answers.map((a) => {
             const bad = a.status === "fail";
             return (
-              <li key={a.key} className={`grid grid-cols-[22px_1fr] gap-2.5 items-start rounded-xl px-3 py-2.5 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
+              <li key={a.key} data-bad={bad || undefined} className={`grid grid-cols-[22px_1fr] gap-2.5 items-start rounded-md px-3 py-2.5 ${bad ? "shadow-[0_0_0_1.5px_var(--bad)]" : "shadow-[0_0_0_1px_var(--line)]"}`}>
                 {bad ? <span className="grid place-items-center size-[22px] rounded-full bg-bad text-white text-xs font-bold" aria-hidden>✗</span> : a.status === "missing" || /^Unknown|^Not enough/.test(a.answer) ? <span className="grid place-items-center size-[22px] rounded-full bg-surface text-muted text-xs font-bold shadow-[inset_0_0_0_1px_var(--line-2)]" aria-hidden>?</span> : <span className="tick size-[22px]! mt-0.5" aria-hidden />}
                 <div className="min-w-0">
                   <p className="text-xs text-muted font-medium">{a.question}</p>
-                  <p className={`text-[15px] font-semibold leading-snug ${bad ? "text-bad" : ""}`}>{a.answer}</p>
+                  <p data-answer className={`text-[15px] font-semibold leading-snug ${bad ? "text-bad" : ""}`}>{a.answer}</p>
                 </div>
               </li>
             );
