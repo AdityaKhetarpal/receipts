@@ -4,6 +4,7 @@
 import { listPaths } from "./store";
 import { loadMemo } from "./records";
 import { Ledger } from "./ledger";
+import { exampleByAddress } from "./examples";
 
 export interface RecentItem {
   href: string;
@@ -26,7 +27,8 @@ export async function recentChecks(limit = 8): Promise<RecentItem[]> {
     .filter((m): m is RegExpMatchArray => Boolean(m))
     .sort((a, b) => b[1].localeCompare(a[1]));
   for (const m of parsed) {
-    if (seen.has(m[2])) continue;
+    // Tokens with a saved example are shown from that example, which is re-run on a schedule and fresher.
+    if (seen.has(m[2]) || exampleByAddress(m[2])?.saved) continue;
     seen.add(m[2]);
     picks.push({ stamp: m[1], token: m[2], id: m[4] });
     if (picks.length >= limit) break;
