@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGES } from "@/lib/site";
 import ClaimChecker from "@/components/ClaimChecker";
 import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { payConfig } from "@/lib/solana";
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/check" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/check" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/check", images: OG_IMAGES },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: OG_IMAGES },
 };
 
 export default function CheckPage() {

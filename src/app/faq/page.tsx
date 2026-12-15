@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGES } from "@/lib/site";
 import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { FaqSection, FAQ } from "@/components/Sections";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/faq" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/faq" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/faq", images: OG_IMAGES },
 };
 
 // The FAQ entries are the same array the page renders, so the markup can't drift from what visitors see.

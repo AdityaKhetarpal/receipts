@@ -7,9 +7,9 @@ import AnswersCard from "@/components/AnswersCard";
 import { Nav, Footer } from "@/components/SiteChrome";
 import { HowSection, PROOF } from "@/components/Sections";
 import { payConfig } from "@/lib/solana";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, OG_IMAGES } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", images: OG_IMAGES } };
 
 // ?token=<mint> pre-fills the address (used by the "open in Phantom" link on phones).
 // Shown while the live form streams in: the same white bar, field and button, so nothing jumps or looks empty.

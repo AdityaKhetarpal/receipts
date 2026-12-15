@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGES } from "@/lib/site";
 import { Nav, Footer, PageHero } from "@/components/SiteChrome";
 import { ExamplesSection } from "@/components/Sections";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/examples" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/examples" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/examples", images: OG_IMAGES },
 };
 
 export default function Page() {

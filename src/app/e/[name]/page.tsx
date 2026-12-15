@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGES } from "@/lib/site";
 import { notFound } from "next/navigation";
 import ExampleReceipt from "@/components/ExampleReceipt";
 import { Nav, Footer, PageHero } from "@/components/SiteChrome";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/e/[name]">): Prom
   if (!saved) return { title: "Memo not found", robots: { index: false } };
   const title = `${saved.name} (${saved.label}) memo, every figure sourced`;
   const description = `A saved ${saved.label} memo: price, liquidity, holders, top-10 share, mint and freeze authority, each figure linked to the CoinGecko data behind it.`;
-  return { title, description, alternates: { canonical: `/e/${saved.slug}` }, openGraph: { title, description, url: `/e/${saved.slug}` } };
+  return { title, description, alternates: { canonical: `/e/${saved.slug}` }, openGraph: { title, description, url: `/e/${saved.slug}`, images: OG_IMAGES } };
 }
 
 export default async function ExamplePage({ params }: PageProps<"/e/[name]">) {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import WalletProvider from "@/components/wallet/WalletProvider";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGES, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s · ${SITE_NAME}` },
   description,
   applicationName: SITE_NAME,
-  openGraph: { title, description, type: "website", siteName: SITE_NAME },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, type: "website", siteName: SITE_NAME, images: OG_IMAGES },
+  twitter: { card: "summary_large_image", title, description, images: OG_IMAGES },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

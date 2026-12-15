@@ -9,3 +9,6 @@ export const SITE_NAME = "Proof of Post";
 
 /** Personal or one-off pages (a wallet's history, a paid memo, a watch): reachable by link, kept out of search. */
 export const PRIVATE_ROBOTS = { index: false, follow: true } as const;
+
+/** The one share image every page uses on X, LinkedIn and other link previews. */
+export const OG_IMAGES = [{ url: "/og-share.png", width: 1200, height: 630, alt: "Proof of Post: is that shill post true? Paste the post and get a verdict on every claim. proofofpost.vercel.app" }];
