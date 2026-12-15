@@ -1,10 +1,13 @@
 "use client";
 
 // Phones don't have wallet extensions. When someone taps Pay on a phone outside a wallet app,
-// this sheet reopens the same page inside Phantom or Solflare, where the wallet is built in
+// this sheet reopens the same page inside Phantom, Solflare or Backpack, where the wallet is built in
 // and connects in one tap. (Privy's own mobile hand-off fails inside in-app browsers.)
 
 import { useEffect, useState } from "react";
+
+// Wallets whose apps can open a page in their own browser and pay on Solana devnet.
+// Logos are each company's own app icon (from their official wallet-adapter packages).
 
 export const OPEN_IN_WALLET = "pop:open-in-wallet";
 
@@ -26,14 +29,19 @@ function links(url: string) {
   const u = encodeURIComponent(url);
   const ref = encodeURIComponent(new URL(url).origin);
   return [
-    { name: "Phantom", href: `https://phantom.app/ul/browse/${u}?ref=${ref}`, color: "#ab9ff2" },
-    { name: "Solflare", href: `https://solflare.com/ul/v1/browse/${u}?ref=${ref}`, color: "#ffc10b" },
+    { name: "Phantom", href: `https://phantom.app/ul/browse/${u}?ref=${ref}`, logo: "/wallets/phantom.svg" },
+    { name: "Solflare", href: `https://solflare.com/ul/v1/browse/${u}?ref=${ref}`, logo: "/wallets/solflare.svg" },
+    { name: "Backpack", href: `https://backpack.app/ul/v1/browse/${u}?ref=${ref}`, logo: "/wallets/backpack.png" },
   ];
 }
 
 export default function OpenInWallet() {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* clipboard blocked */ }
+  };
 
   useEffect(() => {
     const show = () => { setUrl(window.location.href); setOpen(true); };
@@ -61,12 +69,21 @@ export default function OpenInWallet() {
           {links(url).map((w) => (
             <a key={w.name} href={w.href}
               className="flex items-center gap-3 h-12 px-4 rounded-[12px] shadow-[inset_0_0_0_1px_var(--line-2)] font-medium hover:bg-black/[.03]">
-              <span aria-hidden className="grid place-items-center size-[26px] rounded-[7px] text-[13px] font-bold text-[#141414]" style={{ background: w.color }}>{w.name[0]}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={w.logo} alt="" aria-hidden width={28} height={28} className="size-7 rounded-[8px]" />
               Open in {w.name}
               <span className="ml-auto text-muted" aria-hidden>→</span>
             </a>
           ))}
+          <button type="button" onClick={copy}
+            className="flex items-center gap-3 h-12 px-4 rounded-[12px] shadow-[inset_0_0_0_1px_var(--line-2)] font-medium text-left hover:bg-black/[.03]">
+            <span aria-hidden className="grid place-items-center size-7 rounded-[8px] bg-[#f2eeea] text-fg">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+            </span>
+            {copied ? "Link copied" : "Another wallet? Copy this page's link"}
+          </button>
         </div>
+        <p className="mt-3 text-xs text-muted">With another wallet, paste the link into its built-in browser. Your wallet needs to be on Solana devnet.</p>
       </div>
     </div>
   );

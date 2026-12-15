@@ -41,7 +41,7 @@ function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
       // On a phone outside a wallet app there's no wallet to talk to: reopen the page inside one.
       if (isMobile() && !hasInjectedSolana()) {
         window.dispatchEvent(new Event(OPEN_IN_WALLET));
-        throw new Error("Open this page in your wallet app (Phantom or Solflare) to pay.");
+        throw new Error("Open this page in your wallet app (Phantom, Solflare or Backpack) to pay.");
       }
       // Privy is still starting: wait for it (up to 20 s) rather than asking the visitor to click again.
       for (let i = 0; !readyRef.current && i < 80; i++) await new Promise((r) => setTimeout(r, 250));
