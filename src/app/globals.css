@@ -272,6 +272,8 @@ body {
 .hdr-icon:hover { color: var(--fg); background: rgba(20, 20, 20, .05); }
 .hdr-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 500; color: #fff; background: #141414; transition: background .15s ease; white-space: nowrap; }
 .hdr-btn:hover { background: #2c211c; }
+/* Very narrow phones: the logo stays on one line, so the header button gives way (the hero has the same input). */
+@media (max-width: 374px) { header .hdr-btn { display: none; } }
 .hdr-btn-outline { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; transition: background .15s ease; }
 .hdr-btn-outline:hover { background: rgba(20, 20, 20, .04); }
 .hdr-burger { position: relative; display: block; width: 16px; height: 10px; }
