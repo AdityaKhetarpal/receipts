@@ -25,7 +25,7 @@ function PlayIcon({ size = 12 }: { size?: number }) {
 /** "Watch the demo": opens the 2-minute demo film in a popup on the page.
  *  footer: quiet text link. hero: a pill with a pulsing play button above the home headline.
  *  nav: a top-bar link with a pulsing dot, on every page. */
-export default function DemoVideoButton({ className = "", variant = "footer", onOpen }: { className?: string; variant?: "footer" | "hero" | "nav" | "menu"; onOpen?: () => void }) {
+export default function DemoVideoButton({ className = "", variant = "footer", onOpen, onClose }: { className?: string; variant?: "footer" | "hero" | "nav" | "menu" | "menuCard"; onOpen?: () => void; onClose?: () => void }) {
   const [open, setOpen] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -35,7 +35,8 @@ export default function DemoVideoButton({ className = "", variant = "footer", on
     video.current?.pause();
     setOpen(false);
     opener.current?.focus();
-  }, []);
+    onClose?.();
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,6 +62,23 @@ export default function DemoVideoButton({ className = "", variant = "footer", on
         <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }} className={`hdr-link inline-flex items-center gap-2 ${className}`}>
           <span className="demo-dot relative inline-block size-2 rounded-full bg-[#e8361f]" aria-hidden />
           Watch demo
+        </button>
+      ) : variant === "menuCard" ? (
+        <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }}
+          className={`group mt-6 block w-full overflow-hidden rounded-2xl bg-[#14110f] text-left text-white ring-1 ring-black/10 ${className}`}>
+          <span className="relative block aspect-video">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={POSTER} alt="" className="absolute inset-0 size-full object-cover opacity-80 group-hover:opacity-95 transition-opacity" />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#14110f] via-[#14110f]/20 to-transparent" />
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="demo-pulse relative grid size-14 place-items-center rounded-full bg-[#e8361f] text-white shadow-lg"><PlayIcon size={18} /></span>
+            </span>
+            <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold tabular-nums">2:15</span>
+          </span>
+          <span className="block px-4 pb-4 -mt-2 relative">
+            <span className="block text-lg font-semibold tracking-tight underline decoration-[#e8361f] decoration-2 underline-offset-[5px]">Watch the 2-min demo</span>
+            <span className="mt-1 block text-sm text-white/70">See a token checked, start to finish.</span>
+          </span>
         </button>
       ) : variant === "menu" ? (
         <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }} className={`flex items-center gap-3 py-4 text-xl font-semibold tracking-tight border-b border-line text-left ${className}`}>
