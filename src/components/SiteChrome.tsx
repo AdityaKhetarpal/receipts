@@ -22,7 +22,7 @@ const FOOT = [
   { title: "Built with", links: [{ href: "https://www.coingecko.com/en/api", label: "CoinGecko API", ext: true }, { href: "https://solana.com", label: "Solana", ext: true }, { href: GITHUB, label: "GitHub", ext: true }] },
 ];
 
-export function Footer() {
+export function Footer({ demoInBody = false }: { demoInBody?: boolean } = {}) {
   return (
     <footer className="mt-auto border-t border-line bg-bg">
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-16 pb-10">
@@ -34,7 +34,7 @@ export function Footer() {
               <span className="relative flex size-2"><span className="absolute inset-0 rounded-full bg-[#1f8a4c] opacity-60 animate-ping" /><span className="relative size-2 rounded-full bg-[#1f8a4c]" /></span>
               Live on Solana devnet
             </p>
-            <div className="mt-5 text-sm font-medium"><DemoVideoButton /></div>
+            <div className={`mt-5 text-sm font-medium ${demoInBody ? "hidden sm:block" : ""}`}><DemoVideoButton /></div>
           </div>
           {FOOT.map((col) => (
             <nav key={col.title} aria-label={col.title}>

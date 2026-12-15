@@ -131,9 +131,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
               </li>
             ))}
           </ul>
+          {/* Phones only: the demo sits right under the FAQ card */}
+          <div className="sm:hidden">
+            <DemoVideoButton variant="menuCard" className="!mt-3" />
+          </div>
         </section>
       </main>
-      <Footer />
+      <Footer demoInBody />
     </>
   );
 }
