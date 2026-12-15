@@ -60,10 +60,9 @@ export default function NavBar() {
           <BrandMark /> Proof of Post
         </Link>
         <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
-          {LINKS.map((l) => <Link key={l.href} href={l.href} className="hdr-link">{l.label}</Link>)}
+          {LINKS.map((l) => <Link key={l.href} href={l.href} prefetch className="hdr-link">{l.label}</Link>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Source on GitHub" className="hdr-icon hidden sm:grid"><GitHubIcon /></a>
           <span className="hidden md:contents">{wallet}</span>
           <Link href="/#top" onClick={close} className="hdr-btn">Check a token</Link>
           <button type="button" className="hdr-icon hdr-menu-btn" aria-expanded={open} aria-controls="hdr-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
@@ -75,7 +74,6 @@ export default function NavBar() {
         <div id="hdr-menu" className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-bg overflow-y-auto">
           <nav aria-label="Main" className="px-5 sm:px-8 py-4 grid">
             {LINKS.map((l) => <Link key={l.href} href={l.href} onClick={close} className="py-4 text-xl font-semibold tracking-tight border-b border-line">{l.label}</Link>)}
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="py-4 text-xl font-semibold tracking-tight border-b border-line flex items-center gap-3"><GitHubIcon size={20} /> GitHub</a>
             {wallet && <div className="pt-6 md:hidden">{wallet}</div>}
           </nav>
         </div>

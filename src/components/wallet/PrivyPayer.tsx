@@ -21,6 +21,8 @@ function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
   const { signAndSendTransaction } = useSignAndSendTransaction();
   const latest = useRef(wallets);
   useEffect(() => { latest.current = wallets; }, [wallets]);
+  const readyRef = useRef(ready);
+  useEffect(() => { readyRef.current = ready; }, [ready]);
   const first = () => latest.current[0];
 
   const payer = useMemo<Payer>(() => ({
@@ -41,7 +43,9 @@ function Bridge({ onPayer }: { onPayer: (p: Payer) => void }) {
         window.dispatchEvent(new Event(OPEN_IN_WALLET));
         throw new Error("Open this page in your wallet app (Phantom or Solflare) to pay.");
       }
-      if (!ready) throw new Error("The wallet picker is still loading. Try again in a moment.");
+      // Privy is still starting: wait for it (up to 20 s) rather than asking the visitor to click again.
+      for (let i = 0; !readyRef.current && i < 80; i++) await new Promise((r) => setTimeout(r, 250));
+      if (!readyRef.current) throw new Error("The wallet picker is taking too long to load. Try again in a moment.");
       // Connect only. Paying needs a wallet, not a Privy account, so there's no sign-in step to fail.
       connectWallet({ walletChainType: "solana-only" });
       // Wait for the visitor to pick a wallet (or close the picker).

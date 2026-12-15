@@ -25,6 +25,8 @@ export default function FakeButton({
   const info = useRef<HTMLSpanElement>(null);
   const note = useRef<HTMLDivElement>(null);
   const open = hover || pinned;
+  // On a solid (dark) button the "i" sits on dark ink, so draw it in white.
+  const onDark = !/ghost/.test(className);
 
   const place = useCallback(() => {
     const b = wrap.current?.getBoundingClientRect();
@@ -80,8 +82,8 @@ export default function FakeButton({
         onBlur={() => setHover(false)}
         onClick={toggle}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggle(e); }}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 grid size-[22px] cursor-help place-items-center rounded-full border border-current/30 text-[12px] font-semibold italic leading-none opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100"
-        style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 grid size-[22px] cursor-help place-items-center rounded-full border border-current/30 text-[12px] font-semibold italic leading-none opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+        style={{ fontFamily: "Georgia, 'Times New Roman', serif", color: onDark ? "#fff" : undefined, borderColor: onDark ? "rgba(255,255,255,.55)" : undefined, zIndex: 1 }}
       >i</span>
       {open && typeof document !== "undefined" && createPortal(
         <div

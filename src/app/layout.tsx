@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
+import { preconnect } from "react-dom";
 import WalletProvider from "@/components/wallet/WalletProvider";
 import { OG_IMAGES, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -22,6 +23,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Open the connections the wallet picker needs before anyone presses Connect.
+  preconnect("https://auth.privy.io", { crossOrigin: "anonymous" });
+  preconnect("https://explorer-api.walletconnect.com", { crossOrigin: "anonymous" });
+  preconnect(process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com", { crossOrigin: "anonymous" });
   return (
     <html lang="en" className={`${sora.variable} ${GeistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">

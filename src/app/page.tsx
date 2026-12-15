@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import ReceiptsApp from "@/components/ReceiptsApp";
 import AnswersCard from "@/components/AnswersCard";
+import RecentChecks from "@/components/RecentChecks";
 import { Nav, Footer } from "@/components/SiteChrome";
 import { HowSection, PROOF } from "@/components/Sections";
 import { payConfig } from "@/lib/solana";
@@ -109,6 +110,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <AnswersCard frameHost={new URL(SITE_URL).host} />
           </div>
         </section>
+
+        <RecentChecks />
 
         <HowSection />
 

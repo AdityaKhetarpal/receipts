@@ -44,7 +44,7 @@ export function Footer() {
                   <li key={l.label}>
                     {"ext" in l
                       ? <a href={l.href} target="_blank" rel="noreferrer" className="text-fg/80 hover:text-fg transition-colors">{l.label}</a>
-                      : <Link href={l.href} className="text-fg/80 hover:text-fg transition-colors">{l.label}</Link>}
+                      : <Link href={l.href} prefetch className="text-fg/80 hover:text-fg transition-colors">{l.label}</Link>}
                   </li>
                 ))}
               </ul>
