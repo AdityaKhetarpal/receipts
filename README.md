@@ -6,6 +6,10 @@ Proof of Post does two things. **Check a claim:** paste a post about a Solana to
 
 Built for the CoinGecko **AI Agents** track of the Long Tail Solana hackathon (Superteam Earn).
 
+**Live app:** https://proofofpost.vercel.app (Solana devnet) · **Saved example memo:** https://proofofpost.vercel.app/e/bonk
+
+![Home page](docs/screenshot-home.png)
+
 ![Verified memo](docs/screenshot-memo.png)
 
 ## What makes it different
@@ -21,9 +25,11 @@ Most AI research tools ask you to trust the model. Proof of Post doesn't.
 6. **It keeps watching.** Pay once for a watch and the agent re-checks the token every day on its own for a week. It saves each new memo and compares it with the previous one: every changed figure shows its value and source in both memos, and fixed rules in code raise flags (see below).
 7. **It remembers you without an account.** Your wallet is the login. Every memo it paid for is saved, and when you check the same token again the memo opens with "What changed since your last memo".
 
-![Tamper test](docs/screenshot-tamper.png)
+![Try to fake a number: the checker catches it](docs/screenshot-tamper.png)
 
 ## Check a claim
+
+![Check a claim](docs/screenshot-check.png)
 
 Most people meet a token through a post on X, not a token address: "10k holders, top 10 hold only 12%, mint revoked, $2M liquidity". **Check a claim** (`/check`) takes that post and checks every factual claim in it against CoinGecko data **from the moment it was posted**.
 
