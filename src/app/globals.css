@@ -335,3 +335,8 @@ section[id] { scroll-margin-top: 88px; }
 .proof-line > i { display: block; height: 100%; background: var(--ok); transform-origin: left; }
 .proof-line.is-bad { background: rgba(180, 35, 24, .14); }
 .proof-line.is-bad > i { background: var(--bad); }
+
+/* Demo video popup */
+.demo-pop { animation: demo-pop-in 0.22s ease-out; }
+@keyframes demo-pop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .demo-pop { animation: none; } }

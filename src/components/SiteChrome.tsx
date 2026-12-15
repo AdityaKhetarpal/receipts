@@ -12,6 +12,9 @@ export function Logo() {
 export { default as Nav } from "./NavBar";
 import BrandMark from "./BrandMark";
 import { GITHUB, GitHubIcon } from "./NavBar";
+import DemoVideoButton, { XIcon } from "./DemoVideo";
+
+export const X_PROFILE = "https://x.com/0xAditya_k";
 
 const FOOT = [
   { title: "Product", links: [{ href: "/#top", label: "Check a token" }, { href: "/check", label: "Check a claim" }, { href: "/examples", label: "Examples" }, { href: "/pricing", label: "Pricing" }] },
@@ -31,6 +34,7 @@ export function Footer() {
               <span className="relative flex size-2"><span className="absolute inset-0 rounded-full bg-[#1f8a4c] opacity-60 animate-ping" /><span className="relative size-2 rounded-full bg-[#1f8a4c]" /></span>
               Live on Solana devnet
             </p>
+            <div className="mt-5 text-sm font-medium"><DemoVideoButton /></div>
           </div>
           {FOOT.map((col) => (
             <nav key={col.title} aria-label={col.title}>
@@ -49,7 +53,10 @@ export function Footer() {
         </div>
         <div className="mt-14 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
           <p>© 2026 Proof of Post · Data by CoinGecko · Not financial advice</p>
-          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Source on GitHub" className="hover:text-fg transition-colors"><GitHubIcon size={16} /></a>
+          <div className="flex items-center gap-4">
+            <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Source on GitHub" className="hover:text-fg transition-colors"><GitHubIcon size={16} /></a>
+            <a href={X_PROFILE} target="_blank" rel="noreferrer" aria-label="Aditya on X" className="hover:text-fg transition-colors"><XIcon size={15} /></a>
+          </div>
         </div>
       </div>
       <div aria-hidden className="footer-word">Proof of Post</div>
