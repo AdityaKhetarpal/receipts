@@ -62,7 +62,6 @@ export default function NavBar() {
         </Link>
         <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
           {LINKS.map((l) => <Link key={l.href} href={l.href} prefetch className="hdr-link">{l.label}</Link>)}
-          <DemoVideoButton variant="nav" />
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden md:contents">{wallet}</span>
