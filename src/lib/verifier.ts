@@ -57,11 +57,13 @@ export function withinRounding(stated: number, actual: number): { ok: boolean; r
   if (stated === actual) return { ok: true };
   const diff = Math.abs(stated - actual);
   const tol = 0.5 * Math.pow(10, -statedDecimals(stated));
+  // toPrecision(12) drops floating-point noise such as 40.799600000000005 from the message.
+  const shown = Number(actual.toPrecision(12));
   if (diff > tol * (1 + 1e-9) + 1e-15) {
-    return { ok: false, reason: `stated ${stated} but source is ${actual} (difference ${diff.toPrecision(3)} exceeds rounding tolerance ${tol})` };
+    return { ok: false, reason: `stated ${stated} but source is ${shown} (difference ${diff.toPrecision(3)} exceeds rounding tolerance ${tol})` };
   }
   if (actual !== 0 && diff / Math.abs(actual) > MAX_RELATIVE_ERROR) {
-    return { ok: false, reason: `stated ${stated} is too coarse a rounding of ${actual} (${((diff / Math.abs(actual)) * 100).toFixed(2)}% off; keep at least 3 significant figures)` };
+    return { ok: false, reason: `stated ${stated} is too coarse a rounding of ${shown} (${((diff / Math.abs(actual)) * 100).toFixed(2)}% off; keep at least 3 significant figures)` };
   }
   return { ok: true };
 }

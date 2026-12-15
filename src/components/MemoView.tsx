@@ -90,7 +90,8 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
   const logo = rawLogo && /^https:\/\/(coin-images\.coingecko\.com|assets\.geckoterminal\.com)\//.test(rawLogo) && !rawLogo.includes("missing") ? rawLogo : undefined;
   const name = info?.data?.attributes?.name ?? "Token";
   const symbol = (info?.data?.attributes?.symbol ?? "").toUpperCase();
-  const failed = report.claimChecks.filter((c) => c.status === "fail").length + report.proseIssues.length;
+  // A sentence that uses a failed figure is the same problem, not a second one, so it is not counted again.
+  const failed = report.claimChecks.filter((c) => c.status === "fail").length + report.proseIssues.filter((p) => p.kind !== "uses_failed_claim").length;
   const rating = RATING[memo.verdict.rating];
   const firstDraftMisses = bundle.attempts.length > 1 ? bundle.attempts[0].failures.length : 0;
   const writer = writerName(bundle.model);
@@ -249,24 +250,25 @@ export default function MemoView({ bundle }: { bundle: ReceiptBundle }) {
       )}
       {!report.passed && (
         <ul className="mx-5 sm:mx-7 mt-4 rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad list-disc list-inside space-y-1">
-          {report.failures.map((f, i) => <li key={i}>{f}</li>)}
+          {report.failures.map((f, i) => <li key={i}>{plainFailure(f)}</li>)}
+          {report.proseIssues.filter((p) => p.kind !== "uses_failed_claim").map((p, i) => <li key={`p${i}`}>{p.detail}</li>)}
         </ul>
       )}
 
       {/* 3. Headline figures: tap one to see where it came from */}
       {headline.length > 0 && (
-        <dl className="px-5 sm:px-7 pt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="px-5 sm:px-7 pt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
           {headline.map(({ label, claim }) => {
             const ok = checks.get(claim.id)?.status === "pass";
             return (
               <button key={claim.id} type="button" onClick={() => showSource(claim.id)} title="See where this figure came from"
                 className={`text-left rounded-xl px-3.5 py-3 transition-shadow ${ok ? "shadow-[0_0_0_1px_var(--line)] hover:shadow-[0_0_0_1.5px_var(--acc-2)]" : "shadow-[0_0_0_1.5px_var(--bad)]"}`}>
-                <dt className="text-xs text-muted font-medium">{label}</dt>
-                <dd className={`mt-0.5 text-lg font-bold tracking-tight ${ok ? "" : "text-bad"}`}>{formatValue(claim.value, claim.unit)}</dd>
+                <span className="block text-xs text-muted font-medium">{label}</span>
+                <span className={`block mt-0.5 text-lg font-bold tracking-tight ${ok ? "" : "text-bad"}`}>{formatValue(claim.value, claim.unit)}</span>
               </button>
             );
           })}
-        </dl>
+        </div>
       )}
 
       {/* 4. The key checks: six plain answers */}
@@ -377,4 +379,11 @@ function DataLog({ entries }: { entries: LedgerEntry[] }) {
       </ul>
     </details>
   );
+}
+
+/** Verifier messages in plain words for the page: no claim ids like "c10", no tolerance jargon. */
+function plainFailure(f: string): string {
+  const m = f.match(/^Claim \w+: stated (\S+) but source is (\S+) \(/);
+  if (m) return `The memo says ${m[1]}, but the saved CoinGecko data says ${m[2]}.`;
+  return f.replace(/^Claim \w+: /, "");
 }
