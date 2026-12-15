@@ -56,8 +56,8 @@ export default function NavBar() {
 
   return (
     <header className={`hdr ${open ? "is-open" : scrolled ? "is-scrolled" : ""}`}>
-      <div className="mx-auto max-w-[1180px] h-16 px-5 sm:px-8 flex items-center gap-8">
-        <Link href="/" onClick={close} className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] text-fg">
+      <div className="mx-auto max-w-[1180px] h-16 px-5 sm:px-8 flex items-center gap-4 sm:gap-8">
+        <Link href="/" onClick={close} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-fg">
           <BrandMark /> Proof of Post
         </Link>
         <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
