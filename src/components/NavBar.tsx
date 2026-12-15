@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import BrandMark from "./BrandMark";
 import { usePayer } from "./wallet/payer";
+import DemoVideoButton from "./DemoVideo";
 
 const LINKS = [
   { href: "/check", label: "Check a claim" },
@@ -61,6 +62,7 @@ export default function NavBar() {
         </Link>
         <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
           {LINKS.map((l) => <Link key={l.href} href={l.href} prefetch className="hdr-link">{l.label}</Link>)}
+          <DemoVideoButton variant="nav" />
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden md:contents">{wallet}</span>
@@ -73,6 +75,7 @@ export default function NavBar() {
       {open && (
         <div id="hdr-menu" className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-bg overflow-y-auto">
           <nav aria-label="Main" className="px-5 sm:px-8 py-4 grid">
+            <DemoVideoButton variant="menu" onOpen={close} />
             {LINKS.map((l) => <Link key={l.href} href={l.href} onClick={close} className="py-4 text-xl font-semibold tracking-tight border-b border-line">{l.label}</Link>)}
             {wallet && <div className="pt-6 md:hidden">{wallet}</div>}
           </nav>

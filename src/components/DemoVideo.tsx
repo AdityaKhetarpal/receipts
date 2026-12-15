@@ -22,8 +22,10 @@ function PlayIcon({ size = 12 }: { size?: number }) {
   );
 }
 
-/** "Watch the demo" in the footer: opens the 2-minute demo film in a popup on the page. */
-export default function DemoVideoButton({ className = "" }: { className?: string }) {
+/** "Watch the demo": opens the 2-minute demo film in a popup on the page.
+ *  footer: quiet text link. hero: a pill with a pulsing play button above the home headline.
+ *  nav: a top-bar link with a pulsing dot, on every page. */
+export default function DemoVideoButton({ className = "", variant = "footer", onOpen }: { className?: string; variant?: "footer" | "hero" | "nav" | "menu"; onOpen?: () => void }) {
   const [open, setOpen] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -49,10 +51,28 @@ export default function DemoVideoButton({ className = "" }: { className?: string
 
   return (
     <>
-      <button ref={opener} type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-2 text-fg/80 hover:text-fg transition-colors ${className}`}>
-        <span className="grid size-5 place-items-center rounded-full bg-fg text-bg"><PlayIcon size={9} /></span>
-        Watch the demo
-      </button>
+      {variant === "hero" ? (
+        <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }}
+          className={`group inline-flex items-center gap-3 h-11 pl-1.5 pr-5 rounded-full bg-white/15 ring-1 ring-white/35 backdrop-blur-sm text-white text-[15px] font-semibold hover:bg-white/25 transition-colors ${className}`}>
+          <span className="demo-pulse relative grid size-8 place-items-center rounded-full bg-white text-[#e8361f]"><PlayIcon size={12} /></span>
+          <span className="underline decoration-white/60 decoration-2 underline-offset-[5px] group-hover:decoration-white">Watch the 2-min demo</span>
+        </button>
+      ) : variant === "nav" ? (
+        <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }} className={`hdr-link inline-flex items-center gap-2 ${className}`}>
+          <span className="demo-dot relative inline-block size-2 rounded-full bg-[#e8361f]" aria-hidden />
+          Watch demo
+        </button>
+      ) : variant === "menu" ? (
+        <button ref={opener} type="button" onClick={() => { onOpen?.(); setOpen(true); }} className={`flex items-center gap-3 py-4 text-xl font-semibold tracking-tight border-b border-line text-left ${className}`}>
+          <span className="demo-pulse relative grid size-7 place-items-center rounded-full bg-[#e8361f] text-white"><PlayIcon size={10} /></span>
+          Watch the demo
+        </button>
+      ) : (
+        <button ref={opener} type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-2 text-fg/80 hover:text-fg transition-colors ${className}`}>
+          <span className="grid size-5 place-items-center rounded-full bg-fg text-bg"><PlayIcon size={9} /></span>
+          Watch the demo
+        </button>
+      )}
       {open && typeof document !== "undefined" && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Proof of Post demo video" onClick={close}
           className="fixed inset-0 z-[100] grid place-items-center bg-black/80 backdrop-blur-sm p-4 sm:p-8 demo-pop">

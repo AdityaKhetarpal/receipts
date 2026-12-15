@@ -1,3 +1,4 @@
+import DemoVideoButton from "@/components/DemoVideo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -76,6 +77,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* Hero: the ember frame, with the input on top and a real saved check below */}
         <section id="top" className="ember on-dark mx-[max(1.5vw,10px)] mt-3 rounded-[28px] sm:rounded-[36px] px-[max(4vw,16px)] pt-16 sm:pt-24 overflow-hidden">
           <div className="mx-auto max-w-[1040px] text-center flex flex-col items-center">
+            <DemoVideoButton variant="hero" className="mb-8" />
             <h1 className="text-[40px] sm:text-6xl lg:text-[68px] font-bold leading-[0.98] tracking-[-0.05em] text-balance">
               Check a Solana token before you buy.
             </h1>
