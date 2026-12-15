@@ -1,0 +1,1 @@
+Pricing: 0.5 USDC per memo, paid with any Solana wallet, a Solana Pay QR code or a Blink.

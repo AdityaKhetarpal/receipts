@@ -1,0 +1,1 @@
+How Proof of Post works: data fetched from CoinGecko, worked out in code, then every figure checked.

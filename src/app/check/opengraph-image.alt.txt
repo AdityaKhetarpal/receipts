@@ -1,0 +1,1 @@
+Check a claim: each claim in a Solana token post marked true, false or can't check.
