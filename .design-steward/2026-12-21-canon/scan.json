@@ -1,0 +1,635 @@
+{
+  "root": "/home/user/receipts",
+  "files_scanned": 122,
+  "files_skipped_unreadable": 0,
+  "files_skipped_large": 0,
+  "scan_complete": true,
+  "colors": {
+    "truncated_count": 73,
+    "values": [
+      {
+        "value": "#141414",
+        "count": 24,
+        "file_count": 7,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/check/page.tsx",
+          "src/app/globals.css",
+          "src/components/BrandMark.tsx",
+          "src/components/Sections.tsx",
+          "src/components/brandSvg.ts",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#ff5a1f",
+        "count": 6,
+        "file_count": 6,
+        "files": [
+          "src/app/globals.css",
+          "src/components/BrandMark.tsx",
+          "src/components/HowTimeline.tsx",
+          "src/components/ReceiptRun.tsx",
+          "src/components/brandSvg.ts",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#e8361f",
+        "count": 19,
+        "file_count": 5,
+        "files": [
+          "src/app/globals.css",
+          "src/components/AnswerTiles.tsx",
+          "src/components/DemoVideo.tsx",
+          "src/components/HowTimeline.tsx",
+          "src/components/wallet/PrivyPayer.tsx"
+        ]
+      },
+      {
+        "value": "#ffe1cf",
+        "count": 8,
+        "file_count": 4,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/Sections.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "#ffffff",
+        "count": 7,
+        "file_count": 4,
+        "files": [
+          "src/app/globals.css",
+          "src/components/BrandMark.tsx",
+          "src/components/brandSvg.ts",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#fff",
+        "count": 18,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/FakeButton.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#5c524b",
+        "count": 7,
+        "file_count": 3,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#1f8a4c",
+        "count": 4,
+        "file_count": 3,
+        "files": [
+          "src/components/HowTimeline.tsx",
+          "src/components/NavBar.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "#8a7d74",
+        "count": 4,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#f5f1ec",
+        "count": 3,
+        "file_count": 3,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#ffd2b8",
+        "count": 3,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/Sections.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#168c50",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "#6b5f57",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx"
+        ]
+      },
+      {
+        "value": "#d3c4b6",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#ede6de",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#0b6b34",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#2c211c",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/Sections.tsx"
+        ]
+      },
+      {
+        "value": "#b3260f",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#b42318",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#e4dad0",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "#ff9a3d",
+        "count": 6,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#1a0905",
+        "count": 5,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#000",
+        "count": 4,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#0000",
+        "count": 4,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#14110f",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/components/DemoVideo.tsx"
+        ]
+      },
+      {
+        "value": "#7a6a5e",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "#c9b9ab",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "rgba(26, 9, 5, .55)",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "rgba(26, 9, 5, .65)",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "#7be0a6",
+        "count": 2,
+        "file_count": 1,
+        "files": [
+          "src/components/AnswerTiles.tsx"
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "truncated_count": 64,
+    "values": [
+      {
+        "value": "15px",
+        "count": 25,
+        "file_count": 10,
+        "files": [
+          "src/app/check/page.tsx",
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/ClaimReport.tsx",
+          "src/components/DemoVideo.tsx",
+          "src/components/MemoView.tsx",
+          "src/components/NavBar.tsx",
+          "src/components/Sections.tsx",
+          "src/components/SiteChrome.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "22px",
+        "count": 14,
+        "file_count": 8,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/AnswerTiles.tsx",
+          "src/components/FakeButton.tsx",
+          "src/components/MemoView.tsx",
+          "src/components/ReceiptsApp.tsx",
+          "src/components/RecentChecks.tsx",
+          "src/components/wallet/OpenInWallet.tsx"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 17,
+        "file_count": 5,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/FactCheck.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "1180px",
+        "count": 10,
+        "file_count": 5,
+        "files": [
+          "src/app/page.tsx",
+          "src/components/NavBar.tsx",
+          "src/components/RecentChecks.tsx",
+          "src/components/Sections.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "13px",
+        "count": 10,
+        "file_count": 5,
+        "files": [
+          "src/app/globals.css",
+          "src/components/FakeButton.tsx",
+          "src/components/NavBar.tsx",
+          "src/components/ReceiptRun.tsx",
+          "src/components/ReceiptsApp.tsx"
+        ]
+      },
+      {
+        "value": "28px",
+        "count": 9,
+        "file_count": 4,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/MemoView.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "16px",
+        "count": 8,
+        "file_count": 4,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/ClaimChecker.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "17px",
+        "count": 5,
+        "file_count": 4,
+        "files": [
+          "src/app/globals.css",
+          "src/components/ClaimReport.tsx",
+          "src/components/Sections.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "20px",
+        "count": 10,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/Sections.tsx",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 9,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/FakeButton.tsx",
+          "src/components/wallet/OpenInWallet.tsx"
+        ]
+      },
+      {
+        "value": "36px",
+        "count": 9,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "11px",
+        "count": 6,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/AnswerTiles.tsx",
+          "src/components/MemoView.tsx"
+        ]
+      },
+      {
+        "value": "640px",
+        "count": 6,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/ReceiptsApp.tsx"
+        ]
+      },
+      {
+        "value": "12.5px",
+        "count": 3,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/components/ClaimReport.tsx",
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "26px",
+        "count": 3,
+        "file_count": 3,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx",
+          "src/components/RecentChecks.tsx"
+        ]
+      },
+      {
+        "value": "880px",
+        "count": 3,
+        "file_count": 3,
+        "files": [
+          "src/app/c/[id]/page.tsx",
+          "src/app/check/page.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 22,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/fx.ts"
+        ]
+      },
+      {
+        "value": "6px",
+        "count": 21,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "3px",
+        "count": 13,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "18px",
+        "count": 11,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/AnswerTiles.tsx"
+        ]
+      },
+      {
+        "value": "40px",
+        "count": 10,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx"
+        ]
+      },
+      {
+        "value": "8px",
+        "count": 10,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/wallet/OpenInWallet.tsx"
+        ]
+      },
+      {
+        "value": "5px",
+        "count": 8,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/DemoVideo.tsx"
+        ]
+      },
+      {
+        "value": "0.04em",
+        "count": 4,
+        "file_count": 2,
+        "files": [
+          "src/components/ProofTable.tsx",
+          "src/components/Sections.tsx"
+        ]
+      },
+      {
+        "value": "44px",
+        "count": 4,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/ReceiptRun.tsx"
+        ]
+      },
+      {
+        "value": "24px",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/c/[id]/opengraph-image.tsx",
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "820px",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/page.tsx",
+          "src/components/Sections.tsx"
+        ]
+      },
+      {
+        "value": "900px",
+        "count": 3,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/app/page.tsx"
+        ]
+      },
+      {
+        "value": "0.01em",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/components/NavBar.tsx",
+          "src/components/SiteChrome.tsx"
+        ]
+      },
+      {
+        "value": "1100px",
+        "count": 2,
+        "file_count": 2,
+        "files": [
+          "src/app/globals.css",
+          "src/components/DemoVideo.tsx"
+        ]
+      }
+    ]
+  },
+  "fonts": {
+    "truncated_count": 0,
+    "values": [
+      {
+        "value": "var(--font-mono)",
+        "count": 3,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "var(--font-sans, inherit)",
+        "count": 2,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      },
+      {
+        "value": "var(--font-sans)",
+        "count": 1,
+        "file_count": 1,
+        "files": [
+          "src/app/globals.css"
+        ]
+      }
+    ]
+  }
+}
